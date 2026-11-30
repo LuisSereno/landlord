@@ -1,8 +1,8 @@
 # Estado vigente para agentes
 
-Actualizado: 2026-11-25. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+Actualizado: 2026-11-27. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
-## Sedes operativas (2026-11-19, D-110)
+## Sedes operativas (D-110; activación visual 2026-11-26)
 
 - El contrato vigente es `SnapshotV3`, protocolo 3 y `ViewProjectionV3`. Los guardados v2 se listan
   como incompatibles y no se migran ni se borran automáticamente.
@@ -11,17 +11,26 @@ Actualizado: 2026-11-25. Leer este archivo antes de la historia extensa de `PROJ
   trabajo 96 y cero capacidad/renta. Mantenimiento e impuestos siguen activos.
 - Las bases iniciales usan los spawn anchors como local provisional. La sede terminada define entrada
   principal/de servicio; los agentes operativos regresan por A* y el grafo de gateways. Se publica
-  presencia y regreso para ocultar a quienes están dentro de la base.
+  presencia y regreso para ocultar a quienes están dentro de la base. Desde la corrección del
+  2026-11-27, el avatar sigue visible durante el retorno aun cuando la obra ya no exista y el
+  estado es `moving` hasta la llegada.
+- La ficha de la sede funciona como centro de control de su organización para toda la ciudad:
+  cartera, plantilla, mantenimiento, seguros y finanzas. `economy.organizationOverview` agrega
+  activos de otros distritos; el resultado mensual usa los movimientos registrados existentes.
+  La ficha de un edificio ordinario mantiene sus acciones y métricas locales, además de los
+  indicadores de caja y deuda de cartera ya existentes.
 - Identidades: jugador `#4DB6AC` y rival `#D97757`; el azul queda reservado al municipio.
-- Las dos variantes Composer tienen 48 candidatas por mood (96 en total) y 288 capturas de gameplay
-  validadas, con placas neutrales y accesos de servicio medidos. No están promocionadas al runtime;
-  la aprobación visual humana sigue siendo requisito previo.
+- Las variantes `headquarters_cupola`, `headquarters_courtyard` y `cleaning_depot` quedaron aprobadas,
+  promovidas en día/noche y verificadas en la ciudad Phaser real el 2026-11-26. Evidencia técnica y
+  capturas: `docs/execution/phase-4/catalog-closure/05-verification.md` y
+  `docs/art/world-activation-2026-11-26/manifest.json`.
 
 ## Rama y arquitectura jugable
 
-- Rama de trabajo activa: `wip/organization-headquarters`, con commits locales de cierre
-  `c563c62`, `4143c42` y `0467a13` sin push al 2026-11-25. No asumir que `main` refleja el código
-  vigente. No integrar ni empujar a `develop` o `main` sin revisión humana.
+- Rama de trabajo activa: `wip/organization-headquarters`, HEAD `b0ccba5` al 2026-11-27 (alineado con
+  `origin/wip/organization-headquarters` al revisar). Los cambios recientes incluyen preflight de
+  solares legales (D-097) y activación de personajes/edificios aprobados. No asumir que `main` refleja
+  el código vigente ni integrar a `develop` o `main` sin revisión humana.
 - Simulación TypeScript pura y determinista; Phaser/React sólo consumen `ViewProjectionV3`.
 - El estado autoritativo pertenece al motor. `Math.random()` no entra en dominio.
 - El MVP sigue siendo single-player: comprar terreno → producir → construir → ocupar → caja →
@@ -56,7 +65,9 @@ Actualizado: 2026-11-25. Leer este archivo antes de la historia extensa de `PROJ
   0 errores y 504 hashes únicos. El catálogo visual generado cubre 17/17 edificios y 14/14 personajes.
 - Luis aprobó globalmente los 14 personajes y la configuración B (34 px/zoom 1×) el 2026-11-26. Los
   504 frames están promovidos en día/noche y verificados en la ciudad real; la escena usa caché
-  LRU de 96 MiB y calibración por frame. Rocketbox permanece sólo como fallback legacy.
+  LRU de 96 MiB y calibración por frame. La LRU protege texturas aún asignadas a sprites activos;
+  si no hay grupos inactivos que expulsar, el presupuesto se trata como blando. Rocketbox permanece
+  sólo como fallback legacy.
 
 ## Sistemas implementados
 

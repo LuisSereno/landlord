@@ -115,7 +115,7 @@ function assignedCrewRuntime() {
     agent.path = [];
     agent.state = "idle";
   }
-  return { runtime, state, crew, site };
+  return { runtime, state, crew, site, farthest };
 }
 
 describe("V.k.2 · lectura pura de cuadrillas", () => {
@@ -322,7 +322,7 @@ describe("V.k.3 · observaciones para el pool de sprites", () => {
     }
   });
 
-  it("las observaciones cubren exactamente a la cuadrilla asignada y se vacían al despedirla", () => {
+  it("las observaciones cubren la cuadrilla y conservan los avatares al liberarla", () => {
     const { state, crew, site } = assignedCrewRuntime();
     const projection = createViewProjection(state, true);
     const members = [crew.supervisorAgentId, ...crew.workerAgentIds];
@@ -345,7 +345,12 @@ describe("V.k.3 · observaciones para el pool de sprites", () => {
         ),
       },
     };
-    expect(crewSpriteObservations(sinCuadrilla, first).size).toBe(0);
+    const released = crewSpriteObservations(sinCuadrilla, first);
+    expect([...released.keys()].sort()).toEqual([...members].sort());
+    for (const observation of released.values()) {
+      expect(observation.siteId).toBeNull();
+      expect(observation.visualState).toBe("released");
+    }
 
     const otroDistrito = [...state.world.city.districtIds].find(
       (id) => id !== projection.observedDistrictId,
@@ -356,6 +361,37 @@ describe("V.k.3 · observaciones para el pool de sprites", () => {
     const sinSupervisor = crewSpriteObservations(lejos, new Map());
     expect(sinSupervisor.has(crew.supervisorAgentId)).toBe(false);
     expect([...sinSupervisor.keys()].sort()).toEqual([...crew.workerAgentIds].sort());
+  });
+
+  it("mantiene visibles los agentes mientras vuelven andando tras completar una obra", () => {
+    const { runtime, state, crew, site, farthest } = assignedCrewRuntime();
+    state.organizationBases.get(ORG)!.serviceEntranceCell = { ...farthest };
+    const members = [crew.supervisorAgentId, ...crew.workerAgentIds];
+    site.progress = site.workRequired - 2;
+    for (const agentId of members) {
+      const agent = state.agents.get(agentId)!;
+      agent.cell = { ...agent.target! };
+      agent.path = [];
+      agent.state = "working";
+    }
+    for (let tick = 0; tick < 100 && state.phase2.constructionSites.has(site.id); tick += 1)
+      runtime.advanceTicks();
+    expect(state.phase2.constructionSites.has(site.id)).toBe(false);
+    expect(members.every((id) => state.agents.get(id)?.returningToBase)).toBe(true);
+
+    runtime.advanceTicks(11);
+    const projection = createViewProjection(state, true);
+    const observations = crewSpriteObservations(projection, new Map(), MANIFEST);
+    for (const agentId of members) {
+      const agent = state.agents.get(agentId)!;
+      expect(agent.atBase).toBe(false);
+      expect(agent.state).toBe("moving");
+      expect(agent.path?.length).toBeGreaterThan(0);
+      expect(observations.get(agentId)).toMatchObject({
+        siteId: null,
+        animation: "walk",
+      });
+    }
   });
 
   it("la memoria entre proyecciones conserva el rumbo de llegada en vez de girar hacia la cámara", () => {

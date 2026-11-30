@@ -67,6 +67,7 @@ export class CharacterTextureCache {
     private readonly lift: Uint8Array,
     private readonly budgetBytes = DEFAULT_BUDGET_BYTES,
     private readonly isDestroyed: () => boolean = () => false,
+    private readonly isTextureInUse: (key: string) => boolean = () => false,
   ) {}
 
   ensure(
@@ -201,6 +202,9 @@ export class CharacterTextureCache {
     for (const group of candidates) {
       if (cacheBytes <= this.budgetBytes) break;
       if (this.pending.has(group.key)) continue;
+      // Phaser images keep their Texture object after TextureManager.remove(). Keep active frames
+      // registered; the budget is soft while visible sprites still need their texture group.
+      if (group.frames.some((frame) => this.isTextureInUse(frame.key))) continue;
       for (const frame of group.frames) this.textures.remove(frame.key);
       this.groups.delete(group.key);
       cacheBytes -= group.bytes;

@@ -960,6 +960,10 @@ function tacticalTick(state: GameState): void {
         agent.path = [];
         continue;
       }
+      if (agent.task?.kind === "return_to_base") {
+        agent.state = "moving";
+        continue;
+      }
       if (agent.target && adjacent(agent.cell, agent.target)) agent.state = "working";
     }
   }

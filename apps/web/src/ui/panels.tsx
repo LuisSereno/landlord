@@ -46,6 +46,7 @@ import {
   facilityServiceLabel,
   formatGameDate,
   formatGameDuration,
+  formatMoney,
   insuranceCoverageLabel,
   insuranceStatusLabel,
   landUseLabel,
@@ -54,6 +55,7 @@ import {
   parcelDispositionLabel,
   permitStatusLabel,
   publicSpaceKindLabel,
+  signedAmount,
   tenantProfileLabel,
   zoningLabel,
 } from "./labels";
@@ -635,6 +637,31 @@ function BuildingPanel({
           (base) => base.organizationId === building.ownerOrganizationId,
         )
       : undefined;
+  const headquartersAgents =
+    building.type === "headquarters"
+      ? context.projection.agents.filter(
+          (agent) => agent.organizationId === building.ownerOrganizationId,
+        )
+      : [];
+  const activeHeadquartersAgents = headquartersAgents.filter((agent) => agent.state !== "dead");
+  const organizationOverview =
+    economy.organizationOverview?.organizationId === building.ownerOrganizationId
+      ? economy.organizationOverview
+      : undefined;
+  const headquartersSpecialties = [
+    ["supervisor", "Supervisores"],
+    ["construction_worker", "Peones"],
+    ["maintenance_technician", "Técnicos"],
+    ["enforcer", "Matones"],
+  ] as const;
+  const headquartersAvailability = {
+    based: activeHeadquartersAgents.filter((agent) => agent.atBase && agent.state === "idle")
+      .length,
+    returning: activeHeadquartersAgents.filter((agent) => agent.returningToBase).length,
+    working: activeHeadquartersAgents.filter((agent) => agent.state === "working").length,
+    moving: activeHeadquartersAgents.filter((agent) => agent.state === "moving").length,
+    injured: activeHeadquartersAgents.filter((agent) => agent.state === "injured").length,
+  };
   const status = buildingStatusFor(indexAssetStatus(economy), building.id);
   const load = parcelLoadFor(indexAssetStatus(economy), parcel.id);
   return (
@@ -647,10 +674,16 @@ function BuildingPanel({
             {buildingStateLabel(building.state)} · nivel {building.level} ·{" "}
             {organizationDisplayName(building.ownerOrganizationId)}
           </p>
-          <p className="muted">
-            Condición {building.condition} % · integridad {building.structuralIntegrity} %
-          </p>
-          {status ? (
+          {building.type !== "headquarters" ? (
+            <p className="muted">
+              Condición {building.condition} % · integridad {building.structuralIntegrity} %
+            </p>
+          ) : null}
+          {building.type === "headquarters" ? (
+            <div className="chip-row">
+              <StatusChip icon="crew" tone="occupied" label="Centro de operaciones" />
+            </div>
+          ) : status ? (
             <div className="chip-row">
               {status.upgraded ? (
                 <StatusChip icon="upgrade" tone="upgrade" label="Mejorado" />
@@ -714,38 +747,43 @@ function BuildingPanel({
       {building.type === "headquarters" ? (
         <section aria-label="Sede operativa" className="panel-section">
           <h3>Base de operaciones</h3>
-          <p className="chip-row">
-            <span
-              className="status-chip"
-              style={{
-                borderColor:
-                  headquartersBase?.visualIdentityId === "company_turquoise"
-                    ? "#4DB6AC"
-                    : "#D97757",
-              }}
-            >
-              {headquartersBase?.visualIdentityId === "company_turquoise"
-                ? "◆ Identidad turquesa"
-                : "▲ Identidad terracota"}
-            </span>
-          </p>
+          {headquartersBase ? (
+            <p className="chip-row">
+              <span
+                className="status-chip"
+                style={{
+                  borderColor:
+                    headquartersBase.visualIdentityId === "company_turquoise"
+                      ? "#4DB6AC"
+                      : "#D97757",
+                }}
+              >
+                {headquartersBase.visualIdentityId === "company_turquoise"
+                  ? "◆ Identidad turquesa"
+                  : "▲ Identidad terracota"}
+              </span>
+            </p>
+          ) : null}
           <p>
             {headquartersBase?.provisional
               ? "Sede no operativa; personal en el local provisional."
               : "Sede operativa; el personal disponible regresa aquí."}
           </p>
+          <p className="muted">{activeHeadquartersAgents.length} agentes en plantilla</p>
           <p className="muted">
-            {headquartersBase?.staffCount ?? 0} agentes · acceso de servicio{" "}
-            {building.headquartersAccess
-              ? `(${building.headquartersAccess.service.x}, ${building.headquartersAccess.service.y})`
-              : "sin publicar"}
+            {headquartersSpecialties
+              .map(
+                ([specialty, label]) =>
+                  `${label} ${activeHeadquartersAgents.filter((agent) => agent.specialty === specialty).length}`,
+              )
+              .join(" · ")}
           </p>
           <p className="muted">
-            Arquitectura:{" "}
-            {building.headquartersVariantId === "courtyard"
-              ? "patio de servicio"
-              : "mirador urbano"}
+            Disponibles {headquartersAvailability.based} · en tarea{" "}
+            {headquartersAvailability.working} · viajando {headquartersAvailability.moving} ·
+            heridos {headquartersAvailability.injured}
           </p>
+          <p className="muted">Incluye la actividad de la organización en todos los distritos.</p>
         </section>
       ) : null}
 
@@ -753,7 +791,9 @@ function BuildingPanel({
         {(
           [
             ["summary", "Resumen", "info"],
-            ["tenants", "Inquilinos", "tenants"],
+            building.type === "headquarters"
+              ? (["tenants", "Plantilla", "crew"] as const)
+              : (["tenants", "Inquilinos", "tenants"] as const),
             ["maintenance", "Mantenimiento", "maintenance"],
             ["insurance", "Seguro", "insurance"],
             ["finance", "Finanzas", "finance"],
@@ -773,73 +813,166 @@ function BuildingPanel({
 
       {tab === "summary" ? (
         <section className="panel-section">
-          <dl className="detail-grid">
-            <div>
-              <dt>Ocupación</dt>
-              <dd>
-                {building.type === "headquarters"
-                  ? "Base operativa"
-                  : production
-                    ? "Producción"
-                    : `${occupied}/${building.capacity} plazas`}
-              </dd>
-            </div>
-            <div>
-              <dt>Ingresos</dt>
-              <dd>
-                {building.type === "headquarters"
-                  ? "Sin ingresos de renta"
-                  : production
-                    ? `${production.averageOutputAmount.toFixed(2)} ${production.output}/ciclo`
-                    : `${building.effectiveRent} u./plaza`}
-              </dd>
-            </div>
-            <div>
-              <dt>Gastos</dt>
-              <dd>{building.maintenanceCost} u./mes</dd>
-            </div>
-            <div>
-              <dt>Rentabilidad</dt>
-              <dd>
-                {building.type === "headquarters"
-                  ? "No genera renta"
-                  : production
-                    ? `Aptitud ${production.suitabilityPercent} %`
-                    : `${occupied * building.effectiveRent - building.maintenanceCost} u./mes`}
-                <HelpTooltip topic="profitability" />
-              </dd>
-            </div>
-          </dl>
-          {production ? (
-            <p className="muted">
-              Ciclo {production.cycleProgress}/{production.cycleLength} · próximo +
-              {production.nextCycleOutputAmount} · coste {production.operatingCost} u. · condición{" "}
-              {production.conditionPercent} % · ampliación {production.upgradePercent} %
-            </p>
-          ) : null}
-          {option && !building.upgraded ? (
-            <button
-              disabled={upgradeReasons.length > 0}
-              onClick={() => actions.upgradeBuilding(building.id)}
-              title={
-                upgradeReasons.length > 0
-                  ? "La mejora no está disponible todavía."
-                  : "Iniciar mejora"
-              }
-              type="button"
-            >
-              <UiIcon name="upgrade" /> Mejorar · {option.upgradeCost} u. ·{" "}
-              {option.upgradeWorkRequired} h
-            </button>
-          ) : building.upgraded ? (
-            <p className="muted">Mejora completada.</p>
-          ) : null}
+          {building.type === "headquarters" ? (
+            <>
+              <h3>
+                <UiIcon name="portfolio" /> Estado de la organización
+              </h3>
+              {organizationOverview ? (
+                <dl className="detail-grid">
+                  <div>
+                    <dt>Resultado del mes</dt>
+                    <dd>{signedAmount(economy.financials.period.netIncome)}</dd>
+                  </div>
+                  <div>
+                    <dt>Caja</dt>
+                    <dd>{formatMoney(economy.cash)}</dd>
+                  </div>
+                  <div>
+                    <dt>Cartera en la ciudad</dt>
+                    <dd>
+                      {organizationOverview.buildings} edificios · {organizationOverview.parcels}{" "}
+                      parcelas
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Obras en curso</dt>
+                    <dd>{organizationOverview.constructionSites}</dd>
+                  </div>
+                  <div>
+                    <dt>Plazas ocupadas</dt>
+                    <dd>
+                      {organizationOverview.occupiedUnits}/{organizationOverview.rentableCapacity}
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>Plantilla activa</dt>
+                    <dd>{activeHeadquartersAgents.length} agentes</dd>
+                  </div>
+                </dl>
+              ) : (
+                <p className="muted">Resumen global no disponible en esta proyección.</p>
+              )}
+              <p className="muted">
+                Resultado acumulado de los movimientos registrados este mes para toda la
+                organización. El detalle y la previsión están en Finanzas.
+              </p>
+              <button
+                className="secondary-action"
+                onClick={() => context.onOpenHub("portfolio")}
+                type="button"
+              >
+                <UiIcon name="portfolio" /> Abrir Cartera
+              </button>
+            </>
+          ) : (
+            <>
+              <dl className="detail-grid">
+                <div>
+                  <dt>Ocupación</dt>
+                  <dd>{production ? "Producción" : `${occupied}/${building.capacity} plazas`}</dd>
+                </div>
+                <div>
+                  <dt>Ingresos</dt>
+                  <dd>
+                    {production
+                      ? `${production.averageOutputAmount.toFixed(2)} ${production.output}/ciclo`
+                      : `${building.effectiveRent} u./plaza`}
+                  </dd>
+                </div>
+                <div>
+                  <dt>Gastos</dt>
+                  <dd>{building.maintenanceCost} u./mes</dd>
+                </div>
+                <div>
+                  <dt>Rentabilidad</dt>
+                  <dd>
+                    {production
+                      ? `Aptitud ${production.suitabilityPercent} %`
+                      : `${occupied * building.effectiveRent - building.maintenanceCost} u./mes`}
+                    <HelpTooltip topic="profitability" />
+                  </dd>
+                </div>
+              </dl>
+              {production ? (
+                <p className="muted">
+                  Ciclo {production.cycleProgress}/{production.cycleLength} · próximo +
+                  {production.nextCycleOutputAmount} · coste {production.operatingCost} u. ·
+                  condición {production.conditionPercent} % · ampliación {production.upgradePercent}{" "}
+                  %
+                </p>
+              ) : null}
+              {option && !building.upgraded ? (
+                <button
+                  disabled={upgradeReasons.length > 0}
+                  onClick={() => actions.upgradeBuilding(building.id)}
+                  title={
+                    upgradeReasons.length > 0
+                      ? "La mejora no está disponible todavía."
+                      : "Iniciar mejora"
+                  }
+                  type="button"
+                >
+                  <UiIcon name="upgrade" /> Mejorar · {option.upgradeCost} u. ·{" "}
+                  {option.upgradeWorkRequired} h
+                </button>
+              ) : building.upgraded ? (
+                <p className="muted">Mejora completada.</p>
+              ) : null}
+            </>
+          )}
         </section>
       ) : null}
 
       {tab === "tenants" ? (
         <section className="panel-section">
-          {production ? (
+          {building.type === "headquarters" ? (
+            <>
+              <h3>
+                <UiIcon name="crew" /> Plantilla de{" "}
+                {organizationDisplayName(building.ownerOrganizationId)}
+              </h3>
+              <p className="muted">
+                Recuento de toda la organización. La sede es el punto de regreso del personal
+                disponible; sus tareas pueden estar en otros solares.
+              </p>
+              {headquartersSpecialties.map(([specialty, label]) => {
+                const members = activeHeadquartersAgents.filter(
+                  (agent) => agent.specialty === specialty,
+                );
+                const states = [
+                  [
+                    "en sede",
+                    members.filter((agent) => agent.atBase && agent.state === "idle").length,
+                  ],
+                  ["en tarea", members.filter((agent) => agent.state === "working").length],
+                  ["en camino", members.filter((agent) => agent.state === "moving").length],
+                  ["heridos", members.filter((agent) => agent.state === "injured").length],
+                  ["regresando", members.filter((agent) => agent.returningToBase).length],
+                ] as const;
+                return (
+                  <p key={specialty}>
+                    <strong>
+                      {label}: {members.length}
+                    </strong>
+                    {members.length > 0 ? (
+                      <span className="muted">
+                        {" · "}
+                        {states
+                          .filter(([, count]) => count > 0)
+                          .map(([state, count]) => `${count} ${state}`)
+                          .join(" · ")}
+                      </span>
+                    ) : null}
+                  </p>
+                );
+              })}
+              <p className="muted">
+                Total activo: {activeHeadquartersAgents.length} · en sede{" "}
+                {headquartersAvailability.based} · regresando {headquartersAvailability.returning}
+              </p>
+            </>
+          ) : production ? (
             <p className="muted">
               <UiIcon name="production" size={14} /> Una instalación productiva no se ocupa con
               hogares: su rendimiento depende de la aptitud y la condición.
@@ -929,126 +1062,266 @@ function BuildingPanel({
 
       {tab === "maintenance" ? (
         <section className="panel-section">
-          <h3>
-            <UiIcon name="maintenance" /> Mantenimiento <HelpTooltip topic="maintenance" />
-          </h3>
-          <p className="muted">
-            Coste {building.maintenanceCost} u./mes · deuda acumulada {building.maintenanceDue} u. ·
-            política {maintenancePolicyLabel(economy.maintenance.policy)}
-          </p>
-          {building.maintenanceDue > building.maintenanceCost ? (
-            <p className="muted">
-              <UiIcon name="expense" size={13} /> Atraso de mantenimiento:{" "}
-              {building.maintenanceDue - building.maintenanceCost} u. acumuladas al margen del coste
-              del mes.
-            </p>
-          ) : null}
-          <button
-            disabled={repairReasons.length > 0}
-            onClick={() => actions.repairBuilding(building.id)}
-            type="button"
-          >
-            <UiIcon name="maintenance" /> Reparar · {economy.maintenance.repairCost} u.
-          </button>
-          {repairReasons.length > 0 ? (
-            <ul className="blocked-reasons" role="list">
-              {repairReasons.map((reason) => (
-                <li key={reason.code}>
-                  <UiIcon name="warning" size={13} /> {reason.message}
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          <button
-            disabled={building.state === "ruin"}
-            onClick={() => actions.assignMaintenance(building.id)}
-            type="button"
-          >
-            <UiIcon name="crew" /> Enviar técnico
-          </button>
-          {building.state === "ruin" ? (
-            <button onClick={() => actions.clearRuin(building.id)} type="button">
-              <UiIcon name="construction" /> Despejar ruina
-            </button>
-          ) : null}
+          {building.type === "headquarters" ? (
+            <>
+              <h3>
+                <UiIcon name="maintenance" /> Mantenimiento de la cartera
+              </h3>
+              <dl className="detail-grid">
+                <div>
+                  <dt>Política</dt>
+                  <dd>{maintenancePolicyLabel(economy.maintenance.policy)}</dd>
+                </div>
+                <div>
+                  <dt>Carga mensual prevista</dt>
+                  <dd>{formatMoney(economy.maintenance.monthlyCost)}</dd>
+                </div>
+                <div>
+                  <dt>Atrasos acumulados</dt>
+                  <dd>{formatMoney(economy.maintenance.backlog)}</dd>
+                </div>
+                <div>
+                  <dt>Edificios con atrasos</dt>
+                  <dd>{organizationOverview?.buildingsWithMaintenanceBacklog ?? "—"}</dd>
+                </div>
+              </dl>
+              <button
+                className="secondary-action"
+                onClick={() => context.onOpenHub("portfolio")}
+                type="button"
+              >
+                <UiIcon name="portfolio" /> Gestionar Cartera
+              </button>
+            </>
+          ) : (
+            <>
+              <h3>
+                <UiIcon name="maintenance" /> Mantenimiento <HelpTooltip topic="maintenance" />
+              </h3>
+              <p className="muted">
+                Coste {building.maintenanceCost} u./mes · deuda acumulada {building.maintenanceDue}{" "}
+                u. · política {maintenancePolicyLabel(economy.maintenance.policy)}
+              </p>
+              {building.maintenanceDue > building.maintenanceCost ? (
+                <p className="muted">
+                  <UiIcon name="expense" size={13} /> Atraso de mantenimiento:{" "}
+                  {building.maintenanceDue - building.maintenanceCost} u. acumuladas al margen del
+                  coste del mes.
+                </p>
+              ) : null}
+              <button
+                disabled={repairReasons.length > 0}
+                onClick={() => actions.repairBuilding(building.id)}
+                type="button"
+              >
+                <UiIcon name="maintenance" /> Reparar · {economy.maintenance.repairCost} u.
+              </button>
+              {repairReasons.length > 0 ? (
+                <ul className="blocked-reasons" role="list">
+                  {repairReasons.map((reason) => (
+                    <li key={reason.code}>
+                      <UiIcon name="warning" size={13} /> {reason.message}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <button
+                disabled={building.state === "ruin"}
+                onClick={() => actions.assignMaintenance(building.id)}
+                type="button"
+              >
+                <UiIcon name="crew" /> Enviar técnico
+              </button>
+              {building.state === "ruin" ? (
+                <button onClick={() => actions.clearRuin(building.id)} type="button">
+                  <UiIcon name="construction" /> Despejar ruina
+                </button>
+              ) : null}
+            </>
+          )}
         </section>
       ) : null}
 
       {tab === "insurance" ? (
         <section className="panel-section">
-          <h3>
-            <UiIcon name="insurance" /> Seguro <HelpTooltip topic="insurance" />
-          </h3>
-          {contract && (contract.status === "active" || contract.status === "lapsed") ? (
+          {building.type === "headquarters" ? (
             <>
-              <p className="muted">
-                {insuranceCoverageLabel(contract.coverage)} · prima {contract.premium} u./mes ·
-                límite {contract.coverageLimit} u.
-                {contract.nextPremiumTick !== null
-                  ? ` · próximo cobro el ${formatGameDate(contract.nextPremiumTick, calendar)}`
-                  : ""}
-              </p>
-              {contract.status === "lapsed" ? (
-                <p className="muted">
-                  <UiIcon name="warning" size={13} /> Póliza vencida: el edificio quedó sin
-                  cobertura. Termínala para poder contratar una nueva.
-                </p>
-              ) : null}
-              <button onClick={() => actions.cancelInsurance(building.id)} type="button">
-                {contract.status === "lapsed" ? "Terminar póliza vencida" : "Cancelar seguro"}
+              <h3>
+                <UiIcon name="insurance" /> Seguros de la organización
+              </h3>
+              <dl className="detail-grid">
+                <div>
+                  <dt>Edificios cubiertos</dt>
+                  <dd>{organizationOverview?.insuredBuildings ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt>Sin cobertura activa</dt>
+                  <dd>{organizationOverview?.uninsuredBuildings ?? "—"}</dd>
+                </div>
+                <div>
+                  <dt>Pólizas vencidas</dt>
+                  <dd>
+                    {
+                      economy.insurance.contracts.filter((entry) => entry.status === "lapsed")
+                        .length
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>Primas mensuales</dt>
+                  <dd>
+                    {formatMoney(
+                      economy.insurance.contracts
+                        .filter((entry) => entry.status === "active")
+                        .reduce((total, entry) => total + entry.premium, 0),
+                    )}
+                  </dd>
+                </div>
+              </dl>
+              <button
+                className="secondary-action"
+                onClick={() => context.onOpenHub("portfolio")}
+                type="button"
+              >
+                <UiIcon name="portfolio" /> Gestionar Cartera
               </button>
             </>
-          ) : offers.length > 0 ? (
-            <ul className="list-plain" role="list">
-              {offers.map((offer) => (
-                <li key={offer.coverage}>
-                  <button
-                    disabled={economy.cash < offer.premium}
-                    onClick={() => actions.buyInsurance(offer.buildingId, offer.coverage)}
-                    type="button"
-                  >
-                    <UiIcon name="insurance" /> {insuranceCoverageLabel(offer.coverage)} ·{" "}
-                    {offer.premium} u./mes · límite {offer.coverageLimit} u.
-                  </button>
-                  {economy.cash < offer.premium ? (
-                    <span className="muted"> Necesitas {offer.premium} u. y la caja no llega.</span>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
           ) : (
-            <p className="muted">
-              No hay coberturas disponibles para este edificio.
-              {contract ? ` Estado actual: ${insuranceStatusLabel(contract.status)}.` : ""}
-            </p>
+            <>
+              <h3>
+                <UiIcon name="insurance" /> Seguro <HelpTooltip topic="insurance" />
+              </h3>
+              {contract && (contract.status === "active" || contract.status === "lapsed") ? (
+                <>
+                  <p className="muted">
+                    {insuranceCoverageLabel(contract.coverage)} · prima {contract.premium} u./mes ·
+                    límite {contract.coverageLimit} u.
+                    {contract.nextPremiumTick !== null
+                      ? ` · próximo cobro el ${formatGameDate(contract.nextPremiumTick, calendar)}`
+                      : ""}
+                  </p>
+                  {contract.status === "lapsed" ? (
+                    <p className="muted">
+                      <UiIcon name="warning" size={13} /> Póliza vencida: el edificio quedó sin
+                      cobertura. Termínala para poder contratar una nueva.
+                    </p>
+                  ) : null}
+                  <button onClick={() => actions.cancelInsurance(building.id)} type="button">
+                    {contract.status === "lapsed" ? "Terminar póliza vencida" : "Cancelar seguro"}
+                  </button>
+                </>
+              ) : offers.length > 0 ? (
+                <ul className="list-plain" role="list">
+                  {offers.map((offer) => (
+                    <li key={offer.coverage}>
+                      <button
+                        disabled={economy.cash < offer.premium}
+                        onClick={() => actions.buyInsurance(offer.buildingId, offer.coverage)}
+                        type="button"
+                      >
+                        <UiIcon name="insurance" /> {insuranceCoverageLabel(offer.coverage)} ·{" "}
+                        {offer.premium} u./mes · límite {offer.coverageLimit} u.
+                      </button>
+                      {economy.cash < offer.premium ? (
+                        <span className="muted">
+                          {" "}
+                          Necesitas {offer.premium} u. y la caja no llega.
+                        </span>
+                      ) : null}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">
+                  No hay coberturas disponibles para este edificio.
+                  {contract ? ` Estado actual: ${insuranceStatusLabel(contract.status)}.` : ""}
+                </p>
+              )}
+            </>
           )}
         </section>
       ) : null}
 
       {tab === "finance" ? (
         <section className="panel-section">
-          <h3>
-            <UiIcon name="finance" /> Finanzas del activo <HelpPopover topic="portfolio" />
-          </h3>
-          <dl className="detail-grid">
-            {assetFinanceRows(economy, building).map((row) => (
-              <div key={row.label}>
-                <dt>{row.label}</dt>
-                <dd>
-                  {row.value}
-                  {row.helpTopic ? <HelpTooltip topic={row.helpTopic} /> : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
-          <button
-            className="secondary-action"
-            onClick={() => context.onOpenHub("finance")}
-            type="button"
-          >
-            <UiIcon name="finance" /> Abrir Finanzas
-          </button>
-          <AuctionCard actions={actions} economy={economy} parcel={parcel} />
+          {building.type === "headquarters" ? (
+            <>
+              <h3>
+                <UiIcon name="finance" /> Finanzas de la organización
+              </h3>
+              <p className="muted">Toda la ciudad · mes {economy.financials.period.month}</p>
+              <dl className="detail-grid">
+                <div>
+                  <dt>Ingresos registrados</dt>
+                  <dd>{formatMoney(economy.financials.period.income)}</dd>
+                </div>
+                <div>
+                  <dt>Gastos registrados</dt>
+                  <dd>{formatMoney(economy.financials.period.expenses)}</dd>
+                </div>
+                <div>
+                  <dt>Resultado del mes</dt>
+                  <dd>{signedAmount(economy.financials.period.netIncome)}</dd>
+                </div>
+                <div>
+                  <dt>Flujo mensual previsto</dt>
+                  <dd>{signedAmount(economy.financials.forecast.netCashFlow)}</dd>
+                </div>
+                <div>
+                  <dt>Caja</dt>
+                  <dd>{formatMoney(economy.cash)}</dd>
+                </div>
+                <div>
+                  <dt>Caja al cierre prevista</dt>
+                  <dd>{formatMoney(economy.financials.forecast.closingCash)}</dd>
+                </div>
+                <div>
+                  <dt>Deuda</dt>
+                  <dd>{formatMoney(economy.financials.liabilities)}</dd>
+                </div>
+                <div>
+                  <dt>Patrimonio</dt>
+                  <dd>{formatMoney(economy.financials.equity)}</dd>
+                </div>
+              </dl>
+              <p className="muted">
+                El resultado suma movimientos registrados del mes; la previsión estima el flujo de
+                caja del próximo cierre.
+              </p>
+              <button
+                className="secondary-action"
+                onClick={() => context.onOpenHub("finance")}
+                type="button"
+              >
+                <UiIcon name="finance" /> Abrir Finanzas
+              </button>
+            </>
+          ) : (
+            <>
+              <h3>
+                <UiIcon name="finance" /> Finanzas del activo <HelpPopover topic="portfolio" />
+              </h3>
+              <dl className="detail-grid">
+                {assetFinanceRows(economy, building).map((row) => (
+                  <div key={row.label}>
+                    <dt>{row.label}</dt>
+                    <dd>
+                      {row.value}
+                      {row.helpTopic ? <HelpTooltip topic={row.helpTopic} /> : null}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <button
+                className="secondary-action"
+                onClick={() => context.onOpenHub("finance")}
+                type="button"
+              >
+                <UiIcon name="finance" /> Abrir Finanzas
+              </button>
+              <AuctionCard actions={actions} economy={economy} parcel={parcel} />
+            </>
+          )}
         </section>
       ) : null}
     </>

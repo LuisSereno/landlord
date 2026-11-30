@@ -138,13 +138,15 @@ export type CrewWalkPlan = {
  */
 export function crewWalkPlan(input: {
   previousCell: GridCell | null;
+  previousDirection?: 0 | 1 | 2 | 3 | undefined;
   cell: GridCell;
   nextCell: GridCell | null;
   agentState: string | undefined;
   atSite: boolean;
+  assignedToSite?: boolean;
 }): CrewWalkPlan {
   const visualState = crewVisualState({
-    assignedToSite: true,
+    assignedToSite: input.assignedToSite ?? true,
     agentState: input.agentState,
     atSite: input.atSite,
   });
@@ -154,7 +156,7 @@ export function crewWalkPlan(input: {
       ? crewStepDirection(input.previousCell, input.cell)
       : null;
   return {
-    direction: step ?? arrived ?? 0,
+    direction: step ?? arrived ?? input.previousDirection ?? 0,
     animation: step === null ? "idle" : "walk",
     moving: step !== null,
     visualState,
@@ -257,13 +259,15 @@ export function crewAnimationFrameKey(
  */
 export type CrewSpriteObservation = {
   agentId: AgentId;
-  siteId: ConstructionSiteId;
+  siteId: ConstructionSiteId | null;
   character: string;
   animation: CharacterAnimation;
   direction: 0 | 1 | 2 | 3;
   visualState: CrewVisualState;
   cell: GridCell;
   renderCell: GridCell;
+  /** Presentational slot for agents that share a simulation cell; never enters GameState. */
+  renderOffset: { x: number; y: number };
 };
 
 /**
@@ -271,8 +275,8 @@ export type CrewSpriteObservation = {
  * (`previous`) sólo sirve para saber de dónde venía cada agente: sin ella un agente que llega a su
  * celda giraría hacia la cámara, porque `nextCell` ya apunta al siguiente tramo.
  *
- * Las claves del mapa son exactamente los agentes pintables: la escena destruye lo que aquí no
- * esté, así que una obra terminada o una cuadrilla despedida no deja sprites huérfanos.
+ * Las claves del mapa son los agentes operativos visibles del distrito. Tras liquidar una obra,
+ * su fila desaparece, pero la cuadrilla sigue aquí mientras camina de vuelta a la sede.
  */
 export function crewSpriteObservations(
   projection: ViewProjectionV3,
@@ -282,39 +286,58 @@ export function crewSpriteObservations(
   const observations = new Map<AgentId, CrewSpriteObservation>();
   const economy = projection.economy;
   if (!economy) return observations;
-  const agentsById = new Map(
-    projection.agents
-      .filter((agent) => agent.districtId === projection.observedDistrictId)
-      .map((agent) => [agent.id, agent]),
-  );
-  const progress = crewStepProgress(projection.tick, projection.movement.ticksPerCell);
+  const siteByAgentId = new Map<AgentId, ProjectedSite>();
   for (const row of crewMembersBySite(economy)) {
-    const working = siteWorkingCells(row.site.footprintCells);
-    for (const agentId of row.agentIds) {
-      const agent = agentsById.get(agentId);
-      if (!agent) continue;
-      const plan = crewWalkPlan({
-        previousCell: previous.get(agentId)?.cell ?? null,
-        cell: agent.cell,
-        nextCell: agent.nextCell,
-        agentState: agent.state,
-        atSite: working.has(cellKey(agent.cell)),
-      });
-      observations.set(agentId, {
-        agentId,
-        siteId: row.site.id,
-        character: manifest
-          ? crewCharacterFor(manifest, agent.specialty ?? "construction_worker", agentId)
-          : CREW_CHARACTER,
-        animation: plan.animation,
-        direction: plan.direction,
-        visualState: plan.visualState,
-        cell: { x: agent.cell.x, y: agent.cell.y },
-        renderCell: agent.nextCell
-          ? crewRenderCell(agent.cell, agent.nextCell, progress)
-          : { x: agent.cell.x, y: agent.cell.y },
-      });
-    }
+    for (const agentId of row.agentIds) siteByAgentId.set(agentId, row.site);
+  }
+  const progress = crewStepProgress(projection.tick, projection.movement.ticksPerCell);
+  for (const agent of projection.agents) {
+    if (
+      agent.districtId !== projection.observedDistrictId ||
+      agent.atBase ||
+      !agent.organizationId ||
+      !agent.specialty ||
+      agent.state === "dead"
+    )
+      continue;
+    const site = siteByAgentId.get(agent.id);
+    const prior = previous.get(agent.id);
+    const plan = crewWalkPlan({
+      previousCell: prior?.cell ?? null,
+      previousDirection: prior?.direction,
+      cell: agent.cell,
+      nextCell: agent.nextCell,
+      agentState: agent.state,
+      atSite: site ? siteWorkingCells(site.footprintCells).has(cellKey(agent.cell)) : false,
+      assignedToSite: Boolean(site),
+    });
+    observations.set(agent.id, {
+      agentId: agent.id,
+      siteId: site?.id ?? null,
+      character: manifest ? crewCharacterFor(manifest, agent.specialty, agent.id) : CREW_CHARACTER,
+      animation: plan.animation,
+      direction: plan.direction,
+      visualState: plan.visualState,
+      cell: { x: agent.cell.x, y: agent.cell.y },
+      renderCell: agent.nextCell
+        ? crewRenderCell(agent.cell, agent.nextCell, progress)
+        : { x: agent.cell.x, y: agent.cell.y },
+      renderOffset: { x: 0, y: 0 },
+    });
+  }
+  const agentsByCell = new Map<string, CrewSpriteObservation[]>();
+  for (const observation of observations.values()) {
+    const key = cellKey(observation.cell);
+    const group = agentsByCell.get(key) ?? [];
+    group.push(observation);
+    agentsByCell.set(key, group);
+  }
+  for (const group of agentsByCell.values()) {
+    group.sort((left, right) => left.agentId.localeCompare(right.agentId));
+    const middle = (group.length - 1) / 2;
+    group.forEach((observation, index) => {
+      observation.renderOffset = { x: (index - middle) * 18, y: 0 };
+    });
   }
   return observations;
 }

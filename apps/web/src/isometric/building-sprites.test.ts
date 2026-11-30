@@ -10,6 +10,7 @@ import {
 import { BUILDING_DEFINITIONS } from "@landlord/simulation";
 import runtimeAssets from "../generated/runtime-assets.json";
 import {
+  actorDepthBesideFootprint,
   animationFrameFor,
   applyQaStateOverride,
   assetFor,
@@ -282,6 +283,24 @@ describe("H2-01 huella física y paridad del plan de sprites", () => {
         { x: 4, y: 4 },
       ]),
     ).toBe(depthForCell({ x: 4, y: 4 }));
+  });
+
+  it("pone delante de la fachada a quien trabaja en sus bordes visibles", () => {
+    const cells = [
+      { x: 10, y: 10 },
+      { x: 11, y: 10 },
+      { x: 12, y: 10 },
+      { x: 13, y: 10 },
+      { x: 10, y: 11 },
+      { x: 11, y: 11 },
+      { x: 12, y: 11 },
+      { x: 13, y: 11 },
+    ];
+    const buildingDepth = depthForFootprintCells(cells);
+    expect(actorDepthBesideFootprint({ x: 14, y: 10 }, cells)).toBeGreaterThan(buildingDepth);
+    expect(actorDepthBesideFootprint({ x: 10, y: 12 }, cells)).toBeGreaterThan(buildingDepth);
+    expect(actorDepthBesideFootprint({ x: 9, y: 10 }, cells)).toBeNull();
+    expect(actorDepthBesideFootprint({ x: 10, y: 9 }, cells)).toBeNull();
   });
 
   it("una parcela con dos edificios produce dos entradas en el plan con celdas distintas", () => {

@@ -1114,6 +1114,8 @@ export function dispatchProductCommand(
     // El viaje se comprueba antes que la distancia: "ya está viajando" explica mejor el rechazo
     // que "no está en el distrito", que también sería cierto mientras el agente va de camino.
     const memberIds = [crew.supervisorAgentId, ...crew.workerAgentIds];
+    if (memberIds.some((agentId) => !state.agents.has(agentId)))
+      return { accepted: false, code: "INVALID_AGENT_ACTION" };
     if (memberIds.some((agentId) => state.agents.get(agentId)?.travel))
       return { accepted: false, code: "AGENT_ALREADY_TRAVELLING" };
     if (
@@ -1125,19 +1127,25 @@ export function dispatchProductCommand(
       return { accepted: false, code: "AGENT_NOT_IN_DISTRICT" };
     }
     /**
-     * Entre las celdas válidas se elige la primera alcanzable por toda la cuadrilla en orden canónico:
-     * se recorre la lista, no el orden de inserción de un `Map`, y si ninguna se alcanza la obra es
-     * inaccesible y la orden se rechaza en vez de dejar a la cuadrilla caminando hacia la nada.
+     * Cada miembro ocupa un puesto distinto alrededor de la obra. La selección sigue el orden
+     * canónico de candidatos y agentes; así el resultado no depende del orden de inserción y no
+     * envía a toda la cuadrilla a la misma celda.
      */
-    const interactionCell = candidates.find((cell) =>
-      memberIds.every((agentId) => {
-        const member = state.agents.get(agentId);
-        if (!member) return false;
+    const assignedTargets = new Map<string, (typeof candidates)[number]>();
+    const reservedTargets = new Set<string>();
+    for (const agentId of memberIds) {
+      const member = state.agents.get(agentId);
+      if (!member || member.state === "dead" || member.state === "injured") continue;
+      const target = candidates.find((cell) => {
+        const key = `${cell.x},${cell.y}`;
+        if (reservedTargets.has(key)) return false;
         if (member.cell.x === cell.x && member.cell.y === cell.y) return true;
         return findDeterministicPath(member.cell, cell, obstacles.impassable).length > 0;
-      }),
-    );
-    if (!interactionCell) return { accepted: false, code: "INVALID_AGENT_ACTION" };
+      });
+      if (!target) return { accepted: false, code: "INVALID_AGENT_ACTION" };
+      assignedTargets.set(agentId, target);
+      reservedTargets.add(`${target.x},${target.y}`);
+    }
     for (const other of state.phase2.constructionSites.values()) {
       if (other.assignedCrewIds.includes(crew.id)) {
         for (const agentId of memberIds) {
@@ -1155,9 +1163,11 @@ export function dispatchProductCommand(
       const agent = state.agents.get(agentId);
       if (!agent || agent.state === "dead" || agent.state === "injured") continue;
       activateAtOrganizationBase(state, agent);
+      const target = assignedTargets.get(agentId);
+      if (!target) continue;
       agent.task = { kind: "work_order", workOrderId: site.id };
-      agent.target = { ...interactionCell };
-      agent.path = findDeterministicPath(agent.cell, interactionCell, obstacles.impassable);
+      agent.target = { ...target };
+      agent.path = findDeterministicPath(agent.cell, target, obstacles.impassable);
       agent.state = "moving";
     }
     rememberProcessed(state, command.commandId);

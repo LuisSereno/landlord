@@ -396,9 +396,37 @@ Sigue abierto:
 - `pnpm lint` sigue rojo por 51 incidencias preexistentes en 18 archivos sin cambios en este
   trabajo. El lint de los scripts y pruebas añadidos pasa; no se corrigen deudas ajenas en este
   cierre.
-- Las 96 candidatas de sedes y las 48 del depósito siguen separadas de la promoción runtime. La
-  revisión visual humana, el batch completo de 504 frames Kenney y el playtest V.d continúan
-  pendientes.
+- Actualización 2026-11-26: las sedes, el depósito y los 504 frames Kenney recibieron aprobación
+  humana y promoción runtime; ver `docs/execution/phase-4/catalog-closure/05-verification.md`.
+  Continúa pendiente el playtest humano V.d.
+
+## Revisión de sede y personajes — 2026-11-27
+
+- **Andamio duplicado, corregido.** `IsometricScene.drawOverlay` resuelve el arquetipo visual
+  `site:<id>` (`headquarters_cupola` o `headquarters_courtyard`) antes de consultar las variantes;
+  `drawConstructionSite` queda como fallback cuando no hay arte real. El tipo de dominio
+  `headquarters` ya no provoca la retícula procedural duplicada bajo el sprite.
+- **Ficha de sede, ampliada tras revisión del responsable.** El chip ya no presenta capacidad de
+  inquilinos `0/0`. El bloque de operaciones y `Plantilla` desglosan la plantilla propia. `Resumen`,
+  `Mantenimiento`, `Seguro` y `Finanzas` usan ahora agregados de la organización en toda la ciudad;
+  `organizationOverview` cuenta activos incluso fuera del distrito observado. El resultado del mes
+  procede de movimientos registrados, no de una contabilidad de beneficio devengado. Los detalles
+  de cada inmueble siguen en su ficha propia.
+- **Avatares superpuestos, mitigado en simulación y presentación.** `AssignCrew` asigna a cada
+  integrante un puesto de trabajo alcanzable y distinto, en orden canónico; la presentación aplica
+  desplazamientos deterministas a agentes que comparten celda. Estos offsets no alteran
+  `GameState`. Aún no existe exclusión de celdas durante toda la ruta A*: resolver cruces generales
+  exigiría una regla de tráfico y espera para evitar bloqueos, fuera de este arreglo visual.
+- **Fachada y regreso, corregidos tras captura del responsable.** La profundidad única de una huella
+  4×2 tapaba partes de agentes situados junto a sus lados visibles; el render eleva el depth del
+  avatar en los bordes +x/+y y conserva la oclusión en los lados traseros. Al concluir una obra,
+  `progressConstruction` ya marcaba el regreso A*, pero la escena destruía los sprites al desaparecer
+  el sitio. Ahora observa agentes operativos también sin obra y el motor conserva `moving` hasta
+  alcanzar la base; permanecen físicamente en su ruta y pueden ser objetivo de ataques.
+- **Verificación:** 52 pruebas de `building-sprites`, `crew-presence` y `panels-routing` pasan; las
+  dos pruebas dirigidas de `headquarters` para cartera multidistrito y préstamo recibido pasan.
+  Continúa pendiente comprobar en un playtest visual la oclusión junto a las dos variantes de sede
+  y el regreso completo de una cuadrilla en juego.
 
 ## V.j · diurno + moodId — lo que queda abierto (2026-11-18)
 

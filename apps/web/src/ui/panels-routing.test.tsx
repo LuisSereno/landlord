@@ -29,6 +29,7 @@ const projectionOf = (e: ReturnType<typeof economy>) =>
     movement: { ticksPerCell: 10 },
     facilities: [],
     publicSpaces: [],
+    bases: [],
     economy: e,
     agents: [],
   }) as unknown as ViewProjectionV3;
@@ -104,6 +105,49 @@ describe("V.d-UX.S · routing reactivo de la pestaña del edificio", () => {
 
     render(e, { section: "finance", token: 3 });
     expect(activeTab()).toContain("Finanzas");
+  });
+
+  it("la sede muestra cartera y finanzas de toda la organización", () => {
+    const e = economy({
+      parcels: [parcel()],
+      buildings: [building({ type: "headquarters", capacity: 0, tenantIds: [], effectiveRent: 0 })],
+      organizationOverview: {
+        organizationId: "org_00000001",
+        parcels: 7,
+        buildings: 4,
+        operationalBuildings: 4,
+        ruinedBuildings: 0,
+        constructionSites: 2,
+        occupiedUnits: 6,
+        rentableCapacity: 10,
+        productionBuildings: 1,
+        insuredBuildings: 3,
+        uninsuredBuildings: 1,
+        buildingsWithMaintenanceBacklog: 2,
+      },
+      financials: {
+        assets: 9_000,
+        liabilities: 2_000,
+        equity: 7_000,
+        period: { month: 2, income: 400, expenses: 520, netIncome: -120, cashFlow: -120 },
+        forecast: {
+          income: 650,
+          expenses: 500,
+          netCashFlow: 150,
+          closingCash: 2_100,
+          shortfall: 0,
+        },
+      },
+    });
+    render(e);
+    expect(container.textContent).toContain("4 edificios · 7 parcelas");
+    expect(container.textContent).toContain("−120 u.");
+    expect(container.textContent).not.toContain("0/0 plazas");
+
+    render(e, { section: "finance", token: 10 });
+    expect(container.textContent).toContain("Finanzas de la organización");
+    expect(container.textContent).toContain("Flujo mensual previsto");
+    expect(container.textContent).not.toContain("Finanzas del activo");
   });
 
   it("un token repetido no vuelve a imponer la sección tras un click manual", () => {

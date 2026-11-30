@@ -24,6 +24,8 @@ import { serializeSnapshot, restoreStateFromSnapshot } from "./snapshot";
 import { advanceProductSystems } from "./systems";
 import { districtRoute, gatewayCell, TRANSFER_TICKS_PER_COST } from "./transfers";
 import { districtIdForSlot } from "./city";
+import { createViewProjection } from "./projection";
+import { credit } from "./ledger";
 
 const PLAYERS = [
   { organizationId: parseOrganizationId("org_00000001"), districtId: PLAYER_HOME_DISTRICT_ID },
@@ -69,6 +71,38 @@ function headquartersState(first: Parcel, second: Parcel) {
 }
 
 describe("organization headquarters", () => {
+  it("publica una cartera de organización que incluye parcelas de otros distritos", () => {
+    const state = createInitialState(9);
+    const organizationId = PLAYERS[0].organizationId;
+    const farParcel = [...state.phase2.parcels.values()].find(
+      (parcel) =>
+        parcel.districtId !== PLAYER_HOME_DISTRICT_ID && parcel.ownerOrganizationId === null,
+    )!;
+    farParcel.ownerOrganizationId = organizationId;
+    const view = createViewProjection(state, true, PLAYER_HOME_DISTRICT_ID);
+    const localCount = view.economy!.parcels.filter(
+      (parcel) => parcel.ownerOrganizationId === organizationId,
+    ).length;
+    const globalCount = [...state.phase2.parcels.values()].filter(
+      (parcel) => parcel.ownerOrganizationId === organizationId,
+    ).length;
+    expect(view.economy!.organizationOverview?.organizationId).toBe(organizationId);
+    expect(view.economy!.organizationOverview?.parcels).toBe(globalCount);
+    expect(globalCount).toBeGreaterThan(localCount);
+  });
+
+  it("no registra un préstamo recibido como gasto del mes", () => {
+    const state = createInitialState(9);
+    const organizationId = PLAYERS[0].organizationId;
+    const before = createViewProjection(state, true).economy!.financials.period;
+    expect(credit(state, organizationId, parseMoney(500), "loan_disbursement", "loan-test")).toBe(
+      true,
+    );
+    const after = createViewProjection(state, true).economy!.financials.period;
+    expect(after.income).toBe(before.income);
+    expect(after.expenses).toBe(before.expenses);
+    expect(after.netIncome).toBe(before.netIncome);
+  });
   it("rechaza 61+16 celdas cuando ninguna huella legal ocupa ambas parcelas", () => {
     const organizationId = PLAYERS[0].organizationId;
     const strip = headquartersParcel(

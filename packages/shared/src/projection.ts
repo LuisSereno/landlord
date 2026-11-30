@@ -396,6 +396,21 @@ export type ViewProjectionV3 = {
         shortfall: number;
       };
     };
+    /** Cartera propia en toda la ciudad; `buildings` y `parcels` sólo cubren el distrito observado. */
+    organizationOverview?: {
+      organizationId: OrganizationId;
+      parcels: number;
+      buildings: number;
+      operationalBuildings: number;
+      ruinedBuildings: number;
+      constructionSites: number;
+      occupiedUnits: number;
+      rentableCapacity: number;
+      productionBuildings: number;
+      insuredBuildings: number;
+      uninsuredBuildings: number;
+      buildingsWithMaintenanceBacklog: number;
+    };
     banking: {
       bankOrganizationId: OrganizationId;
       offers: Array<{
@@ -1123,6 +1138,22 @@ export const viewProjectionV3Schema = z.object({
           shortfall: z.number().int().nonnegative(),
         }),
       }),
+      organizationOverview: z
+        .object({
+          organizationId: organizationIdSchema,
+          parcels: z.number().int().nonnegative(),
+          buildings: z.number().int().nonnegative(),
+          operationalBuildings: z.number().int().nonnegative(),
+          ruinedBuildings: z.number().int().nonnegative(),
+          constructionSites: z.number().int().nonnegative(),
+          occupiedUnits: z.number().int().nonnegative(),
+          rentableCapacity: z.number().int().nonnegative(),
+          productionBuildings: z.number().int().nonnegative(),
+          insuredBuildings: z.number().int().nonnegative(),
+          uninsuredBuildings: z.number().int().nonnegative(),
+          buildingsWithMaintenanceBacklog: z.number().int().nonnegative(),
+        })
+        .optional(),
       banking: z.object({
         bankOrganizationId: organizationIdSchema,
         offers: z.array(

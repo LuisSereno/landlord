@@ -1809,8 +1809,11 @@ bundle bajo el límite y la medición final se registra en el acta. Ver
 Estado: decidido. HQ construible por organización; variantes estéticas equivalentes; retorno físico
 de agentes; local provisional; colores por organización; guardados y protocolo v3 sin migración v2.
 Véase `docs/engineering/adr/D-110-sedes-operativas-y-contrato-v3.md`. El 2026-11-25 las dos
-variantes Composer completan 96 candidatas con matriz y hashes válidos; la captura en ciudad y la
-aprobación visual humana siguen pendientes antes de promoción.
+variantes Composer completaron 96 candidatas; quedaron aprobadas y promovidas el 2026-11-26
+(`docs/execution/phase-4/catalog-closure/05-verification.md`). Corrección de UX del 2026-11-27:
+la ficha de la sede presenta agregados de su organización para toda la ciudad, incluido el
+resultado mensual del libro de movimientos; la proyección del mapa continúa limitada al distrito
+observado. El retorno físico de los agentes se conserva visible tras terminar la obra.
 
 ## D-111 — Dirección visual de maqueta urbana material
 Estado: aceptada el 2026-11-19; parámetros de producción pendientes del spike.

@@ -122,8 +122,9 @@ function createFinancialSummary(
   for (const transaction of state.phase2.transactions) {
     if (transaction.organizationId !== PLAYER_ORGANIZATION_ID || transaction.tick < periodStartTick)
       continue;
-    if (transaction.direction === "credit" && transaction.cause !== "loan_disbursement")
-      periodIncome += transaction.amount;
+    // El capital recibido de un préstamo aumenta la caja y la deuda, pero no es ingreso ni gasto.
+    if (transaction.cause === "loan_disbursement") continue;
+    if (transaction.direction === "credit") periodIncome += transaction.amount;
     else periodExpenses += transaction.amount;
   }
 
@@ -387,6 +388,45 @@ export function createViewProjection(
     state.phase2.balances.get(PLAYER_ORGANIZATION_ID) ?? 0,
     playerInventory,
   );
+  const organizationBuildings = [...state.phase2.buildings.values()].filter(
+    (building) => building.ownerOrganizationId === PLAYER_ORGANIZATION_ID,
+  );
+  const organizationOverview = {
+    organizationId: PLAYER_ORGANIZATION_ID,
+    parcels: [...state.phase2.parcels.values()].filter(
+      (parcel) => parcel.ownerOrganizationId === PLAYER_ORGANIZATION_ID,
+    ).length,
+    buildings: organizationBuildings.length,
+    operationalBuildings: organizationBuildings.filter(
+      (building) => building.state === "operational",
+    ).length,
+    ruinedBuildings: organizationBuildings.filter((building) => building.state === "ruin").length,
+    constructionSites: [...state.phase2.constructionSites.values()].filter(
+      (site) => site.ownerOrganizationId === PLAYER_ORGANIZATION_ID,
+    ).length,
+    occupiedUnits: organizationBuildings.reduce(
+      (total, building) => total + building.tenantIds.length,
+      0,
+    ),
+    rentableCapacity: organizationBuildings.reduce(
+      (total, building) => total + BUILDING_DEFINITIONS[building.type].capacity,
+      0,
+    ),
+    productionBuildings: organizationBuildings.filter(
+      (building) => building.state === "operational" && Boolean(building.productionFacilityId),
+    ).length,
+    insuredBuildings: organizationBuildings.filter(
+      (building) => state.phase2.insurance.contractsByBuildingId[building.id]?.status === "active",
+    ).length,
+    uninsuredBuildings: organizationBuildings.filter(
+      (building) =>
+        building.state !== "ruin" &&
+        state.phase2.insurance.contractsByBuildingId[building.id]?.status !== "active",
+    ).length,
+    buildingsWithMaintenanceBacklog: organizationBuildings.filter(
+      (building) => (state.phase2.maintenance.backlogByBuildingId[building.id] ?? 0) > 0,
+    ).length,
+  };
   const alerts: NonNullable<NonNullable<ViewProjectionV3["economy"]>["alerts"]> = [];
   if (financialSummary.forecast.shortfall > 0)
     alerts.push({
@@ -755,6 +795,7 @@ export function createViewProjection(
               }),
             cash: state.phase2.balances.get(PLAYER_ORGANIZATION_ID) ?? 0,
             financials: financialSummary,
+            organizationOverview,
             alerts,
             banking: {
               bankOrganizationId: BANK_ORGANIZATION_ID,

@@ -183,6 +183,30 @@ export function depthForFootprintCells(cells: readonly GridCell[]): number {
 }
 
 /**
+ * Una persona junto al borde visible (+x o +y) está delante de la fachada en ese lado. Ordenar
+ * toda la huella por su esquina más cercana a cámara deja a la persona del extremo opuesto detrás
+ * del PNG completo, aunque sus pies estén fuera del muro. Sólo se corrige la vecindad visible;
+ * los bordes traseros mantienen la oclusión normal del edificio.
+ */
+export function actorDepthBesideFootprint(
+  actorCell: GridCell,
+  footprintCells: readonly GridCell[],
+): number | null {
+  const { minX, minY, maxX, maxY } = footprintBounds(footprintCells);
+  const eastEdge =
+    actorCell.x >= maxX + 0.5 &&
+    actorCell.x <= maxX + 1.5 &&
+    actorCell.y >= minY &&
+    actorCell.y <= maxY;
+  const southEdge =
+    actorCell.y >= maxY + 0.5 &&
+    actorCell.y <= maxY + 1.5 &&
+    actorCell.x >= minX &&
+    actorCell.x <= maxX;
+  return eastEdge || southEdge ? depthForFootprintCells(footprintCells) + 2 : null;
+}
+
+/**
  * Una entrada del plan de sprites: todo lo que la escena necesita para colocar, escalar y ordenar
  * un edificio u obra concreta. Es pura —sin Phaser— para poder comprobar la paridad
  * "sprites == edificios proyectados renderizables" sin levantar la escena (H2-01).

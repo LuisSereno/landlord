@@ -14,7 +14,6 @@ import {
 } from "@landlord/shared";
 import { BLENDER_ASSETS, PROCEDURAL_ASSETS } from "../assets/runtime-assets";
 import {
-  hasRealVariants,
   resolveBuildingVariant,
   variantAsAsset,
   variantTextureKey,
@@ -65,6 +64,7 @@ import type { SliceLot, VisualSliceLayout } from "../visual-slice/layout";
 import { readVisualDirection, type VisualDirection } from "../visual-direction";
 import {
   assetFor,
+  actorDepthBesideFootprint,
   applyQaStateOverride,
   buildingAssetStateFor,
   buildingSpritePlan,
@@ -294,6 +294,7 @@ type CrewSpriteEntry = {
   key: string;
   target: ScreenPoint;
   cell: GridCell;
+  depth: number;
 };
 
 /**
@@ -726,6 +727,16 @@ export class IsometricSpikeScene extends Phaser.Scene {
   private crewObservations = new Map<AgentId, CrewSpriteObservation>();
   private characterTextureCache: CharacterTextureCache | null = null;
 
+  private isCharacterTextureInUse(key: string): boolean {
+    for (const sprite of this.ambientActorSprites.values()) {
+      if (sprite.texture.key === key) return true;
+    }
+    for (const entry of this.crewSprites.values()) {
+      if (entry.image.texture.key === key) return true;
+    }
+    return false;
+  }
+
   public constructor(options: IsometricSceneOptions = {}) {
     super({ key: "IsometricSpikeScene" });
     this.sliceLayout = options.visualSlice;
@@ -743,6 +754,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
       CHARACTER_LIFT_LUT,
       96 * 1024 * 1024,
       () => this.sceneDestroyed,
+      (key) => this.isCharacterTextureInUse(key),
     );
     this.groundPlan = this.sliceLayout
       ? planGround(this.sliceLayout, this.layout.mapWidth, this.layout.mapHeight)
@@ -874,7 +886,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
       );
       return (
         this.textures.exists(key) &&
-        this.buildingSprites.get(`construction:${site.id}`)?.texture.key === key
+        this.buildingSprites.get(`site:${site.id}`)?.texture.key === key
       );
     };
     window.__landlordQaVariantStatus = (type, mood) => {
@@ -1578,11 +1590,17 @@ export class IsometricSpikeScene extends Phaser.Scene {
       this.crewSprites.delete(agentId);
     }
     for (const observation of this.crewObservations.values()) {
-      const target = gridToScreen(observation.renderCell, this.layout);
+      const position = gridToScreen(observation.renderCell, this.layout);
+      const target = {
+        x: position.x + observation.renderOffset.x,
+        y: position.y + observation.renderOffset.y,
+      };
+      const depth = this.depthForOperationalAgent(observation.renderCell);
       const existing = this.crewSprites.get(observation.agentId);
       if (existing) {
         existing.target = target;
         existing.cell = observation.renderCell;
+        existing.depth = depth;
         continue;
       }
       const asset = ASSETS_BLENDER.characters[observation.character];
@@ -1611,15 +1629,31 @@ export class IsometricSpikeScene extends Phaser.Scene {
         .image(target.x, target.y, frame.key)
         .setOrigin(frame.calibration.originX, frame.calibration.originY)
         .setScale(frame.calibration.scale)
-        .setDepth(depthForAsset(observation.renderCell, { width: 1, height: 1 }));
+        .setDepth(depth);
       image.setVisible(this.isInViewport(target.x, target.y, this.cameras.main.worldView, 96));
       this.crewSprites.set(observation.agentId, {
         image,
         key: frame.key,
         target,
         cell: observation.renderCell,
+        depth,
       });
     }
+  }
+
+  private depthForOperationalAgent(cell: GridCell): number {
+    let depth = depthForAsset(cell, { width: 1, height: 1 });
+    const economy = this.projection?.economy;
+    if (!economy) return depth;
+    for (const building of economy.buildings) {
+      if (!this.buildingSprites.has(`building:${building.id}`)) continue;
+      depth = Math.max(depth, actorDepthBesideFootprint(cell, building.footprintCells) ?? depth);
+    }
+    for (const site of economy.constructionSites) {
+      if (!this.buildingSprites.has(`site:${site.id}`)) continue;
+      depth = Math.max(depth, actorDepthBesideFootprint(cell, site.footprintCells) ?? depth);
+    }
+    return depth;
   }
 
   /** Cambiar de distrito, apagar la economía o salir del modo gameplay deja el pool vacío. */
@@ -1669,7 +1703,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
           .setScale(frame.calibration.scale);
         entry.key = frame.key;
       }
-      entry.image.setDepth(depthForAsset(entry.cell, { width: 1, height: 1 }));
+      entry.image.setDepth(entry.depth);
       if (entry.image.x === entry.target.x && entry.image.y === entry.target.y) continue;
       entry.image.setPosition(
         entry.image.x + (entry.target.x - entry.image.x) * ease,
@@ -1783,9 +1817,10 @@ export class IsometricSpikeScene extends Phaser.Scene {
     this.drawPropertyGrounds(graphics);
     let constructionLabelCount = 0;
     for (const site of this.projection?.economy?.constructionSites ?? []) {
-      // V.j.5: con arte real de variantes, la obra la pinta el sprite (syncBuildingSprites); el
-      // massing procedural sólo sostiene los tipos sin variantes o el arranque sin texturas.
-      if (this.assetsReady && hasRealVariants(site.buildingType)) continue;
+      // La variante cargada es la fuente real: el arquetipo puede quedar desfasado durante una
+      // actualización de proyección, y en ese caso el andamio procedural se dibuja encima.
+      if (this.buildingSprites.get(`site:${site.id}`)?.texture.key.startsWith("blender-variant-"))
+        continue;
       this.drawConstructionSite(graphics, site);
     }
     constructionLabelCount = this.drawCrewPresence(constructionLabelCount);

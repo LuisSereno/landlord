@@ -1361,6 +1361,11 @@ es el contrato; estas son las reglas permanentes que deja:
   es 0 por H2-05); es presentación y no reserva capacidad.
 - **Notificaciones = alertas derivadas con destino semántico;** los indicadores de mundo se limitan
   a doce, priorizados y con pooling. El onboarding propone el siguiente paso sin crear misiones.
+- **Refinamiento visual (2026-11-30):** HUD y paneles usan papel cálido, tinta, latón y siluetas con
+  contorno/sombra de cómic original. Un minimapa plegable mantiene accesible el 3×3 desde el viewport
+  y navega mediante el `selectDistrict` existente sobre la proyección pública. El onboarding se
+  oculta al abrir una selección o hub para evitar el solapamiento. Capturas y smoke reproducible:
+  `docs/art/golden/caricature-ui/manifest.json`, `pnpm ui:caricature:capture`.
 
 ADR completo: `docs/engineering/adr/D-095-interfaz-jugable-y-vocabulario-visual.md`.
 

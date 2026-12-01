@@ -1,6 +1,17 @@
 # Estado vigente para agentes
 
-Actualizado: 2026-11-27. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+Actualizado: 2026-11-30. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+
+## Interfaz caricaturesca y mapa global (2026-11-30)
+
+- El shell aplica papel cálido, tinta y latón con contornos y sombras más expresivos; HUD y paneles
+  mantienen su jerarquía, foco visible y contraste de día/noche.
+- La navegación rápida usa un minimapa plegable con los nueve distritos y un resumen de edificios y
+  alertas. Seleccionar una ficha cambia el distrito observado con el selector existente de sesión.
+- El onboarding se suspende mientras hay panel contextual o hub abierto y reaparece al cerrarlo.
+- Verificación en partida real: compra de parcela, obra y edificio; minimapa con teclado y cambio
+  reflejado en proyección Phaser; cierre contextual por Escape; cuatro capturas de minimapa y una de
+  obra en curso. Evidencia: `docs/art/golden/caricature-ui/manifest.json` (0 errores de página).
 
 ## Sedes operativas (D-110; activación visual 2026-11-26)
 

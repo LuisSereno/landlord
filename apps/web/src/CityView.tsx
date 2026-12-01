@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import type { PublicDistrictSummary } from "@landlord/shared";
 
 const ROLE_LABELS: Record<string, string> = {
@@ -70,5 +72,96 @@ export function CityView({
         </section>
       ) : null}
     </section>
+  );
+}
+
+/**
+ * Acceso rápido a los nueve distritos desde la escena. Es una vista esquemática: la proyección
+ * pública aporta posición y resumen, y cambiar de zona sólo cambia el distrito que observa Phaser.
+ */
+export function CityMinimap({
+  districts,
+  observedDistrictId,
+  onSelect,
+}: {
+  districts: PublicDistrictSummary[];
+  observedDistrictId: string;
+  onSelect: (districtId: string) => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const ordered = [...districts].sort(
+    (left, right) => left.slotY - right.slotY || left.slotX - right.slotX,
+  );
+  const observed = ordered.find((district) => district.id === observedDistrictId);
+
+  return (
+    <aside className={expanded ? "city-minimap city-minimap-open" : "city-minimap"}>
+      <button
+        aria-controls={expanded ? "city-minimap-grid" : undefined}
+        aria-expanded={expanded}
+        className="city-minimap-toggle"
+        onClick={() => setExpanded((current) => !current)}
+        type="button"
+      >
+        <span aria-hidden="true" className="city-minimap-stamp">
+          <UiMapGlyph />
+        </span>
+        <span className="city-minimap-current">
+          <strong>Ciudad</strong>
+          <span>{observed?.name ?? "Distrito"}</span>
+        </span>
+        <span className="city-minimap-count">{ordered.length} zonas</span>
+        <span aria-hidden="true" className="city-minimap-chevron">
+          {expanded ? "−" : "+"}
+        </span>
+      </button>
+      {expanded ? (
+        <div className="city-minimap-content" id="city-minimap-grid">
+          <div
+            aria-label="Mapa global de nueve distritos"
+            className="city-minimap-grid"
+            role="group"
+          >
+            {ordered.map((district) => {
+              const selected = district.id === observedDistrictId;
+              const alerts = district.alerts > 0 ? `${district.alerts} alertas` : "sin alertas";
+              return (
+                <button
+                  aria-label={`${district.name}, ${district.ownBuildings} propios, ${district.rivalBuildings} rivales, ${alerts}`}
+                  aria-pressed={selected}
+                  className={
+                    selected
+                      ? "city-minimap-district city-minimap-district-selected"
+                      : "city-minimap-district"
+                  }
+                  key={district.id}
+                  onClick={() => onSelect(district.id)}
+                  type="button"
+                >
+                  <strong>{district.name}</strong>
+                  <span>
+                    {district.ownBuildings} propios · {district.rivalBuildings} rivales
+                  </span>
+                  {district.alerts > 0 ? (
+                    <span className="city-minimap-alert">{alerts}</span>
+                  ) : null}
+                </button>
+              );
+            })}
+          </div>
+          <p className="city-minimap-hint">Elige un distrito para verlo en el mapa</p>
+        </div>
+      ) : null}
+    </aside>
+  );
+}
+
+function UiMapGlyph() {
+  return (
+    <svg aria-hidden="true" fill="none" viewBox="0 0 24 24">
+      <path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Z" />
+      <path d="M9 3v15m6-12v15" />
+      <path d="m5 9 2-1m10 8 2-1" />
+    </svg>
   );
 }

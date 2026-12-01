@@ -712,6 +712,10 @@ Combinar:
 - prensa;
 - jerarquía informativa moderna.
 
+En la UI, la personalidad de tycoon puede apoyarse en contornos de tinta más firmes, sombras cortas
+y acentos cálidos de latón/ladrillo. La caricatura debe reforzar iconos y jerarquía sin imitar otra
+IP, texturizar cada superficie ni reducir la legibilidad de cifras.
+
 Evitar una interfaz “disfrazada” que perjudique datos.
 
 ### 17.3 Tipografía

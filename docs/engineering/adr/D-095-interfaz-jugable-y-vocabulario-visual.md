@@ -64,6 +64,21 @@ decisión registra las reglas permanentes que salen de ella.
    (parcela → proyecto → materiales → cuadrilla → obra → operación → finanzas/gobierno) sin crear
    misiones ni escribir en `GameState`.
 
+## Refinamiento visual implementado (2026-11-30)
+
+- La piel de HUD y paneles combina papel cálido, tinta, latón, contorno marcado y sombras breves,
+  con una jerarquía compacta de tycoon y detalles expresivos de cómic original. Conserva el contraste
+  de día/noche y no añade adornos que oculten cifras.
+- El acceso rápido de ciudad es un minimapa plegable 3×3 sobre el viewport. Su ficha cerrada muestra
+  el distrito observado; desplegada presenta los nueve nombres, edificios propios/rivales y alertas.
+  Orden y métricas proceden de `ViewProjectionV3.city.districts`; seleccionar sigue usando
+  `session.selectDistrict`, así que la vista de Phaser cambia sin crear comandos de simulación.
+- El onboarding se oculta mientras hay una selección o un hub abierto y reaparece al cerrar el panel,
+  para que los dos overlays no compitan por el mismo espacio.
+- Captura reproducible de la escena con comandos reales de compra y construcción, más cuatro vistas
+  de día/noche en 1366×768 y 1920×1080: `docs/art/golden/caricature-ui/manifest.json` y
+  `pnpm ui:caricature:capture`.
+
 ## Consecuencias
 
 - `App.tsx` deja de ser un monólito: 1 912 → 539 líneas, con la sesión en

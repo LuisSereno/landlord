@@ -32,6 +32,7 @@ import { BenchmarkApp } from "./BenchmarkApp";
 import { ArtLab } from "./ArtLab";
 import { VisualSlice } from "./VisualSlice";
 import { VisualCatalog } from "./VisualCatalog";
+import { CityMinimap } from "./CityView";
 import { useGameSession } from "./session/use-game-session";
 import { ContextPanel } from "./ui/panels";
 import type { PanelSection, PanelSectionRequest } from "./ui/world-indicators";
@@ -873,6 +874,15 @@ export function App() {
     setNotificationsOpen(false);
   }, []);
 
+  const selectObservedDistrict = useCallback(
+    (districtId: string) => {
+      void session.selectDistrict(districtId);
+      /** Las candidatas de colocación pertenecen al distrito que se estaba observando. */
+      cancelPlacement();
+    },
+    [cancelPlacement, session],
+  );
+
   const navigateNotification = useCallback(
     (notification: GameNotification) => {
       setReadNotifications((current) => new Set(current).add(notification.id));
@@ -937,11 +947,7 @@ export function App() {
           actions,
           onClose: () => setHub(null),
           onOpenHub: openHub,
-          onSelectDistrict: (districtId: string) => {
-            void session.selectDistrict(districtId);
-            /** Cambiar de distrito abandona la colocación: las candidatas son del solar observado. */
-            cancelPlacement();
-          },
+          onSelectDistrict: selectObservedDistrict,
         }
       : null;
 
@@ -1015,6 +1021,13 @@ export function App() {
           projection={renderedProjection}
           ref={mapRef}
         />
+        {renderedProjection ? (
+          <CityMinimap
+            districts={renderedProjection.city.districts}
+            observedDistrictId={renderedProjection.observedDistrictId}
+            onSelect={selectObservedDistrict}
+          />
+        ) : null}
         {qaRoads ? (
           <div
             data-testid="qa-road-banner"
@@ -1035,7 +1048,7 @@ export function App() {
           </div>
         ) : null}
         <OverlayToolbar onChange={setOverlay} overlay={overlay} />
-        {showOnboarding && onboarding && !pendingPlacement ? (
+        {showOnboarding && onboarding && !pendingPlacement && !selection && !hub ? (
           /** El banner de "elige qué construir" contradice un mapa que ya está colocando. */
           <OnboardingBanner
             onAction={onOnboardingAction}

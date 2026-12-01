@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import { CityView } from "../CityView";
+import { CityMinimap, CityView } from "../CityView";
 import { CollapsibleSection } from "./hubs";
 import { PlacementPanel } from "./placement-panel";
 import {
@@ -111,6 +111,21 @@ describe("UX de descubribilidad", () => {
     expect(markup).toContain("Suelo medio 1200 u.");
     expect(markup).toContain("2 propias · 1 rival · renta 105%");
     expect(markup).not.toContain("0 propias · 3 rival · renta 97%");
+  });
+
+  it("mantiene plegado el mapa global hasta que se solicita", () => {
+    const markup = renderToStaticMarkup(
+      <CityMinimap
+        districts={districts}
+        observedDistrictId="district_00000001"
+        onSelect={() => undefined}
+      />,
+    );
+
+    expect(markup).toContain('aria-expanded="false"');
+    expect(markup).toContain("Barrio del Umbral");
+    expect(markup).not.toContain("Barrio del Taller");
+    expect(markup).not.toContain('class="city-minimap-grid"');
   });
 
   it("deja Ordenanza abierta y las secciones secundarias plegadas", () => {

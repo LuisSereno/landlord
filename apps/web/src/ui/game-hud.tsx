@@ -21,6 +21,7 @@ import {
 import type { HubKind } from "./types";
 import type { VisualMood } from "../visual-mood";
 import type { VisualDirection } from "../visual-direction";
+import { SectionIcon, type SectionIconId } from "./section-icons";
 
 export const SIMULATION_SPEEDS = [1, 2, 4, 8, 16] as const;
 type SimulationSpeed = (typeof SIMULATION_SPEEDS)[number];
@@ -78,8 +79,18 @@ export function GameHud({
           <span className="hud-brand">
             <UiIcon name="city" size={20} /> Landlord
           </span>
-          <button className="hud-district" onClick={onOpenCity} type="button">
-            <UiIcon name="navigate" size={14} /> {districtName}
+          <button
+            aria-label={`Abrir Ciudad. Distrito actual: ${districtName}`}
+            className="hud-district"
+            onClick={onOpenCity}
+            title={`Ciudad · ${districtName}`}
+            type="button"
+          >
+            <SectionIcon className="hud-section-icon" name="city" />
+            <span className="hud-district-copy">
+              <small>Distrito actual</small>
+              <strong>{districtName}</strong>
+            </span>
           </button>
         </div>
         <div className="hud-metrics" aria-label="Estado de la empresa">
@@ -167,14 +178,35 @@ export function GameHud({
               </button>
             </div>
           )}
-          <button className="hud-text-button" onClick={() => onOpenHub("government")} type="button">
-            <UiIcon name="government" size={15} /> Gobierno
+          <button
+            aria-label="Abrir Gobierno"
+            className="hud-text-button hud-nav-button"
+            onClick={() => onOpenHub("government")}
+            title="Gobierno"
+            type="button"
+          >
+            <SectionIcon className="hud-section-icon" name="government" />
+            <span className="hud-nav-label">Gobierno</span>
           </button>
-          <button className="hud-text-button" onClick={() => onOpenHub("finance")} type="button">
-            <UiIcon name="finance" size={15} /> Finanzas
+          <button
+            aria-label="Abrir Finanzas"
+            className="hud-text-button hud-nav-button"
+            onClick={() => onOpenHub("finance")}
+            title="Finanzas"
+            type="button"
+          >
+            <SectionIcon className="hud-section-icon" name="finance" />
+            <span className="hud-nav-label">Finanzas</span>
           </button>
-          <button className="hud-text-button" onClick={() => onOpenHub("portfolio")} type="button">
-            <UiIcon name="portfolio" size={15} /> Cartera
+          <button
+            aria-label="Abrir Cartera"
+            className="hud-text-button hud-nav-button"
+            onClick={() => onOpenHub("portfolio")}
+            title="Cartera"
+            type="button"
+          >
+            <SectionIcon className="hud-section-icon" name="portfolio" />
+            <span className="hud-nav-label">Cartera</span>
           </button>
           <button
             aria-label={runState === "running" ? "Pausar simulación" : "Continuar simulación"}
@@ -495,6 +527,14 @@ export function OnboardingBanner({
   onDismiss: () => void;
 }) {
   const id = useId();
+  const section: SectionIconId =
+    step.id === "first_project" || step.id === "crew" || step.id === "construction"
+      ? "construction"
+      : step.id === "resources" || step.id === "finance"
+        ? "finance"
+        : step.id === "government"
+          ? "government"
+          : "portfolio";
   return (
     <aside aria-labelledby={id} className="onboarding-card">
       <div className="onboarding-head">
@@ -511,6 +551,7 @@ export function OnboardingBanner({
       <p className="entity-title" id={id}>
         {step.title}
       </p>
+      <SectionIcon className="onboarding-section-icon" name={section} size={62} />
       <p className="muted">{step.body}</p>
       {step.missing.length > 0 ? (
         <ul className="material-needs" role="list">

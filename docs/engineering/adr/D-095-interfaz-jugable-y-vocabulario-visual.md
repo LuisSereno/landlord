@@ -79,6 +79,18 @@ decisión registra las reglas permanentes que salen de ella.
   de día/noche en 1366×768 y 1920×1080: `docs/art/golden/caricature-ui/manifest.json` y
   `pnpm ui:caricature:capture`.
 
+## Ajuste de navegación ilustrada (2026-12-01)
+
+- Ciudad, Gobierno, Finanzas y Cartera usan los pictogramas pequeños de la lámina de UI entregada;
+  las etiquetas son texto HTML y se ocultan sólo en el HUD estrecho, con nombre accesible persistente.
+  El atlas `SectionIcon` sirve a la navegación ilustrada. `UiIcon` conserva los glifos operativos y
+  `BuildingThumbnail` sigue leyendo exclusivamente los assets runtime del edificio.
+- Los personajes aparecen en los hubs expandidos. Una ficha de edificio u obra muestra su miniatura
+  real en cabecera, con el pictograma de la sección superpuesto. Las otras selecciones espaciales
+  muestran icono de sección; ninguna implica la presencia de una persona inexistente en la partida.
+- Evidencia: `docs/art/golden/caricature-ui/manifest.json`, incluidas capturas del hub Gobierno y
+  comprobación de accesos compactos a 640 px.
+
 ## Consecuencias
 
 - `App.tsx` deja de ser un monólito: 1 912 → 539 líneas, con la sesión en

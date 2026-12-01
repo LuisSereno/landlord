@@ -35,6 +35,8 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [Human catalog review](execution/phase-4/catalog-closure/04-human-review.md) — checklist de aprobación visual humana; V.d playtest sigue independiente.
 - [Catalog verification](execution/phase-4/catalog-closure/05-verification.md) — gates técnicos, atribución de fallos y límites humanos del cierre.
 - [Caricature UI capture](art/golden/caricature-ui/manifest.json) — evidencia reproducible de la interfaz caricaturesca, minimapa 3×3 plegable y escena de gameplay en día/noche y 1366×768/1920×1080.
+- `apps/web/public/assets/ui/landlord-characters/manifest.json` — procedencia y uso de la lámina seleccionada como atlas de retratos de interfaz.
+- `apps/web/public/assets/ui/landlord-sections/manifest.json` — procedencia y recortes sin texto de los pictogramas de navegación entregados en el ZIP.
 - [World Visual Foundation](art/WORLD-VISUAL-FOUNDATION.md) — WP4.15-V.h: Asset Knowledge Base, catálogos semánticos y dressing contextual determinista para la ciudad completa.
 - [World Asset Audit](asset-library/world-asset-audit.md) — auditoría total de fuentes (discovered/indexed/classified/runtime-ready/excluded).
 - [World Asset Dictionary](asset-library/world-asset-dictionary.md) — vocabulario del índice: estados, categorías, taxonomías de vehículo/actor/clip, procedencia.

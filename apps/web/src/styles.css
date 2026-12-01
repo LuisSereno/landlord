@@ -2387,6 +2387,33 @@ button:disabled {
   }
 }
 
+@media (min-width: 1551px) {
+  .hud {
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-areas:
+      "left controls"
+      "metrics metrics";
+  }
+
+  .hud-left {
+    grid-area: left;
+  }
+
+  .hud-controls {
+    grid-area: controls;
+  }
+
+  .hud-metrics {
+    grid-area: metrics;
+    justify-content: flex-start;
+  }
+
+  .hud-controls .visual-mood-switch {
+    width: auto !important;
+    height: auto !important;
+  }
+}
+
 @media (max-width: 1024px) {
   :root {
     --ux-panel-width: min(360px, 48vw);
@@ -2615,6 +2642,83 @@ button:disabled {
 }
 
 /* Piel de tycoon dibujado: tinta marcada, papel y pequeñas sombras de objeto. */
+.hud-section-icon {
+  display: block;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  overflow: hidden;
+}
+
+.panel-character-portrait {
+  display: block;
+  flex: 0 0 82px;
+  width: 82px;
+  height: 98px;
+  overflow: hidden;
+  border: 3px solid #6f4624;
+  border-radius: 10px;
+  background: #fff0d3;
+  box-shadow:
+    0 0 0 2px #e6bb73,
+    0 4px 0 #643b21;
+}
+
+.onboarding-card {
+  padding-right: 78px;
+}
+
+.onboarding-section-icon {
+  position: absolute;
+  top: 43px;
+  right: 10px;
+  display: block;
+  width: 62px;
+  height: 62px;
+  overflow: hidden;
+}
+
+.hud .hud-district,
+.hud .hud-text-button {
+  min-height: 44px;
+  padding: 3px 10px 3px 3px;
+  gap: 8px;
+  font-weight: 750;
+  letter-spacing: 0.01em;
+}
+
+.hud .hud-district {
+  min-width: 190px;
+  text-align: left;
+}
+
+.hud-district-copy {
+  display: grid;
+  gap: 1px;
+  line-height: 1.15;
+}
+
+.hud-district-copy small {
+  color: #e6bb73;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.hud-district-copy strong {
+  font-size: 0.77rem;
+  white-space: nowrap;
+}
+
+.hud .hud-text-button {
+  min-width: 110px;
+}
+
+.hud .hud-text-button > span {
+  white-space: nowrap;
+}
+
 .hud {
   border: 2px solid #211b15;
   border-radius: 10px;
@@ -2713,8 +2817,121 @@ button:disabled {
 }
 
 .context-header {
+  position: relative;
+  align-items: center;
+  min-height: 126px;
+  gap: 15px;
+  padding: 14px 14px 18px;
   border-bottom-width: 2px;
-  border-bottom-color: color-mix(in srgb, var(--ux-border) 75%, #c89b4c);
+  border-bottom-color: #78502d;
+  border-radius: 9px 9px 0 0;
+  background:
+    linear-gradient(90deg, rgba(117, 69, 32, 0.08) 1px, transparent 1px) 0 0 / 13px 13px,
+    linear-gradient(165deg, #fff5df 0%, #efdbb2 100%);
+}
+
+.context-header::after {
+  position: absolute;
+  right: 14px;
+  bottom: 7px;
+  left: 14px;
+  height: 2px;
+  background: linear-gradient(90deg, #8f4e2a, #d2a35a 62%, transparent);
+  content: "";
+}
+
+.context-header-copy {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.context-header .eyebrow {
+  margin: 0 0 4px;
+  color: #9c542b;
+  font-size: 0.66rem;
+}
+
+:root[data-visual-mood] .context-header h2 {
+  color: #322318;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.15rem;
+  line-height: 1.1;
+}
+
+.context-header .muted {
+  margin: 5px 0 0;
+  color: #665341;
+  font-size: 0.74rem;
+}
+
+.context-header .icon-button {
+  align-self: flex-start;
+  flex: 0 0 auto;
+  border-color: #aa7a40;
+  background: #fff7e6;
+  color: #432b1d;
+}
+
+.context-asset {
+  position: relative;
+  display: block;
+  flex: 0 0 82px;
+  width: 82px;
+  height: 82px;
+}
+
+.context-asset-building {
+  border: 2px solid #8a6138;
+  border-radius: 9px;
+  background: #fff3d9;
+  box-shadow: 0 2px 0 #643b21;
+}
+
+.context-asset-badge {
+  position: absolute;
+  right: -7px;
+  bottom: -7px;
+  filter: drop-shadow(0 2px 1px rgba(34, 20, 10, 0.7));
+}
+
+.context-section-art {
+  display: block;
+  flex: 0 0 80px;
+  width: 80px;
+  height: 80px;
+}
+
+.entity-head-text-only {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (max-width: 760px) {
+  .hud .hud-nav-button {
+    min-width: 44px;
+    padding: 3px;
+    justify-content: center;
+  }
+
+  .hud-nav-label {
+    display: none;
+  }
+}
+
+@media (max-width: 520px) {
+  .hud .hud-district {
+    min-width: 0;
+  }
+
+  .hud-district-copy small {
+    display: none;
+  }
+
+  .hud-district-copy strong {
+    display: block;
+    max-width: 110px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
 }
 
 .panel-section {
@@ -2737,6 +2954,16 @@ button:disabled {
   .city-minimap-district {
     min-height: 48px;
     padding: 4px;
+  }
+
+  .onboarding-card {
+    padding-right: 72px;
+  }
+
+  .onboarding-section-icon {
+    right: 8px;
+    width: 52px;
+    height: 52px;
   }
 }
 

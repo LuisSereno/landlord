@@ -6,6 +6,7 @@ import type { ViewProjectionV3 } from "@landlord/shared";
 import { CityView } from "../CityView";
 import { buildingStatusFor, indexAssetStatus } from "./asset-status";
 import { BuildingThumbnail } from "./building-thumbnail";
+import { CharacterPortrait, type UiCharacterId } from "./character-portraits";
 import { HelpPopover, HelpTooltip } from "./help";
 import { ResourceIcon, UiIcon } from "./icons";
 import { StatusChip } from "./panels";
@@ -116,10 +117,22 @@ const HUB_TITLES: Record<HubKind, string> = {
 };
 
 export function HubPanel({ hub, ...props }: HubProps & { hub: HubKind }) {
+  const guideCharacter: Record<HubKind, UiCharacterId> = {
+    government: "mayor",
+    finance: "banker",
+    portfolio: "promoter",
+    city: "architect",
+  };
   return (
     <aside aria-label={HUB_TITLES[hub]} className="context-panel hub-panel">
       <header className="context-header">
-        <div>
+        <CharacterPortrait
+          character={guideCharacter[hub]}
+          className="panel-character-portrait"
+          crop="bust"
+          decorative
+        />
+        <div className="context-header-copy">
           <p className="eyebrow">Panel global</p>
           <h2>{HUB_TITLES[hub]}</h2>
           <p className="muted">{props.economy.district.name}</p>

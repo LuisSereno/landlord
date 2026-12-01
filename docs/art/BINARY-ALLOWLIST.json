@@ -683,6 +683,10 @@
     {
       "path": "docs/art/characters/candidates/wp-char-04/batch/2026-11-25-batch-03/final-sheet.png",
       "reason": "WP-CHAR-04: lámina permanente de revisión de los 504 frames Kenney; pendiente de aprobación humana, sin promoción runtime."
+    },
+    {
+      "path": "docs/art/golden/caricature-ui/minimapa-dia-1920x1080.png",
+      "reason": "D-095: captura PNG permanente de la interfaz y el mapa en 1920x1080; evidencia de QA visual diurna."
     }
   ]
 }

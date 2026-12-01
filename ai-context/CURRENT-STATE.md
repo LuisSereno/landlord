@@ -1,9 +1,15 @@
 # Estado vigente para agentes
 
-Actualizado: 2026-11-30. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+Actualizado: 2026-12-01. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
 ## Interfaz caricaturesca y mapa global (2026-11-30)
 
+- Luis eligió el 2026-12-01 `Plantilla de personajes de Landlord.png` como referencia para los
+  personajes de interfaz, por su afinidad con el catálogo Kenney. El ZIP de retratos ilustrados no
+  define el estilo elegido. La lámina se integró como atlas SVG en los hubs expandidos; los retratos
+  son presentación y no añaden roles jugables al Gate actual. Captura visual de partida
+  completada en día/noche y 1366×768/1920×1080; incluye compra, construcción y edificio terminado.
+  Evidencia actualizada en `docs/art/golden/caricature-ui/manifest.json`.
 - El shell aplica papel cálido, tinta y latón con contornos y sombras más expresivos; HUD y paneles
   mantienen su jerarquía, foco visible y contraste de día/noche.
 - La navegación rápida usa un minimapa plegable con los nueve distritos y un resumen de edificios y
@@ -12,6 +18,16 @@ Actualizado: 2026-11-30. Leer este archivo antes de la historia extensa de `PROJ
 - Verificación en partida real: compra de parcela, obra y edificio; minimapa con teclado y cambio
   reflejado en proyección Phaser; cierre contextual por Escape; cuatro capturas de minimapa y una de
   obra en curso. Evidencia: `docs/art/golden/caricature-ui/manifest.json` (0 errores de página).
+- Corrección de iconografía 2026-12-01: los accesos compactos Ciudad/Gobierno/Finanzas/Cartera usan
+  los pictogramas pequeños, sin texto incrustado, de `Landlord_UI_Personajes_Interactivos.zip`;
+  muestran etiqueta HTML cuando cabe y conservan `aria-label` en 640 px. Las fichas de edificio/obra
+  muestran la miniatura runtime del tipo en la cabecera con el icono de sección superpuesto; las
+  fichas espaciales ya no muestran personajes. Los retratos quedan en los hubs expandidos. Evidencia:
+  seis capturas en `docs/art/golden/caricature-ui/manifest.json`, 8 agentes proyectados, 9 distritos,
+  cambio reflejado en Phaser, cierre por Escape, HUD compacto comprobado y 0 errores de página.
+  Copias WebP de ejecución: secciones 597 KB y personajes 144 KB; `pnpm art:binaries:check` pasa
+  con excepción nombrada sólo para la captura QA diurna de 1920×1080.
+  Pendiente: aceptación estética del usuario sobre las capturas.
 
 ## Sedes operativas (D-110; activación visual 2026-11-26)
 

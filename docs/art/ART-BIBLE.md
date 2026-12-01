@@ -718,6 +718,22 @@ IP, texturizar cada superficie ni reducir la legibilidad de cifras.
 
 Evitar una interfaz “disfrazada” que perjudique datos.
 
+**Referencia de personajes de interfaz (selección de Luis, 2026-12-01):**
+`Plantilla de personajes de Landlord.png` es la lámina elegida para los retratos caricaturescos,
+por su proximidad visual a los personajes Kenney del mundo. El paquete
+`Landlord_UI_Personajes_Interactivos.zip` usa retratos de otro estilo y no sustituye esta selección.
+La lámina de personajes se usa como atlas de recortes SVG en los hubs expandidos; el original
+aportado se conserva intacto y la copia WebP optimizada vive en
+`apps/web/public/assets/ui/landlord-characters/`.
+Los accesos compactos usan los pictogramas sin texto incrustado del ZIP, desde
+`apps/web/public/assets/ui/landlord-sections/`; el nombre de la sección es texto HTML. Los paneles
+espaciales muestran el edificio runtime o un icono de sección, no un personaje decorativo. Reservar
+los retratos para hubs expandidos y para una futura selección real de persona; no reducir personajes
+completos a iconos pequeños.
+Registrar procedencia y estado de derechos antes de distribuir comercialmente. Los roles de la
+lámina que no tienen acción jugable vigente quedan como referencia visual; un retrato de UI no crea
+una entidad ni una mecánica en la simulación.
+
 ### 17.3 Tipografía
 
 Roles:

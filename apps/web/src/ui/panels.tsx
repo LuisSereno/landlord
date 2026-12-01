@@ -72,6 +72,7 @@ import type {
   DevelopmentAvailabilityChecker,
 } from "./types";
 import { facilityMetricsSummary } from "../facility-metrics";
+import { SectionIcon, type SectionIconId } from "./section-icons";
 import type { ContextSelection } from "./selection";
 import {
   addParcelToSite,
@@ -159,10 +160,36 @@ export function ContextPanel({
           : selection.kind === "construction"
             ? "Obra"
             : "Parcela";
+  const section: SectionIconId =
+    selection.kind === "building"
+      ? "portfolio"
+      : selection.kind === "construction"
+        ? "construction"
+        : selection.kind === "facility" || selection.kind === "public-space"
+          ? "services"
+          : selection.parcel.ownerOrganizationId === PLAYER
+            ? "portfolio"
+            : "city";
   return (
     <aside aria-label="Inspección de parcela" className="context-panel">
       <header className="context-header">
-        <div>
+        {selection.kind === "building" || selection.kind === "construction" ? (
+          <div className="context-asset">
+            <BuildingThumbnail
+              className="context-asset-building"
+              size={80}
+              type={
+                selection.kind === "building"
+                  ? selection.building.type
+                  : selection.site.buildingType
+              }
+            />
+            <SectionIcon className="context-asset-badge" name={section} size={31} />
+          </div>
+        ) : (
+          <SectionIcon className="context-section-art" name={section} size={80} />
+        )}
+        <div className="context-header-copy">
           <p className="eyebrow">{eyebrow}</p>
           <h2>{title}</h2>
           <p className="muted">{context.projectionDistrictName}</p>
@@ -666,8 +693,7 @@ function BuildingPanel({
   const load = parcelLoadFor(indexAssetStatus(economy), parcel.id);
   return (
     <>
-      <section className="panel-section entity-head">
-        <BuildingThumbnail size={72} type={building.type} />
+      <section className="panel-section entity-head entity-head-text-only">
         <div>
           <p className="entity-title">{buildingDisplayName(building.type)}</p>
           <p className="muted">
@@ -1385,8 +1411,7 @@ function ConstructionPanel({
   const freeCrews = economy.crews.filter((crew) => !crew.assignedWorkOrderId);
   return (
     <>
-      <section className="panel-section entity-head">
-        <BuildingThumbnail size={72} type={site.buildingType} />
+      <section className="panel-section entity-head entity-head-text-only">
         <div>
           <p className="entity-title">{buildingTypeLabel(site.buildingType)}</p>
           <p className="muted">

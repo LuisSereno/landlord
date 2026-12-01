@@ -1366,6 +1366,11 @@ es el contrato; estas son las reglas permanentes que deja:
   y navega mediante el `selectDistrict` existente sobre la proyección pública. El onboarding se
   oculta al abrir una selección o hub para evitar el solapamiento. Capturas y smoke reproducible:
   `docs/art/golden/caricature-ui/manifest.json`, `pnpm ui:caricature:capture`.
+- **Ajuste de iconos (2026-12-01):** los accesos compactos usan pictogramas de sección sin texto
+  incrustado, con etiqueta HTML responsive; los retratos se reservan para hubs expandidos o una
+  futura selección de persona. La ficha de edificio/obra muestra su miniatura runtime y superpone
+  el pictograma de sección. `SectionIcon` es el atlas decorativo de navegación; `UiIcon` sigue siendo
+  el registro de glifos operativos y `BuildingThumbnail` la única fuente de miniaturas de edificios.
 
 ADR completo: `docs/engineering/adr/D-095-interfaz-jugable-y-vocabulario-visual.md`.
 

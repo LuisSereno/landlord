@@ -5,13 +5,16 @@
   "keyboardDistrictSelection": "Lomas del Umbral",
   "districtSwitchReachedPhaser": true,
   "contextualPanelClose": true,
+  "buildingHeaderUsesRealThumbnail": true,
+  "compactNavigationAt640": true,
+  "expandedHubCharacter": true,
   "pageErrors": [],
   "captures": [
     {
       "file": "obra-en-marcha-dia-1366x768.png",
       "viewport": "1366x768",
       "mood": "day",
-      "sha256": "e36360310452d96a2ce376cdb0219f304ebd1fd18281acf7d77558fd5adb8064",
+      "sha256": "76400c0f4dab6acbff1bee0253879049c25fc8d8c1795bcbef6f79257933f68a",
       "mapZoom": 1.35,
       "projectedAgents": 8
     },
@@ -19,7 +22,7 @@
       "file": "minimapa-dia-1366x768.png",
       "viewport": "1366x768",
       "mood": "day",
-      "sha256": "f72bf61b8129ad8c60ad454d9846fea1760446a932340c8249f2b80dc9ed0d94",
+      "sha256": "b8e5cfc874252f6f11f9c4ee0c11f7d4d89b841714a5ca2f8a836c43b84ce34a",
       "mapZoom": 1,
       "projectedAgents": 8
     },
@@ -27,7 +30,7 @@
       "file": "minimapa-noche-1366x768.png",
       "viewport": "1366x768",
       "mood": "night",
-      "sha256": "856a1b075342615254f3614f10550a694e9554b9b087881a6cfabe3bc251de2b",
+      "sha256": "7414dc9c7b75b9b75b3d03597ef9d6bc8b0d1a7b6f8b9188a243f009bff1dc7d",
       "mapZoom": 1,
       "projectedAgents": 8
     },
@@ -35,7 +38,7 @@
       "file": "minimapa-dia-1920x1080.png",
       "viewport": "1920x1080",
       "mood": "day",
-      "sha256": "283e4a31516cc63a41a9b48f9d464e7d55a396d929d69dce823aedffa91c8d3a",
+      "sha256": "777bea035257034aa773ad51d2946cdc9947f6612438ecb750007584732dce79",
       "mapZoom": 1,
       "projectedAgents": 8
     },
@@ -43,7 +46,15 @@
       "file": "minimapa-noche-1920x1080.png",
       "viewport": "1920x1080",
       "mood": "night",
-      "sha256": "2b78c5a7fcf1eae3559720640fc7af324f91bdc01737383bd00bf213e21c5e15",
+      "sha256": "dffcd4d90e23357f0fdea1d681ada334028f288746d6faabd12e3f17feb45518",
+      "mapZoom": 1,
+      "projectedAgents": 8
+    },
+    {
+      "file": "gobierno-expandido-dia-1366x768.png",
+      "viewport": "1366x768",
+      "mood": "day",
+      "sha256": "3772821dd775b6604f767f3a67d9a7d7488fb4796ae685c0e0a7cdfa8bbbd435",
       "mapZoom": 1,
       "projectedAgents": 8
     }

@@ -12,7 +12,7 @@ const outputDir = "docs/art/golden/caricature-ui";
 const server = spawn(
   "pnpm",
   ["--filter", "@landlord/web", "preview", "--host", "127.0.0.1", "--port", String(port)],
-  { stdio: "ignore" },
+  { detached: true, stdio: "ignore" },
 );
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage({ viewport: { width: 1366, height: 768 } });
@@ -58,12 +58,15 @@ async function clickCell(cell) {
 }
 
 async function capture(file, width, height, mood) {
-  await page.setViewportSize({ width, height });
+  // Cambia el tema en el viewport de control; a 1920 px el header de 2 filas puede
+  // quedar debajo del puntero tras el resize mientras el navegador refluye el HUD.
+  await page.setViewportSize({ width: 1366, height: 768 });
   await page.getByRole("button", { name: mood === "day" ? "Día" : "Noche", exact: true }).click();
   await page.waitForFunction(
     (expected) => document.documentElement.dataset.visualMood === expected,
     mood,
   );
+  await page.setViewportSize({ width, height });
   await page.waitForTimeout(350);
   const layout = await page.evaluate(() => {
     const minimap = document.querySelector(".city-minimap").getBoundingClientRect();
@@ -164,6 +167,14 @@ try {
   console.log("Captura · edificio terminado");
   if ((await page.locator(".onboarding-card").count()) > 0)
     throw new Error("El onboarding sigue visible y compite con el inspector contextual");
+  if ((await page.locator(".hud .hud-section-icon").count()) !== 4)
+    throw new Error("Faltan iconos de sección en los accesos del HUD");
+  if ((await page.locator(".context-header .context-asset-building").count()) !== 1)
+    throw new Error("La ficha de edificio no muestra su miniatura real en la cabecera");
+  if ((await page.locator(".context-header .context-asset-badge").count()) !== 1)
+    throw new Error("La ficha de edificio no muestra el icono de sección superpuesto");
+  if ((await page.locator(".context-header .panel-character-portrait").count()) !== 0)
+    throw new Error("La ficha de edificio muestra un personaje en lugar del edificio");
 
   const toggle = page.locator(".city-minimap-toggle");
   if ((await toggle.getAttribute("aria-expanded")) !== "false")
@@ -179,7 +190,7 @@ try {
     throw new Error(`Se esperaban 9 distritos en el minimapa; hay ${districtCount}`);
   console.log("Captura · minimapa muestra los nueve distritos");
 
-  const observedName = (await page.locator(".hud-district").innerText()).trim();
+  const observedName = (await page.locator(".hud-district-copy strong").innerText()).trim();
   const nextDistrict = page
     .locator('.city-minimap-district:not([aria-pressed="true"]):not([aria-label*="1 propios"])')
     .first();
@@ -227,6 +238,36 @@ try {
   await page.keyboard.press("Escape");
   await page.locator(".context-panel").waitFor({ state: "detached" });
 
+  await page.setViewportSize({ width: 640, height: 900 });
+  const compactNavigation = await page.evaluate(() => {
+    const buttons = [...document.querySelectorAll(".hud-nav-button")];
+    return buttons.map((button) => {
+      const bounds = button.getBoundingClientRect();
+      return {
+        label: button.getAttribute("aria-label"),
+        textHidden:
+          window.getComputedStyle(button.querySelector(".hud-nav-label")).display === "none",
+        inViewport: bounds.left >= 0 && bounds.right <= window.innerWidth,
+      };
+    });
+  });
+  if (
+    compactNavigation.length !== 3 ||
+    compactNavigation.some((button) => !button.label || !button.textHidden || !button.inViewport)
+  )
+    throw new Error(
+      "La navegación compacta no conserva icono, etiqueta accesible y posición visible",
+    );
+
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.getByRole("button", { name: "Abrir Gobierno" }).click();
+  await page.locator(".hub-panel").waitFor();
+  if ((await page.locator(".hub-panel .panel-character-portrait").count()) !== 1)
+    throw new Error("El menú expandido de Gobierno no muestra su personaje");
+  await capture("gobierno-expandido-dia-1366x768.png", 1366, 768, "day");
+  await page.keyboard.press("Escape");
+  await page.locator(".hub-panel").waitFor({ state: "detached" });
+
   if (pageErrors.length > 0) throw new Error(`Errores de página: ${pageErrors.join(" | ")}`);
   writeFileSync(
     `${outputDir}/manifest.json`,
@@ -238,6 +279,9 @@ try {
         keyboardDistrictSelection: nextName,
         districtSwitchReachedPhaser: true,
         contextualPanelClose: true,
+        buildingHeaderUsesRealThumbnail: true,
+        compactNavigationAt640: true,
+        expandedHubCharacter: true,
         pageErrors,
         captures,
       },
@@ -248,5 +292,11 @@ try {
   console.log(`Capturas guardadas en ${outputDir} (${captures.length}, 0 errores de página)`);
 } finally {
   await browser.close();
-  server.kill("SIGTERM");
+  if (server.pid) {
+    try {
+      process.kill(-server.pid, "SIGTERM");
+    } catch (error) {
+      if (error?.code !== "ESRCH") console.warn("No se pudo cerrar el servidor de captura", error);
+    }
+  }
 }

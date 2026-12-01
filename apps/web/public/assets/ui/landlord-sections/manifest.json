@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "assetId": "ui_section_pictograms_landlord",
+  "type": "ui_section_icon_atlas",
+  "origin": "user_supplied",
+  "source": "Landlord_UI_Personajes_Interactivos.zip/Landlord_UI/sources/landlord-art-board.png",
+  "sha256": "f8d1ad93bd4d9dfa12f74ea3a9a1989701df0194444ed33878fe9280877b275b",
+  "sourceSha256": "9bdcfb78ac5c65810dfaec26ce2d47f3f19878240dd46b22e289e2b417e13e66",
+  "runtimeFile": "section-board.webp",
+  "license": "not_stated",
+  "usage": "presentation_only",
+  "notes": "SVG viewBox crops use small icon artwork without baked-in text; labels remain HTML."
+}

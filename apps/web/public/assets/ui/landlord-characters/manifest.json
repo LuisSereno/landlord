@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "assetId": "ui_character_sheet_landlord",
+  "type": "ui_character_atlas",
+  "origin": "user_supplied",
+  "source": "Plantilla de personajes de Landlord.png",
+  "sha256": "87baddcc564ac133afd26281b46a5ae1f984bede8af4444ac1706ddb1ec00296",
+  "sourceSha256": "cfe08ae90951a4de9197f50537fce31f8e13b92347975c8b22abfb9e59974155",
+  "runtimeFile": "plantilla-personajes.webp",
+  "license": "not_stated",
+  "usage": "presentation_only",
+  "notes": "WebP runtime copy preserves the supplied sheet; SVG viewBox crops add no simulation roles or mechanics."
+}

@@ -1617,6 +1617,19 @@ button:disabled {
   color: var(--ux-text-secondary);
 }
 
+.resource-icon:not(.resource-icon-labeled) > .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
 .resource-icon-labeled {
   color: var(--ux-text);
 }
@@ -2598,8 +2611,8 @@ button:disabled {
 .city-minimap-district strong {
   display: -webkit-box;
   -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  font-size: 0.7rem;
+  -webkit-line-clamp: 3;
+  font-size: 0.66rem;
   line-height: 1.2;
   white-space: normal;
 }
@@ -3183,4 +3196,217 @@ button:disabled {
   scroll-behavior: auto !important;
   animation: none !important;
   transition: none !important;
+}
+
+/* UI ilustrada v2: recursos del art kit independiente, legibles en ambos moods. */
+:root {
+  --ll-ink: #273440;
+  --ll-paper: #fcf4e3;
+  --ll-brass: #d3a14c;
+  --ll-action: #e4ae4c;
+  --ll-success: #5c9070;
+  --ll-danger: #a84643;
+}
+
+.illustrated-icon,
+.illustrated-character {
+  display: block;
+  flex: 0 0 auto;
+  object-fit: contain;
+  object-position: center bottom;
+  user-select: none;
+  pointer-events: none;
+}
+
+.illustrated-asset-fallback {
+  display: inline-grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 2px solid #8e7650;
+  border-radius: 9px;
+  background: #fcf4e3;
+  color: #273440;
+  font-weight: 800;
+}
+
+.illustrated-asset-fallback > span {
+  font-size: 1.15rem;
+}
+
+.context-panel,
+.notification-panel,
+.help-panel {
+  width: min(360px, calc(100vw - 24px));
+  border: 2px solid #8e7650;
+  background: var(--ll-paper);
+  color: #2c323b;
+}
+
+.context-panel .context-body {
+  background: var(--ll-paper);
+  color: #2c323b;
+}
+
+.context-panel .context-body .muted,
+.context-panel .context-body dt,
+.context-panel .context-body .eyebrow {
+  color: #625749;
+}
+
+.context-panel .context-body h3,
+.context-panel .context-body h4,
+.context-panel .context-body strong,
+.context-panel .context-body dd {
+  color: #273440;
+}
+
+.context-panel .context-body .panel-section {
+  border-bottom-color: #d5c4a4;
+}
+
+.hub-character-wrap {
+  position: relative;
+  display: grid;
+  width: 116px;
+  height: 116px;
+  flex: 0 0 116px;
+  place-items: end center;
+}
+
+.panel-character-portrait {
+  width: 112px;
+  height: 112px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.hub-section-badge {
+  position: absolute;
+  right: -2px;
+  bottom: -1px;
+  width: 38px;
+  height: 38px;
+  padding: 2px;
+  border: 2px solid #8e7650;
+  border-radius: 9px;
+  background: #fff8e9;
+  box-shadow: 0 2px 0 #60452b;
+}
+
+.construction-adviser {
+  grid-template-columns: 124px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  min-height: 132px;
+  padding: 8px;
+  border: 1px solid #d5c4a4 !important;
+  border-radius: 10px;
+  background: #fff9ec;
+}
+
+.construction-adviser-character {
+  width: 120px;
+  height: 140px;
+}
+
+.construction-adviser .eyebrow {
+  margin: 0 0 5px;
+  color: #9c542b;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.construction-adviser-message {
+  margin: 0 0 6px;
+  color: #2c323b;
+  font-weight: 750;
+  line-height: 1.3;
+}
+
+.construction-adviser .muted {
+  margin: 0;
+  font-size: 0.76rem;
+}
+
+.city-minimap {
+  width: min(360px, calc(100vw - 24px));
+  border-color: #8e7650;
+  background: var(--ll-paper);
+  color: #273440;
+}
+
+.city-minimap-content {
+  background: #f3e7cf;
+}
+
+.city-minimap-district {
+  min-height: 64px;
+  border-color: #a18b68;
+  background: #fffaf0;
+  color: #273440;
+}
+
+.city-minimap-district > span {
+  color: #625749;
+}
+
+.city-minimap-district .city-minimap-role {
+  color: #8a552e;
+  font-size: 0.56rem;
+  font-weight: 750;
+  letter-spacing: 0.02em;
+}
+
+.city-minimap-district-selected {
+  border-color: #ad7b39;
+  background: #f3d28b;
+}
+
+.city-minimap-district .city-minimap-alert {
+  color: #8c342f;
+}
+
+.hud .hud-nav-button .hud-section-icon {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+  overflow: visible;
+}
+
+@media (max-width: 760px) {
+  .context-panel {
+    width: min(360px, 48vw);
+  }
+
+  .hub-character-wrap {
+    width: 86px;
+    height: 92px;
+    flex-basis: 86px;
+  }
+
+  .panel-character-portrait {
+    width: 88px;
+    height: 90px;
+  }
+
+  .construction-adviser {
+    grid-template-columns: 82px minmax(0, 1fr);
+  }
+
+  .construction-adviser-character {
+    width: 78px;
+    height: 112px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .city-minimap-district:hover {
+    transform: none;
+  }
 }

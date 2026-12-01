@@ -13,6 +13,17 @@ const ROLE_LABELS: Record<string, string> = {
   green_open_space: "Verde",
 };
 
+const MINIMAP_ROLE_LABELS: Record<string, string> = {
+  civic_core: "Núcleo cívico",
+  mixed_core: "Mixto",
+  commercial_corridor: "Comercial",
+  urban_residential: "Residencial",
+  low_density_residential: "Baja densidad",
+  industrial_logistics: "Industrial",
+  institutional: "Institucional",
+  green_open_space: "Zona verde",
+};
+
 /**
  * Vista estratégica de ciudad: la cuadrícula 3×3 con un resumen comparable por distrito (D-088).
  * Seleccionar un distrito cambia sólo lo que dibuja el mapa; no es una acción de juego.
@@ -127,7 +138,7 @@ export function CityMinimap({
               const alerts = district.alerts > 0 ? `${district.alerts} alertas` : "sin alertas";
               return (
                 <button
-                  aria-label={`${district.name}, ${district.ownBuildings} propios, ${district.rivalBuildings} rivales, ${alerts}`}
+                  aria-label={`${district.name}, ${ROLE_LABELS[district.role] ?? district.role}, ${district.ownBuildings} propios, ${district.rivalBuildings} rivales, ${alerts}`}
                   aria-pressed={selected}
                   className={
                     selected
@@ -139,6 +150,9 @@ export function CityMinimap({
                   type="button"
                 >
                   <strong>{district.name}</strong>
+                  <span className="city-minimap-role">
+                    {MINIMAP_ROLE_LABELS[district.role] ?? ROLE_LABELS[district.role] ?? district.role}
+                  </span>
                   <span>
                     {district.ownBuildings} propios · {district.rivalBuildings} rivales
                   </span>

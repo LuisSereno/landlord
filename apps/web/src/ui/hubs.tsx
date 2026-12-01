@@ -7,6 +7,7 @@ import { CityView } from "../CityView";
 import { buildingStatusFor, indexAssetStatus } from "./asset-status";
 import { BuildingThumbnail } from "./building-thumbnail";
 import { CharacterPortrait, type UiCharacterId } from "./character-portraits";
+import { SectionIcon } from "./section-icons";
 import { HelpPopover, HelpTooltip } from "./help";
 import { ResourceIcon, UiIcon } from "./icons";
 import { StatusChip } from "./panels";
@@ -126,12 +127,19 @@ export function HubPanel({ hub, ...props }: HubProps & { hub: HubKind }) {
   return (
     <aside aria-label={HUB_TITLES[hub]} className="context-panel hub-panel">
       <header className="context-header">
-        <CharacterPortrait
-          character={guideCharacter[hub]}
-          className="panel-character-portrait"
-          crop="bust"
-          decorative
-        />
+        <div className="hub-character-wrap">
+          <CharacterPortrait
+            character={guideCharacter[hub]}
+            className="panel-character-portrait"
+            crop="bust"
+            decorative
+          />
+          <SectionIcon
+            className="hub-section-badge"
+            name={hub === "city" ? "city" : hub}
+            size={34}
+          />
+        </div>
         <div className="context-header-copy">
           <p className="eyebrow">Panel global</p>
           <h2>{HUB_TITLES[hub]}</h2>

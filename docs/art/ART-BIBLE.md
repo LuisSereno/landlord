@@ -718,21 +718,26 @@ IP, texturizar cada superficie ni reducir la legibilidad de cifras.
 
 Evitar una interfaz “disfrazada” que perjudique datos.
 
-**Referencia de personajes de interfaz (selección de Luis, 2026-12-01):**
-`Plantilla de personajes de Landlord.png` es la lámina elegida para los retratos caricaturescos,
-por su proximidad visual a los personajes Kenney del mundo. El paquete
-`Landlord_UI_Personajes_Interactivos.zip` usa retratos de otro estilo y no sustituye esta selección.
-La lámina de personajes se usa como atlas de recortes SVG en los hubs expandidos; el original
-aportado se conserva intacto y la copia WebP optimizada vive en
-`apps/web/public/assets/ui/landlord-characters/`.
-Los accesos compactos usan los pictogramas sin texto incrustado del ZIP, desde
-`apps/web/public/assets/ui/landlord-sections/`; el nombre de la sección es texto HTML. Los paneles
-espaciales muestran el edificio runtime o un icono de sección, no un personaje decorativo. Reservar
-los retratos para hubs expandidos y para una futura selección real de persona; no reducir personajes
-completos a iconos pequeños.
-Registrar procedencia y estado de derechos antes de distribuir comercialmente. Los roles de la
-lámina que no tienen acción jugable vigente quedan como referencia visual; un retrato de UI no crea
-una entidad ni una mecánica en la simulación.
+**Integración de UI ilustrada v2 (encargo de Luis, 2026-12-01):**
+`docs/art/landlord-ui-art-kit-v1/` es la fuente de iconos SVG independientes y personajes PNG
+transparentes para la interfaz. Se usan sus pictogramas en navegación y cabeceras; no se usan las
+láminas de catálogo ni el HTML de demo como recursos de runtime. Los retratos y cuerpos completos
+se sirven desde `apps/web/public/assets/ui/landlord-illustrated/v1/`, con hashes en
+`provenance.json`. La plantilla aportada anteriormente se conserva como fallback de los cuatro roles
+de presentación sin equivalente semántico en el paquete; el rival empresarial nunca se convierte
+automáticamente en mafioso.
+
+Las secciones globales pueden mostrar un único personaje representativo. El inspector de obra puede
+mostrar a la jefa de obra junto a progreso y tiempo tomados de la proyección; las fichas de edificio
+conservan la miniatura runtime real y el icono de sección. Los personajes son presentación: no crean
+personas, identidades, acciones ni reglas de simulación. No se muestran en botones compactos. Mantener
+el nombre de sección como texto HTML cuando quepa, etiqueta accesible en formato compacto, PNG con
+transparencia y `object-fit: contain`, y legibilidad de paneles en día y noche.
+
+La procedencia del kit queda documentada localmente; su README indica que no incorpora una licencia
+explícita. Verificar los derechos aplicables antes de redistribución comercial. Los roles sin acción
+jugable vigente quedan como referencia visual; un retrato de UI no crea una entidad ni una mecánica.
+La evidencia visual de integración real vive en `docs/art/golden/illustrated-ui-v2/`.
 
 ### 17.3 Tipografía
 

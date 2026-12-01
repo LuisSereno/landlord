@@ -1,0 +1,259 @@
+{
+  "name": "Landlord UI Art Pack v1",
+  "source": "docs/art/landlord-ui-art-kit-v1/assets",
+  "integratedAt": "2026-12-01",
+  "usedFormats": [
+    "SVG",
+    "PNG RGBA"
+  ],
+  "omitted": [
+    "icons/png64",
+    "icons/png128"
+  ],
+  "files": [
+    {
+      "path": "characters/alcalde.png",
+      "sha256": "e8678452727399c9d7c04cf6bd2fcf8d442fd97a2cfa98482e216bbd9fda3a6d"
+    },
+    {
+      "path": "characters/arquitecto.png",
+      "sha256": "598e6d6256dd959b8c0cc5f080b811507929843fe44247914b2d2d92aecec83e"
+    },
+    {
+      "path": "characters/banquera.png",
+      "sha256": "ff3f39854dc79b18ad13f33ab80031314a031567462c55dc774aff6c9129643e"
+    },
+    {
+      "path": "characters/capo_mafioso.png",
+      "sha256": "1f4c4c23aad063a372aeaea90ae088ab567fb0e14cf67f1e55dc71ebc82d5d2f"
+    },
+    {
+      "path": "characters/inquilina.png",
+      "sha256": "877091584f1657bdb3dae332836b257b9fd38262e2232ca113be280b4feae487"
+    },
+    {
+      "path": "characters/jefa_obra.png",
+      "sha256": "63671b94ac45f6428f5ebdf22bd19c24c8842610e5e801317d0f5ea0f5816415"
+    },
+    {
+      "path": "characters/ladron.png",
+      "sha256": "a89665d7daa639f88088854e74285256e00c583d7ade6c09cabc1b0b022edd2b"
+    },
+    {
+      "path": "characters/portraits/alcalde.png",
+      "sha256": "5267f5ea9c813436efcab0644fdaa41b4b2010e753dbd221f1ff03be4b800e48"
+    },
+    {
+      "path": "characters/portraits/arquitecto.png",
+      "sha256": "362b524854663258ed72bad1afd0a72bc500004f90a2a2f5c0e5ad579438f2e6"
+    },
+    {
+      "path": "characters/portraits/banquera.png",
+      "sha256": "989d245de30b69b3aa24de84fcf7e8deee3e529fbc9f6a835b64b94088e25213"
+    },
+    {
+      "path": "characters/portraits/capo_mafioso.png",
+      "sha256": "d36155a8b9c7d5a36e4435cb2ad09f138361ca59f97e90dc656cf9a9d2119906"
+    },
+    {
+      "path": "characters/portraits/inquilina.png",
+      "sha256": "15e87b7775cf08759c9fd748100b93d78f3a9ff9dda168d67010f3c7f305e4b0"
+    },
+    {
+      "path": "characters/portraits/jefa_obra.png",
+      "sha256": "4fb3cfe520beddf4865fe5da79a76e2cfcd821649ece6e68994a7d30799bb04a"
+    },
+    {
+      "path": "characters/portraits/ladron.png",
+      "sha256": "6197cff9146818a79d90c881c747369ec184f287755b5a3acf39c2bf5b74d982"
+    },
+    {
+      "path": "characters/portraits/promotora.png",
+      "sha256": "c676d3aaf17e975af29df535e9c179eaf02052c2264c55c6bea07759172f8c4e"
+    },
+    {
+      "path": "characters/promotora.png",
+      "sha256": "6c658bb7a37a71b581ff710ccbb5d886d15a46b39720401845f5eeb118f4b3f6"
+    },
+    {
+      "path": "icons/svg/acero.svg",
+      "sha256": "70f1a7f2f0cab54ae0769f07990bb0fda604a8d1629f459091e433d46d33b383"
+    },
+    {
+      "path": "icons/svg/alerta.svg",
+      "sha256": "224094e8e9c1ca3e6e33e1d2d89bf6bfa25254edde22fbabfa9d24bf76e81282"
+    },
+    {
+      "path": "icons/svg/alquilar.svg",
+      "sha256": "95ea86cc5607be7d6fd7d41425a95db75d49f0e3c9d10157a079034332fd6a57"
+    },
+    {
+      "path": "icons/svg/calendario.svg",
+      "sha256": "3e66fe20e2f8b8e7a13d282bd853479576d81d15ca2181134580b1b91dea064c"
+    },
+    {
+      "path": "icons/svg/cargar.svg",
+      "sha256": "9322c0fa77e833453053d797da12be27e36d568e6703cdcbd740adf9cc25d7b4"
+    },
+    {
+      "path": "icons/svg/cartera.svg",
+      "sha256": "57293956d1949d2ff526cb8e7202675230dba5858b9222f7adc3c50c7b6fb0a9"
+    },
+    {
+      "path": "icons/svg/cemento.svg",
+      "sha256": "cfeff8ee67d714db7448f4c6f7d067229361795df3fb518d5ac098a9eaa49034"
+    },
+    {
+      "path": "icons/svg/ciudad.svg",
+      "sha256": "81ef24c0f9f883a0c6072eabc218c6c3dfe9e06442b73d07595fc16b911f8b88"
+    },
+    {
+      "path": "icons/svg/comercio.svg",
+      "sha256": "9da657097bb672cd2af0030a3116002fd40ec4ecee71bc5a04d1cd84325134e2"
+    },
+    {
+      "path": "icons/svg/comprar.svg",
+      "sha256": "5ffae74420ba3d2b8e5fa789638c8ed141173763f8fdca1cf6f6ed6d9c9ff896"
+    },
+    {
+      "path": "icons/svg/construccion.svg",
+      "sha256": "cfbd3aaa84062b210bf9f80d52df8950ef78b8eae02c179108ee9fadcf248f30"
+    },
+    {
+      "path": "icons/svg/cuadrillas.svg",
+      "sha256": "61c0ca3caba09028b09ee3c5f7e36a1c1d1abb14f8e19cbabda1e5cf5a327069"
+    },
+    {
+      "path": "icons/svg/dia.svg",
+      "sha256": "45f91f00077818f0cf4801b693d6662864da113b1bb24a7b821b41d8fc3ca768"
+    },
+    {
+      "path": "icons/svg/dinero.svg",
+      "sha256": "f321f384ab8ca3663a6103ed08770f2486497080b804b5b17bdf2170f8887aa2"
+    },
+    {
+      "path": "icons/svg/distrito.svg",
+      "sha256": "466f4a2896daf9b7bdf85be08cc2f609b74440220120063f3ddc3abf80140cf6"
+    },
+    {
+      "path": "icons/svg/finanzas.svg",
+      "sha256": "4997c3f2d56b51445fb19c598bac1369dade7ae72c662dabb883b29ed15594e0"
+    },
+    {
+      "path": "icons/svg/gobierno.svg",
+      "sha256": "879214e413103ddc5f891a926e69a397e66a0955ba782409200df4e8db53d672"
+    },
+    {
+      "path": "icons/svg/guardar.svg",
+      "sha256": "7a28fece24c84c8b6f9acfdeb851a5dc2b62e82fd4603d7c51260077e048b9f3"
+    },
+    {
+      "path": "icons/svg/hospital.svg",
+      "sha256": "1470bda2c4dd40599b85916cd2ebd5b183e82ee031e94371c0bbd610d03679c3"
+    },
+    {
+      "path": "icons/svg/industria.svg",
+      "sha256": "343107bf84b7be50c8a275a84ccbab1b15d0bf4774c8afa3af4abd90a5225b27"
+    },
+    {
+      "path": "icons/svg/informes.svg",
+      "sha256": "ba438376674649f79a49be570305a61a94c4c564ae2527dfc01196eb1d086e8f"
+    },
+    {
+      "path": "icons/svg/investigar.svg",
+      "sha256": "b266e7c4420e3a5c325d0f93de7382e26ce64ca90a4fa52321626cbc4adfb634"
+    },
+    {
+      "path": "icons/svg/ladrillo.svg",
+      "sha256": "5420f00558b2b93218e6aada9468bfbcc389654b15cbcaa0df56080c14403032"
+    },
+    {
+      "path": "icons/svg/ladron.svg",
+      "sha256": "eb2b8022a3f4a3a0759db22faa9721fb1ba826c652cee7757041216691ce4913"
+    },
+    {
+      "path": "icons/svg/madera.svg",
+      "sha256": "c46d5dea936b09341162b1c3d06750e82522aec37e9eea1b1573ff3b3ac9b9ea"
+    },
+    {
+      "path": "icons/svg/mafia.svg",
+      "sha256": "3e02cef5f33f8318196c4832fdfc672d86d19b3c527a26c82c3e50f85cb1684a"
+    },
+    {
+      "path": "icons/svg/mapa.svg",
+      "sha256": "f9a75b778c3d3278c156c3da620b4da4dc25050b096c26bc2ab219e964c3d784"
+    },
+    {
+      "path": "icons/svg/mejorar.svg",
+      "sha256": "93d70d5a905cd304edb365a2df98f8d97150c63a08cd217e54d5506b9f5d9730"
+    },
+    {
+      "path": "icons/svg/noche.svg",
+      "sha256": "83171308e0d3d751917e8b1a946488c16bc06be5c45d1d50b88db62532e6fbac"
+    },
+    {
+      "path": "icons/svg/objetivos.svg",
+      "sha256": "cf2645d44a50ab12126e0c0dbe20af2b5fd6c1ffe1a7c8187f74d5cbbc97bd94"
+    },
+    {
+      "path": "icons/svg/operaciones.svg",
+      "sha256": "f4be06cc9c97137adc638278b1f5880c1e186a6b9a78a393a5fdfc71048b8b10"
+    },
+    {
+      "path": "icons/svg/parque.svg",
+      "sha256": "a598c75667de945d2b4c80850e1b3d91371cd1102e2f666ee2c85770d2bfc19a"
+    },
+    {
+      "path": "icons/svg/pausa.svg",
+      "sha256": "5fb73785f80e038e4971271e6798c483daffa9fda0f1077e54a957dbf8b93f6b"
+    },
+    {
+      "path": "icons/svg/permiso.svg",
+      "sha256": "c2d4f84b20878c348d253c03d119deedff0fe03ef1383dddef4d323f5f1b983e"
+    },
+    {
+      "path": "icons/svg/play.svg",
+      "sha256": "01363e05082cd27105bc7d895096f717e5216a3420888d3fc32341f44a47e7c0"
+    },
+    {
+      "path": "icons/svg/policia.svg",
+      "sha256": "d33a353df668bbbbf43385243b3c64c9277ebf2dc3cee34417dd3458d1645d1b"
+    },
+    {
+      "path": "icons/svg/propiedad.svg",
+      "sha256": "912b8dcd23a8c57eac8f76439305428877130b86c3965527f626191503132dcc"
+    },
+    {
+      "path": "icons/svg/propiedades.svg",
+      "sha256": "0d69f4ce976a86f1ba21c1d6d49753756525254c7b02ab388463c647d51cdffb"
+    },
+    {
+      "path": "icons/svg/reparar.svg",
+      "sha256": "322f63115aff129010067c37de73a228eb50eb2c1967c465e63d639fa10a0e78"
+    },
+    {
+      "path": "icons/svg/robo.svg",
+      "sha256": "2e7b6166812954b2f30c19a84e996e3a5c08df2c5f8c78044679de903b23a9b8"
+    },
+    {
+      "path": "icons/svg/sabotear.svg",
+      "sha256": "f583ebed16a4a18c0ae05c947f9c72994196b0f737d98b7717b5ce927decbdc2"
+    },
+    {
+      "path": "icons/svg/seguro.svg",
+      "sha256": "6627d950ae52d6c5cb56c3d08c5bd3b92bd2b886989fbd5f20a7937373a53a6c"
+    },
+    {
+      "path": "icons/svg/servicios.svg",
+      "sha256": "4f6102c5bf17ed9a3189ee4ec47534cd507fa52c8e771962dba9e1d41d5940f7"
+    },
+    {
+      "path": "icons/svg/uso.svg",
+      "sha256": "93377c2ef0e3a289aee2cdbce98b065ff9788745bddf638e9b628c037c77f834"
+    },
+    {
+      "path": "icons/svg/valor.svg",
+      "sha256": "24a043b82f4f45d3251384680c4075d1a868848f0f73cfdaf18e0d54ea344990"
+    }
+  ]
+}

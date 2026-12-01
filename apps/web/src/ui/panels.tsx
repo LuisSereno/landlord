@@ -17,6 +17,7 @@ import {
 } from "./asset-status";
 import { BuildCatalog } from "./build-catalog";
 import { BuildingThumbnail } from "./building-thumbnail";
+import { IllustratedCharacter } from "./illustrated-assets";
 import {
   repairBlockedReasons,
   tenantBlockedReason,
@@ -37,7 +38,6 @@ import type { PendingPlacement, PlacementHandlers } from "./placement";
 import {
   buildingDisplayName,
   buildingStateLabel,
-  buildingTypeLabel,
   constructionKindLabel,
   crewDisplayName,
   developmentCodeLabel,
@@ -140,7 +140,7 @@ export function ContextPanel({
     selection.kind === "building"
       ? buildingDisplayName(selection.building.type)
       : selection.kind === "construction"
-        ? `${constructionKindLabel(selection.site.kind)} en curso`
+        ? buildingDisplayName(selection.site.buildingType)
         : selection.kind === "facility"
           ? facilityKindLabel(selection.facility.kind)
           : selection.kind === "public-space"
@@ -1411,9 +1411,32 @@ function ConstructionPanel({
   const freeCrews = economy.crews.filter((crew) => !crew.assignedWorkOrderId);
   return (
     <>
+      <section aria-label="Consejo de obra" className="panel-section construction-adviser">
+        <IllustratedCharacter
+          alt=""
+          className="construction-adviser-character"
+          decorative
+          height={144}
+          name="jefa_obra"
+          variant="portrait"
+          width={126}
+        />
+        <div>
+          <p className="eyebrow">Jefa de obra</p>
+          <p className="construction-adviser-message">
+            {progress === 0
+              ? "La obra está preparada. Asigna una cuadrilla para empezar."
+              : `La obra avanza: ${progress} % completado.`}
+          </p>
+          <p className="muted">
+            {formatGameDuration((remainingHours * calendar.ticksPerDay) / 24, calendar)} de trabajo
+            restante.
+          </p>
+        </div>
+      </section>
       <section className="panel-section entity-head entity-head-text-only">
         <div>
-          <p className="entity-title">{buildingTypeLabel(site.buildingType)}</p>
+          <p className="eyebrow">Estado de obra</p>
           <p className="muted">
             {constructionKindLabel(site.kind)} · {organizationDisplayName(site.ownerOrganizationId)}
           </p>

@@ -91,6 +91,27 @@ decisión registra las reglas permanentes que salen de ella.
 - Evidencia: `docs/art/golden/caricature-ui/manifest.json`, incluidas capturas del hub Gobierno y
   comprobación de accesos compactos a 640 px.
 
+## Integración Landlord UI v2 (encargo de Luis, 2026-12-01)
+
+- El art kit `docs/art/landlord-ui-art-kit-v1/` sustituye las láminas de recortes como fuente de
+  runtime cuando ofrece un equivalente: 45 SVG independientes y PNG RGBA de ocho personajes se
+  copian bajo `apps/web/public/assets/ui/landlord-illustrated/v1/`; los hashes y el origen están en
+  `provenance.json`. Las exportaciones PNG de iconos no se duplican.
+- `SectionIcon` mantiene sus IDs y usa los SVG de sección. `CharacterPortrait` mantiene los nombres
+  públicos antiguos; seis roles con equivalencia usan los retratos independientes, mientras
+  mantenimiento, inspector, rival e informador conservan temporalmente los recortes anteriores.
+  Un rival empresarial no se representa como mafioso. `UiIcon`, su serialización para Phaser y
+  `BuildingThumbnail` no cambian.
+- Los hubs pueden mostrar un personaje y un icono de sección; el inspector de obra incorpora la
+  jefa de obra y un mensaje determinista basado en el progreso y tiempo proyectados. La miniatura
+  runtime real del edificio sigue en la cabecera. La ciudad 3×3 expone el rol de distrito cuando
+  está disponible, junto con nombres y cifras proyectadas.
+- El minimapa y los paneles usan superficies de papel legibles en ambos moods. Los nombres de
+  navegación siguen siendo texto HTML y desaparecen sólo en el formato compacto; cada icono conserva
+  etiqueta accesible y fallback controlado. Sin cambios en simulación, proyección ni guardado.
+- Captura y verificación real, incluidos los estados exigidos y pendientes, se registran en
+  `docs/art/golden/illustrated-ui-v2/IMPLEMENTATION-REPORT.md` y `manifest.json`.
+
 ## Consecuencias
 
 - `App.tsx` deja de ser un monólito: 1 912 → 539 líneas, con la sesión en

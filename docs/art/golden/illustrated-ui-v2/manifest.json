@@ -1,0 +1,119 @@
+{
+  "title": "Landlord UI v2 · integración ilustrada en partida real",
+  "districts": 9,
+  "keyboardToggle": true,
+  "keyboardDistrictSelection": "Lomas del Umbral",
+  "districtSwitchReachedPhaser": true,
+  "contextualPanelClose": true,
+  "buildingHeaderUsesRealThumbnail": true,
+  "compactNavigationAt640": true,
+  "expandedHubCharacters": [
+    "government",
+    "finance",
+    "portfolio"
+  ],
+  "mouseDistrictSelectionReachedPhaser": true,
+  "brokenIllustratedAssets": [],
+  "pageErrors": [],
+  "captures": [
+    {
+      "file": "obra-dia-1366x768.png",
+      "viewport": "1366x768",
+      "mood": "day",
+      "sha256": "e9a259f0732885a6396d6bcdf5d8ea77cc3a66424939e9eab2cf17a6aaa0f0fb",
+      "mapZoom": 1.35,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1338x612",
+      "inspectorWidth": 360,
+      "minimapOpen": false
+    },
+    {
+      "file": "edificio-terminado-dia-1366x768.png",
+      "viewport": "1366x768",
+      "mood": "day",
+      "sha256": "89fceb45bf633f89a09452f80c0d2cbcb70de697b3e754252d3c9b1d812f14c7",
+      "mapZoom": 1,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1338x612",
+      "inspectorWidth": 360,
+      "minimapOpen": false
+    },
+    {
+      "file": "hud-dia-1366x768.png",
+      "viewport": "1366x768",
+      "mood": "day",
+      "sha256": "69b57ee815f33c7228853db6a0c0daae6b461373090f89f9dc28eb9ea19c2116",
+      "mapZoom": 1,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1338x612",
+      "inspectorWidth": null,
+      "minimapOpen": false
+    },
+    {
+      "file": "hud-noche-1366x768.png",
+      "viewport": "1366x768",
+      "mood": "night",
+      "sha256": "1577e35eb9bc0832138fba9a28d8eee6296c33d61d7a3cbe29f502273397eff3",
+      "mapZoom": 1,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1338x612",
+      "inspectorWidth": null,
+      "minimapOpen": false
+    },
+    {
+      "file": "hud-dia-1920x1080.png",
+      "viewport": "1920x1080",
+      "mood": "day",
+      "sha256": "6cf06944a7e7b12a8d220f891a726c681e19775bbf772a6394bd1f737ec69baa",
+      "mapZoom": 1,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1876x914",
+      "inspectorWidth": null,
+      "minimapOpen": false
+    },
+    {
+      "file": "hud-noche-1920x1080.png",
+      "viewport": "1920x1080",
+      "mood": "night",
+      "sha256": "7e377df8a863c10fc432ab0f3890b02f36d27afc413f4965956ef697724ab73c",
+      "mapZoom": 1,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1876x914",
+      "inspectorWidth": null,
+      "minimapOpen": false
+    },
+    {
+      "file": "gobierno-dia-1366x768.png",
+      "viewport": "1366x768",
+      "mood": "day",
+      "sha256": "28a59a9936f9fc238399efcdf30383ea8d55051736f4c796135f43e3185f65b9",
+      "mapZoom": 1,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1338x612",
+      "inspectorWidth": 360,
+      "minimapOpen": false
+    },
+    {
+      "file": "finanzas-dia-1366x768.png",
+      "viewport": "1366x768",
+      "mood": "day",
+      "sha256": "31a0ae941e44f2e5d6134f3e8062a7c5951550606eaeb82f8baf2641f3020a96",
+      "mapZoom": 1,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1338x612",
+      "inspectorWidth": 360,
+      "minimapOpen": false
+    },
+    {
+      "file": "ciudad-3x3-dia-1366x768.png",
+      "viewport": "1366x768",
+      "mood": "day",
+      "sha256": "5d1f561a97a8fd01bb22b34b9d5e6b46cba0f7ce8c1441a0e290fe8b209b511f",
+      "mapZoom": 1,
+      "projectedAgents": 8,
+      "mapVisibleArea": "1338x612",
+      "inspectorWidth": null,
+      "minimapOpen": true
+    }
+  ]
+}

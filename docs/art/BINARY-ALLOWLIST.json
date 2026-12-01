@@ -687,6 +687,10 @@
     {
       "path": "docs/art/golden/caricature-ui/minimapa-dia-1920x1080.png",
       "reason": "D-095: captura PNG permanente de la interfaz y el mapa en 1920x1080; evidencia de QA visual diurna."
+    },
+    {
+      "path": "docs/art/golden/illustrated-ui-v2/hud-dia-1920x1080.png",
+      "reason": "UI v2 (2026-12-01): captura QA permanente del HUD y escena real a 1920x1080."
     }
   ]
 }

@@ -2,32 +2,33 @@
 
 Actualizado: 2026-12-01. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
-## Interfaz caricaturesca y mapa global (2026-11-30)
+## Interfaz caricaturesca y mapa global (UI v2, 2026-12-01)
 
-- Luis eligió el 2026-12-01 `Plantilla de personajes de Landlord.png` como referencia para los
-  personajes de interfaz, por su afinidad con el catálogo Kenney. El ZIP de retratos ilustrados no
-  define el estilo elegido. La lámina se integró como atlas SVG en los hubs expandidos; los retratos
-  son presentación y no añaden roles jugables al Gate actual. Captura visual de partida
-  completada en día/noche y 1366×768/1920×1080; incluye compra, construcción y edificio terminado.
-  Evidencia actualizada en `docs/art/golden/caricature-ui/manifest.json`.
-- El shell aplica papel cálido, tinta y latón con contornos y sombras más expresivos; HUD y paneles
-  mantienen su jerarquía, foco visible y contraste de día/noche.
-- La navegación rápida usa un minimapa plegable con los nueve distritos y un resumen de edificios y
-  alertas. Seleccionar una ficha cambia el distrito observado con el selector existente de sesión.
-- El onboarding se suspende mientras hay panel contextual o hub abierto y reaparece al cerrarlo.
-- Verificación en partida real: compra de parcela, obra y edificio; minimapa con teclado y cambio
-  reflejado en proyección Phaser; cierre contextual por Escape; cuatro capturas de minimapa y una de
-  obra en curso. Evidencia: `docs/art/golden/caricature-ui/manifest.json` (0 errores de página).
-- Corrección de iconografía 2026-12-01: los accesos compactos Ciudad/Gobierno/Finanzas/Cartera usan
-  los pictogramas pequeños, sin texto incrustado, de `Landlord_UI_Personajes_Interactivos.zip`;
-  muestran etiqueta HTML cuando cabe y conservan `aria-label` en 640 px. Las fichas de edificio/obra
-  muestran la miniatura runtime del tipo en la cabecera con el icono de sección superpuesto; las
-  fichas espaciales ya no muestran personajes. Los retratos quedan en los hubs expandidos. Evidencia:
-  seis capturas en `docs/art/golden/caricature-ui/manifest.json`, 8 agentes proyectados, 9 distritos,
-  cambio reflejado en Phaser, cierre por Escape, HUD compacto comprobado y 0 errores de página.
-  Copias WebP de ejecución: secciones 597 KB y personajes 144 KB; `pnpm art:binaries:check` pasa
-  con excepción nombrada sólo para la captura QA diurna de 1920×1080.
-  Pendiente: aceptación estética del usuario sobre las capturas.
+- La integración usa el kit original `docs/art/landlord-ui-art-kit-v1/`: 45 SVG de iconos y 16 PNG
+  transparentes de personajes en runtime, con su procedencia y hashes en
+  `apps/web/public/assets/ui/landlord-illustrated/v1/provenance.json`. La plantilla del usuario
+  orienta el tono, sin copiar IP ajena. Los iconos conservan las botoneras; los personajes aparecen
+  en hubs expandidos y en el asesor contextual de obra. Las fichas de edificio muestran la miniatura
+  real del activo y el icono de sección.
+- Los hubs de Gobierno, Finanzas y Cartera usan retratos con contexto semántico. Seis retratos
+  independientes reemplazan recortes de atlas donde hay correspondencia; los cuatro roles sin
+  equivalente conservan fallback explícito. No se convierte al rival inmobiliario en mafioso.
+- El minimapa plegable muestra los nueve distritos, nombres completos en hasta tres líneas, rol
+  resumido y cifras proyectadas. Ratón y teclado cambian el distrito observado mediante el selector
+  existente y actualizan la proyección Phaser. El panel Ciudad conserva su análisis detallado.
+- Verificación de partida real y revisión visual: nueve capturas diurnas/nocturnas a 1366×768 y
+  1920×1080, con edificio y cuadrilla reales; 8 agentes proyectados, cero errores de página, mapa
+  plegable, selección por ambos métodos, cierre contextual con Escape y navegación compacta a 640 px.
+  Evidencia y SHA-256: `docs/art/golden/illustrated-ui-v2/manifest.json`; informe:
+  `docs/art/golden/illustrated-ui-v2/IMPLEMENTATION-REPORT.md`.
+- `pnpm --filter @landlord/web typecheck`, 479 pruebas y lint focalizado pasan. La compilación aún
+  advierte que el bundle principal supera 500 KB. `pnpm smoke:vd-ux` sigue fallando en el paso de
+  colocación (`no se ve el fantasma`), fuera de los archivos de render modificados; la secuencia de
+  captura UI v2 sí completó colocación y obra. `art:binaries:check` conserva fallos de presupuesto
+  en cuatro imágenes que ya estaban versionadas antes de esta tarea; ver informe.
+- Sin cambios en simulación, proyección autoritativa ni guardados. La distribución comercial del
+  paquete de arte necesita confirmar licencia: el kit no trae archivo de licencia separado.
+  Estado: `GO VISUAL REVIEW`; aceptación estética final del usuario pendiente.
 
 ## Sedes operativas (D-110; activación visual 2026-11-26)
 
@@ -54,7 +55,7 @@ Actualizado: 2026-12-01. Leer este archivo antes de la historia extensa de `PROJ
 
 ## Rama y arquitectura jugable
 
-- Rama de trabajo activa: `wip/organization-headquarters`, HEAD `b0ccba5` al 2026-11-27 (alineado con
+- Rama de trabajo activa: `wip/organization-headquarters`, HEAD `9c97a4c` al 2026-12-01 (alineado con
   `origin/wip/organization-headquarters` al revisar). Los cambios recientes incluyen preflight de
   solares legales (D-097) y activación de personajes/edificios aprobados. No asumir que `main` refleja
   el código vigente ni integrar a `develop` o `main` sin revisión humana.

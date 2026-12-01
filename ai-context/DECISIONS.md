@@ -1352,9 +1352,10 @@ es el contrato; estas son las reglas permanentes que deja:
   local de presentación.
 - **Cero vocabulario de implementación en el flujo normal:** ni ticks, ni IDs, ni enums; el
   diagnóstico técnico queda tras `?debug=1`.
-- **Iconografía y miniaturas derivan del contrato de assets:** `UiIcon` (51 SVG internos 24×24) y
-  `BuildingThumbnail` desde el `RuntimeAssetManifestV2`, con preferencia por Blender; sin segunda
-  colección de miniaturas.
+- **Glifos operativos y miniaturas conservan su contrato:** `UiIcon` (51 SVG internos 24×24) y
+  `BuildingThumbnail` desde el `RuntimeAssetManifestV2`, con preferencia por Blender. Las
+  ilustraciones grandes del art kit decoran navegación/cabeceras sin sustituir el registro
+  serializable que también consume Phaser.
 - **Una sola fuente para las capas del mapa:** `ui/overlay-catalog.ts` da etiquetas, iconos, grupos
   y leyendas, y la escena importa de ahí sus colores. Se añade `none` (vista normal).
 - **El overlay de servicios muestra cobertura potencial en solares vacíos** (su cobertura activa
@@ -1367,10 +1368,15 @@ es el contrato; estas son las reglas permanentes que deja:
   oculta al abrir una selección o hub para evitar el solapamiento. Capturas y smoke reproducible:
   `docs/art/golden/caricature-ui/manifest.json`, `pnpm ui:caricature:capture`.
 - **Ajuste de iconos (2026-12-01):** los accesos compactos usan pictogramas de sección sin texto
-  incrustado, con etiqueta HTML responsive; los retratos se reservan para hubs expandidos o una
-  futura selección de persona. La ficha de edificio/obra muestra su miniatura runtime y superpone
-  el pictograma de sección. `SectionIcon` es el atlas decorativo de navegación; `UiIcon` sigue siendo
-  el registro de glifos operativos y `BuildingThumbnail` la única fuente de miniaturas de edificios.
+  incrustado, con etiqueta HTML responsive; la ficha de edificio/obra conserva su miniatura runtime
+  y superpone el pictograma de sección.
+- **Integración ilustrada v2 (encargo de Luis, 2026-12-01):** `SectionIcon` usa SVGs independientes
+  de `docs/art/landlord-ui-art-kit-v1/`; hubs e inspector de obra muestran retratos PNG transparentes
+  sólo donde existe contexto semántico. Se mantiene la compatibilidad pública de `CharacterPortrait`
+  con fallback al atlas para roles sin equivalente; el rival empresarial no se convierte en mafioso.
+  La ciudad 3×3 expone rol y métricas reales. `UiIcon` sigue serializable para Phaser y
+  `BuildingThumbnail` sigue siendo la única fuente de miniaturas de edificios. Evidencia, tests y
+  estado visual: `docs/art/golden/illustrated-ui-v2/IMPLEMENTATION-REPORT.md`.
 
 ADR completo: `docs/engineering/adr/D-095-interfaz-jugable-y-vocabulario-visual.md`.
 

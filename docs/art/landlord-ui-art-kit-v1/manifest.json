@@ -1,0 +1,413 @@
+{
+  "title": "Landlord UI · Illustrated Art Pack v1",
+  "style": "low-poly amable + papelería y latón",
+  "reference": "Capturas aportadas por usuario, 2026-12-01",
+  "version": 1,
+  "iconSize": 64,
+  "icons": [
+    {
+      "id": "ciudad",
+      "label": "Ciudad",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/ciudad.svg",
+      "png64": "assets/icons/png64/ciudad.png",
+      "png128": "assets/icons/png128/ciudad.png"
+    },
+    {
+      "id": "propiedades",
+      "label": "Propiedades",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/propiedades.svg",
+      "png64": "assets/icons/png64/propiedades.png",
+      "png128": "assets/icons/png128/propiedades.png"
+    },
+    {
+      "id": "construccion",
+      "label": "Construcción",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/construccion.svg",
+      "png64": "assets/icons/png64/construccion.png",
+      "png128": "assets/icons/png128/construccion.png"
+    },
+    {
+      "id": "gobierno",
+      "label": "Gobierno",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/gobierno.svg",
+      "png64": "assets/icons/png64/gobierno.png",
+      "png128": "assets/icons/png128/gobierno.png"
+    },
+    {
+      "id": "finanzas",
+      "label": "Finanzas",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/finanzas.svg",
+      "png64": "assets/icons/png64/finanzas.png",
+      "png128": "assets/icons/png128/finanzas.png"
+    },
+    {
+      "id": "cartera",
+      "label": "Cartera",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/cartera.svg",
+      "png64": "assets/icons/png64/cartera.png",
+      "png128": "assets/icons/png128/cartera.png"
+    },
+    {
+      "id": "operaciones",
+      "label": "Operaciones",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/operaciones.svg",
+      "png64": "assets/icons/png64/operaciones.png",
+      "png128": "assets/icons/png128/operaciones.png"
+    },
+    {
+      "id": "cuadrillas",
+      "label": "Cuadrillas",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/cuadrillas.svg",
+      "png64": "assets/icons/png64/cuadrillas.png",
+      "png128": "assets/icons/png128/cuadrillas.png"
+    },
+    {
+      "id": "mapa",
+      "label": "Mapa",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/mapa.svg",
+      "png64": "assets/icons/png64/mapa.png",
+      "png128": "assets/icons/png128/mapa.png"
+    },
+    {
+      "id": "objetivos",
+      "label": "Objetivos",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/objetivos.svg",
+      "png64": "assets/icons/png64/objetivos.png",
+      "png128": "assets/icons/png128/objetivos.png"
+    },
+    {
+      "id": "servicios",
+      "label": "Servicios",
+      "category": "Navegación",
+      "svg": "assets/icons/svg/servicios.svg",
+      "png64": "assets/icons/png64/servicios.png",
+      "png128": "assets/icons/png128/servicios.png"
+    },
+    {
+      "id": "valor",
+      "label": "Valor",
+      "category": "Capas de mapa",
+      "svg": "assets/icons/svg/valor.svg",
+      "png64": "assets/icons/png64/valor.png",
+      "png128": "assets/icons/png128/valor.png"
+    },
+    {
+      "id": "uso",
+      "label": "Usos",
+      "category": "Capas de mapa",
+      "svg": "assets/icons/svg/uso.svg",
+      "png64": "assets/icons/png64/uso.png",
+      "png128": "assets/icons/png128/uso.png"
+    },
+    {
+      "id": "propiedad",
+      "label": "Propiedad",
+      "category": "Capas de mapa",
+      "svg": "assets/icons/svg/propiedad.svg",
+      "png64": "assets/icons/png64/propiedad.png",
+      "png128": "assets/icons/png128/propiedad.png"
+    },
+    {
+      "id": "distrito",
+      "label": "Distritos",
+      "category": "Capas de mapa",
+      "svg": "assets/icons/svg/distrito.svg",
+      "png64": "assets/icons/png64/distrito.png",
+      "png128": "assets/icons/png128/distrito.png"
+    },
+    {
+      "id": "comprar",
+      "label": "Comprar",
+      "category": "Acciones",
+      "svg": "assets/icons/svg/comprar.svg",
+      "png64": "assets/icons/png64/comprar.png",
+      "png128": "assets/icons/png128/comprar.png"
+    },
+    {
+      "id": "permiso",
+      "label": "Solicitar permiso",
+      "category": "Acciones",
+      "svg": "assets/icons/svg/permiso.svg",
+      "png64": "assets/icons/png64/permiso.png",
+      "png128": "assets/icons/png128/permiso.png"
+    },
+    {
+      "id": "mejorar",
+      "label": "Mejorar",
+      "category": "Acciones",
+      "svg": "assets/icons/svg/mejorar.svg",
+      "png64": "assets/icons/png64/mejorar.png",
+      "png128": "assets/icons/png128/mejorar.png"
+    },
+    {
+      "id": "reparar",
+      "label": "Reparar",
+      "category": "Acciones",
+      "svg": "assets/icons/svg/reparar.svg",
+      "png64": "assets/icons/png64/reparar.png",
+      "png128": "assets/icons/png128/reparar.png"
+    },
+    {
+      "id": "investigar",
+      "label": "Investigar",
+      "category": "Acciones",
+      "svg": "assets/icons/svg/investigar.svg",
+      "png64": "assets/icons/png64/investigar.png",
+      "png128": "assets/icons/png128/investigar.png"
+    },
+    {
+      "id": "sabotear",
+      "label": "Sabotaje",
+      "category": "Acciones",
+      "svg": "assets/icons/svg/sabotear.svg",
+      "png64": "assets/icons/png64/sabotear.png",
+      "png128": "assets/icons/png128/sabotear.png"
+    },
+    {
+      "id": "alquilar",
+      "label": "Alquilar",
+      "category": "Acciones",
+      "svg": "assets/icons/svg/alquilar.svg",
+      "png64": "assets/icons/png64/alquilar.png",
+      "png128": "assets/icons/png128/alquilar.png"
+    },
+    {
+      "id": "guardar",
+      "label": "Guardar",
+      "category": "Controles",
+      "svg": "assets/icons/svg/guardar.svg",
+      "png64": "assets/icons/png64/guardar.png",
+      "png128": "assets/icons/png128/guardar.png"
+    },
+    {
+      "id": "cargar",
+      "label": "Cargar",
+      "category": "Controles",
+      "svg": "assets/icons/svg/cargar.svg",
+      "png64": "assets/icons/png64/cargar.png",
+      "png128": "assets/icons/png128/cargar.png"
+    },
+    {
+      "id": "cemento",
+      "label": "Cemento",
+      "category": "Recursos",
+      "svg": "assets/icons/svg/cemento.svg",
+      "png64": "assets/icons/png64/cemento.png",
+      "png128": "assets/icons/png128/cemento.png"
+    },
+    {
+      "id": "ladrillo",
+      "label": "Ladrillo",
+      "category": "Recursos",
+      "svg": "assets/icons/svg/ladrillo.svg",
+      "png64": "assets/icons/png64/ladrillo.png",
+      "png128": "assets/icons/png128/ladrillo.png"
+    },
+    {
+      "id": "acero",
+      "label": "Acero",
+      "category": "Recursos",
+      "svg": "assets/icons/svg/acero.svg",
+      "png64": "assets/icons/png64/acero.png",
+      "png128": "assets/icons/png128/acero.png"
+    },
+    {
+      "id": "madera",
+      "label": "Madera",
+      "category": "Recursos",
+      "svg": "assets/icons/svg/madera.svg",
+      "png64": "assets/icons/png64/madera.png",
+      "png128": "assets/icons/png128/madera.png"
+    },
+    {
+      "id": "dinero",
+      "label": "Dinero",
+      "category": "Recursos",
+      "svg": "assets/icons/svg/dinero.svg",
+      "png64": "assets/icons/png64/dinero.png",
+      "png128": "assets/icons/png128/dinero.png"
+    },
+    {
+      "id": "calendario",
+      "label": "Fecha",
+      "category": "Recursos",
+      "svg": "assets/icons/svg/calendario.svg",
+      "png64": "assets/icons/png64/calendario.png",
+      "png128": "assets/icons/png128/calendario.png"
+    },
+    {
+      "id": "seguro",
+      "label": "Seguro",
+      "category": "Información",
+      "svg": "assets/icons/svg/seguro.svg",
+      "png64": "assets/icons/png64/seguro.png",
+      "png128": "assets/icons/png128/seguro.png"
+    },
+    {
+      "id": "informes",
+      "label": "Informes",
+      "category": "Información",
+      "svg": "assets/icons/svg/informes.svg",
+      "png64": "assets/icons/png64/informes.png",
+      "png128": "assets/icons/png128/informes.png"
+    },
+    {
+      "id": "alerta",
+      "label": "Notificaciones",
+      "category": "Controles",
+      "svg": "assets/icons/svg/alerta.svg",
+      "png64": "assets/icons/png64/alerta.png",
+      "png128": "assets/icons/png128/alerta.png"
+    },
+    {
+      "id": "noche",
+      "label": "Noche",
+      "category": "Controles",
+      "svg": "assets/icons/svg/noche.svg",
+      "png64": "assets/icons/png64/noche.png",
+      "png128": "assets/icons/png128/noche.png"
+    },
+    {
+      "id": "dia",
+      "label": "Día",
+      "category": "Controles",
+      "svg": "assets/icons/svg/dia.svg",
+      "png64": "assets/icons/png64/dia.png",
+      "png128": "assets/icons/png128/dia.png"
+    },
+    {
+      "id": "comercio",
+      "label": "Comercio",
+      "category": "Ciudad",
+      "svg": "assets/icons/svg/comercio.svg",
+      "png64": "assets/icons/png64/comercio.png",
+      "png128": "assets/icons/png128/comercio.png"
+    },
+    {
+      "id": "industria",
+      "label": "Industria",
+      "category": "Ciudad",
+      "svg": "assets/icons/svg/industria.svg",
+      "png64": "assets/icons/png64/industria.png",
+      "png128": "assets/icons/png128/industria.png"
+    },
+    {
+      "id": "parque",
+      "label": "Parque",
+      "category": "Ciudad",
+      "svg": "assets/icons/svg/parque.svg",
+      "png64": "assets/icons/png64/parque.png",
+      "png128": "assets/icons/png128/parque.png"
+    },
+    {
+      "id": "hospital",
+      "label": "Hospital",
+      "category": "Ciudad",
+      "svg": "assets/icons/svg/hospital.svg",
+      "png64": "assets/icons/png64/hospital.png",
+      "png128": "assets/icons/png128/hospital.png"
+    },
+    {
+      "id": "policia",
+      "label": "Policía",
+      "category": "Ciudad",
+      "svg": "assets/icons/svg/policia.svg",
+      "png64": "assets/icons/png64/policia.png",
+      "png128": "assets/icons/png128/policia.png"
+    },
+    {
+      "id": "mafia",
+      "label": "Mafia",
+      "category": "Facciones",
+      "svg": "assets/icons/svg/mafia.svg",
+      "png64": "assets/icons/png64/mafia.png",
+      "png128": "assets/icons/png128/mafia.png"
+    },
+    {
+      "id": "ladron",
+      "label": "Ladrón",
+      "category": "Facciones",
+      "svg": "assets/icons/svg/ladron.svg",
+      "png64": "assets/icons/png64/ladron.png",
+      "png128": "assets/icons/png128/ladron.png"
+    },
+    {
+      "id": "robo",
+      "label": "Botín",
+      "category": "Facciones",
+      "svg": "assets/icons/svg/robo.svg",
+      "png64": "assets/icons/png64/robo.png",
+      "png128": "assets/icons/png128/robo.png"
+    },
+    {
+      "id": "play",
+      "label": "Reanudar",
+      "category": "Controles",
+      "svg": "assets/icons/svg/play.svg",
+      "png64": "assets/icons/png64/play.png",
+      "png128": "assets/icons/png128/play.png"
+    },
+    {
+      "id": "pausa",
+      "label": "Pausa",
+      "category": "Controles",
+      "svg": "assets/icons/svg/pausa.svg",
+      "png64": "assets/icons/png64/pausa.png",
+      "png128": "assets/icons/png128/pausa.png"
+    }
+  ],
+  "characters": [
+    {
+      "id": "promotora",
+      "fullBody": "assets/characters/promotora.png",
+      "portrait": "assets/characters/portraits/promotora.png"
+    },
+    {
+      "id": "jefa_obra",
+      "fullBody": "assets/characters/jefa_obra.png",
+      "portrait": "assets/characters/portraits/jefa_obra.png"
+    },
+    {
+      "id": "arquitecto",
+      "fullBody": "assets/characters/arquitecto.png",
+      "portrait": "assets/characters/portraits/arquitecto.png"
+    },
+    {
+      "id": "inquilina",
+      "fullBody": "assets/characters/inquilina.png",
+      "portrait": "assets/characters/portraits/inquilina.png"
+    },
+    {
+      "id": "alcalde",
+      "fullBody": "assets/characters/alcalde.png",
+      "portrait": "assets/characters/portraits/alcalde.png"
+    },
+    {
+      "id": "banquera",
+      "fullBody": "assets/characters/banquera.png",
+      "portrait": "assets/characters/portraits/banquera.png"
+    },
+    {
+      "id": "capo_mafioso",
+      "fullBody": "assets/characters/capo_mafioso.png",
+      "portrait": "assets/characters/portraits/capo_mafioso.png"
+    },
+    {
+      "id": "ladron",
+      "fullBody": "assets/characters/ladron.png",
+      "portrait": "assets/characters/portraits/ladron.png"
+    }
+  ],
+  "rights": "SVG hechos para esta entrega; PNG generados para esta entrega. No contienen assets de Kenney ni de terceros.",
+  "notes": "Las imágenes son recursos de interfaz, no modelos 3D del juego. Materiales, porcentajes y acciones deben ser consumidos desde las proyecciones reales."
+}

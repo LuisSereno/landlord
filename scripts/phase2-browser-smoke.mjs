@@ -56,6 +56,8 @@ let pendingError = null;
 try {
   await waitForServer();
   milestone("server-ready");
+  await page.getByRole("button", { name: /^Ciudad 9 distritos/ }).click();
+  await page.getByRole("button", { name: "Iniciar partida" }).click();
   await page.getByText("Worker conectado · simulación ejecutándose").waitFor({ timeout: 10000 });
   milestone("worker-connected");
   await page.getByRole("button", { name: "4×" }).click();

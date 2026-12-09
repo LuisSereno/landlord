@@ -136,6 +136,8 @@ async function startFreshCity() {
       }),
   );
   await page.goto(`${baseUrl}?cameraTest=1`, { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: /^Ciudad 9 distritos/ }).click();
+  await page.getByRole("button", { name: "Iniciar partida" }).click();
   await page
     .waitForFunction(() => window.__landlordCameraTest !== undefined, null, { timeout: 30000 })
     .catch(() => {});

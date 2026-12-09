@@ -122,3 +122,35 @@ decisión registra las reglas permanentes que salen de ella.
   onboarding y objetivo de cámara/selección en la escena.
 - La simulación no cambia: los tests de conservación y los gates de coste se mantienen.
 - El playtest humano sigue pendiente; esta decisión no cierra V.d.
+
+## Configuración previa a la partida (2026-12-09)
+
+La portada usa el lenguaje visual de papel cálido, tinta y latón de esta ADR. El worker se conecta
+sin crear `GameState` ni iniciar el reloj; la sesión sólo se inicia al elegir «Iniciar partida» o
+«Inicio rápido». Inicio rápido usa Villa, 12 000 u., rival prudente y seed 1. La configuración
+manual ofrece 6/9/12 distritos, caja inicial de 1 000–100 000 u., seed uint32 y estrategia
+inicial del rival prudente/expansiva. Son opciones que el motor ya puede aplicar; no se exponen
+controles de contenido sin efecto real. La configuración de origen queda en el snapshot v3 como
+metadatos opcionales; un guardado antiguo sin ellos se copia con 12 000 u. y rival prudente.
+Se puede continuar un slot local o un JSON descargado, y copiar la configuración del mismo para
+crear una partida nueva. Cargar valida el snapshot antes de entregarlo al worker. El HUD permite
+descargar el snapshot, además del guardado en IndexedDB.
+
+### Referencias comparables consultadas
+
+- [OpenTTD: New Game](https://wiki.openttd.org/en/Manual/New%20game) separa tamaño de mapa,
+  fecha y densidad de ciudades e industrias. Su
+  [menú principal](https://wiki.openttd.org/en/Manual/Game%20interface) separa nueva partida y
+  cargar partida; sus [opciones de dificultad](https://wiki.openttd.org/en/Archive/Manual/Settings/Difficulty)
+  incluyen financiación y velocidad de competidores. Aplicación aquí: tamaño, caja y presión rival
+  son decisiones de partida; «Continuar» y «Copiar ajustes» son acciones distintas.
+- [Factorio: generador de mapa](https://wiki.factorio.com/Map_generator) expone seed, tamaño,
+  recursos y condiciones de amenaza. Su
+  [map exchange string](https://wiki.factorio.com/World_generator#Map_exchange_string)
+  permite recuperar de un save la configuración para generar otro mundo. Aplicación aquí: la seed
+  es explícita y un archivo descargado puede recuperar la configuración de origen sin alterar
+  el estado guardado.
+
+Evidencia local: `packages/simulation/src/game-setup.test.ts`, typecheck y prueba en Chromium
+real con inicio, descarga, importación, copia de seed/caja/tamaño y continuación de 12 distritos.
+La aceptación visual humana y el balance de cada tamaño siguen pendientes.

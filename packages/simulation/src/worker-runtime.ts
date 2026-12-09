@@ -211,7 +211,12 @@ export class SimulationWorkerRuntime {
   private handleRequest(request: WorkerRequest): WorkerResponse[] {
     switch (request.type) {
       case "InitializeGame": {
-        this.state = createInitialState(request.payload.seed);
+        this.state = createInitialState(request.payload.seed, {
+          cityProfileId: request.payload.cityProfileId as
+            import("@landlord/shared").CityProfileId | undefined,
+          initialCash: request.payload.initialCash,
+          rivalStrategy: request.payload.rivalStrategy,
+        });
         this.observedDistrictId = null;
         this.pendingRequestIds.clear();
         this.resetDiagnostics();

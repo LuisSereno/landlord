@@ -1073,6 +1073,10 @@ distrito; (5) `ciudad_del_umbral_v1` autoría la composición de los nueve roles
 la geometría; (6) `City.layout` es el perfil inicial, la adyacencia autoritativa vive en `connections`
 y nunca se infiere de la rejilla. Ver `docs/engineering/adr/D-088-ciudad-multiples-distritos-3x3.md`.
 
+Enmienda del 2026-12-09: la ciudad 3×3 se conserva como perfil clásico, junto con Villa 3×2 y
+Metrópolis 3×4. La escala física y 64×64 por distrito no cambian. Las conexiones se derivan de
+la disposición real del perfil. Véase la enmienda en el ADR y D-095.
+
 ## D-089 — SnapshotV2, protocolo v2 y rechazo explícito de los guardados Alpha v1
 
 Estado: ratificada el 2026-10-28 por el responsable en lo que refleja `PLAN_improvements.md`; las
@@ -1377,6 +1381,15 @@ es el contrato; estas son las reglas permanentes que deja:
   La ciudad 3×3 expone rol y métricas reales. `UiIcon` sigue serializable para Phaser y
   `BuildingThumbnail` sigue siendo la única fuente de miniaturas de edificios. Evidencia, tests y
   estado visual: `docs/art/golden/illustrated-ui-v2/IMPLEMENTATION-REPORT.md`.
+
+- **Arranque configurable (2026-12-09):** por petición del responsable se enmienda el 3×3 fijo de
+  D-088 como único inicio: Villa 3×2, Ciudad 3×3 y Metrópolis 3×4, con distritos de 64×64 y
+  generación simultánea. El worker no crea partida hasta pulsar Iniciar o Inicio rápido. Caja,
+  seed y estrategia rival se configuran antes de iniciar; los metadatos de origen son opcionales
+  en SnapshotV3. Los guardados locales o JSON descargados se pueden continuar o usar como fuente
+  de configuración de una partida nueva. Evidencia y fuentes comparables en las enmiendas de
+  `docs/engineering/adr/D-088-ciudad-multiples-distritos-3x3.md` y
+  `docs/engineering/adr/D-095-interfaz-jugable-y-vocabulario-visual.md`.
 
 ADR completo: `docs/engineering/adr/D-095-interfaz-jugable-y-vocabulario-visual.md`.
 

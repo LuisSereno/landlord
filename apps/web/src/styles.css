@@ -3410,3 +3410,242 @@ button:disabled {
     transform: none;
   }
 }
+
+/* Portada de partida: papel cálido, tinta y latón de la interfaz ilustrada. */
+.start-shell {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 28px;
+  color: #293445;
+  position: relative;
+  overflow: hidden;
+}
+.start-backdrop {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at 50% 30%, #cbd9d0, #657e82 58%, #283f4b);
+  opacity: 0.9;
+}
+.start-card {
+  position: relative;
+  width: min(940px, 100%);
+  max-height: calc(100vh - 56px);
+  overflow: auto;
+  border: 3px solid #293445;
+  border-radius: 22px;
+  background: #f7eed8;
+  box-shadow:
+    0 12px 0 #b88d53,
+    0 35px 75px #15212b99;
+}
+.start-heading {
+  padding: 21px clamp(22px, 5vw, 46px) 18px;
+  border-bottom: 3px solid #293445;
+  background: linear-gradient(135deg, #f8eaca, #eacfa4);
+}
+.start-kicker {
+  color: #93602c;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  font-size: 0.73rem;
+}
+.start-heading h1 {
+  font-family: Georgia, serif;
+  font-size: clamp(2.2rem, 5vw, 3.7rem);
+  margin: 8px 0 6px;
+  line-height: 1.05;
+}
+.start-heading p {
+  margin: 0;
+  font-size: 1.03rem;
+}
+.start-content {
+  padding: 18px clamp(22px, 5vw, 46px) 14px;
+}
+.start-content h2 {
+  font-family: Georgia, serif;
+  margin: 0 0 13px;
+  font-size: 1.4rem;
+}
+.start-size-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+.start-option {
+  display: grid;
+  gap: 3px;
+  text-align: left;
+  padding: 15px;
+  border: 2px solid #807a6a;
+  border-radius: 12px;
+  background: #fffaf0;
+  color: #293445;
+  cursor: pointer;
+  box-shadow: 0 4px 0 #c6bda8;
+}
+.start-option:hover,
+.start-option-selected {
+  border-color: #97662d;
+  background: #fff0c8;
+}
+.start-option-selected {
+  box-shadow:
+    inset 0 0 0 2px #c28a45,
+    0 4px 0 #b98d52;
+}
+.start-option strong {
+  font-family: Georgia, serif;
+  font-size: 1.25rem;
+}
+.start-option span {
+  font-weight: 800;
+}
+.start-option small {
+  font-size: 0.8rem;
+}
+.start-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  margin: 18px 0;
+}
+.start-fields label {
+  display: grid;
+  gap: 6px;
+  font-weight: 800;
+}
+.start-fields label span {
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+.start-fields input {
+  min-width: 0;
+  padding: 10px 12px;
+  border: 2px solid #7d786b;
+  border-radius: 9px;
+  background: #fffdf7;
+  color: #293445;
+  font: inherit;
+}
+.start-saves {
+  border-top: 2px solid #cbbca0;
+  padding-top: 14px;
+}
+.start-rival {
+  margin: 0 0 18px;
+}
+.start-rival-options {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+.start-rival-options .start-option {
+  display: block;
+  padding: 9px 13px;
+  font-weight: 900;
+}
+.start-rival-options .start-option small {
+  display: block;
+  font-weight: 400;
+}
+.start-file {
+  display: inline-block;
+  padding: 10px 14px;
+  border: 2px dashed #956a40;
+  border-radius: 9px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.start-file input {
+  display: block;
+  margin-top: 7px;
+  max-width: 100%;
+}
+.start-save-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 11px 0;
+  border-bottom: 1px solid #d5c7aa;
+}
+.start-save-row span {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-weight: 800;
+}
+.start-save-row small {
+  display: block;
+  font-weight: 400;
+}
+.start-save-row button,
+.start-actions button {
+  padding: 10px 15px;
+  border: 2px solid #293445;
+  border-radius: 9px;
+  background: #fffaf0;
+  color: #293445;
+  font-weight: 900;
+  cursor: pointer;
+}
+.start-save-row button:hover,
+.start-actions button:hover {
+  filter: brightness(1.05);
+  transform: translateY(-1px);
+}
+.start-error {
+  padding: 0 35px;
+  color: #a53b31;
+  font-weight: 800;
+}
+.start-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding: 13px clamp(22px, 5vw, 46px);
+  background: #e8dcc3;
+  border-top: 2px solid #cbbca0;
+}
+.start-actions .start-primary {
+  background: #3a7f75;
+  color: #fffaf0;
+}
+.start-actions button:disabled,
+.start-save-row button:disabled {
+  opacity: 0.5;
+  cursor: default;
+  transform: none;
+}
+@media (max-width: 620px) {
+  .start-shell {
+    padding: 10px;
+  }
+  .start-card {
+    max-height: calc(100vh - 20px);
+  }
+  .start-size-grid {
+    grid-template-columns: 1fr;
+  }
+  .start-fields {
+    grid-template-columns: 1fr;
+  }
+  .start-rival-options {
+    grid-template-columns: 1fr;
+  }
+  .start-save-row {
+    flex-wrap: wrap;
+  }
+  .start-save-row span {
+    flex-basis: 100%;
+  }
+  .start-actions {
+    flex-wrap: wrap;
+  }
+  .start-actions button {
+    flex: 1;
+  }
+}

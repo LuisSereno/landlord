@@ -1,6 +1,22 @@
 # Estado vigente para agentes
 
-Actualizado: 2026-12-01. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+Actualizado: 2026-12-09. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+
+## Configuración de partida (2026-12-09)
+
+- La portada exige iniciar explícitamente; Inicio rápido usa Villa 3×2, 12 000 u., seed 1 y rival
+  prudente. El arranque manual ofrece 3×2, 3×3 y 3×4, caja, seed y rival prudente/expansivo.
+- El HUD descarga un SnapshotV3 JSON. La portada importa un archivo descargado o un slot local
+  y ofrece continuar o copiar seed, perfil, caja y rival para crear otra partida. Los metadatos
+  nuevos son opcionales para restaurar guardados v3 anteriores.
+- Verificados typecheck, build, lint focalizado, pruebas de generación/restore/proyección 6/9/12 y navegación Chromium
+  de portada, inicio rápido, 9 zonas, descarga, importación y continuación de 12 zonas sin errores
+  de página. Pendientes: balance y rendimiento de partidas largas en cada tamaño, aceptación
+  visual humana. `pnpm smoke:vd-ux` progresa por portada, HUD, compra y catálogo, pero falla
+  en el fantasma de colocación (el mismo fallo ya documentado en la verificación UI v2 anterior).
+  `pnpm smoke:phase2` llega a `worker-connected` tras la nueva portada, pero el harness antiguo
+  busca un botón `4×` que el HUD actual ya no muestra. Falta actualizar ese harness y repetir
+  el resto de smokes de gameplay.
 
 ## Interfaz caricaturesca y mapa global (UI v2, 2026-12-01)
 

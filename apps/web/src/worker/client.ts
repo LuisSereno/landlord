@@ -74,13 +74,20 @@ export class SimulationWorkerClient {
     this.port.addEventListener("message", this.handleMessageBound);
   }
 
-  public initialize(seed: number): Promise<WorkerResponse> {
+  public initialize(
+    seed: number,
+    options: {
+      cityProfileId?: string;
+      initialCash?: number;
+      rivalStrategy?: "conservative" | "expansionist";
+    } = {},
+  ): Promise<WorkerResponse> {
     return this.send(
       initializeGameRequestSchema.parse({
         protocolVersion: 3,
         requestId: this.nextRequestId(),
         type: "InitializeGame",
-        payload: { seed },
+        payload: { seed, ...options },
       }),
     );
   }

@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-import type { SimulationMetrics, ViewProjectionV3, WorkerResponse } from "@landlord/shared";
+import {
+  parseSnapshotV3,
+  type SimulationMetrics,
+  type SnapshotV3,
+  type ViewProjectionV3,
+  type WorkerResponse,
+} from "@landlord/shared";
 
 import { appendDiagnostic, type DiagnosticEntry } from "../diagnostics";
 import { SnapshotPersistenceError, createIndexedDbPersistence } from "../persistence/indexed-db";
@@ -13,6 +19,15 @@ import { playFeedback } from "../audio/feedback";
  * sigue siendo la única autoridad: aquí sólo se envían comandos y se guarda/carga el snapshot.
  */
 export type GameSession = {
+  started: boolean;
+  startGame: (config: {
+    seed: number;
+    cityProfileId: string;
+    initialCash: number;
+    rivalStrategy: "conservative" | "expansionist";
+  }) => Promise<void>;
+  loadInitialSnapshot: (snapshot: SnapshotV3) => Promise<void>;
+  downloadSnapshot: () => Promise<void>;
   client: SimulationWorkerClient | null;
   projection: ViewProjectionV3 | null;
   economy: NonNullable<ViewProjectionV3["economy"]> | undefined;
@@ -37,11 +52,12 @@ function responseMessage(response: WorkerResponse, success: string): string {
 }
 
 export function useGameSession(): GameSession {
+  const [started, setStarted] = useState(false);
   const [projection, setProjection] = useState<ViewProjectionV3 | null>(null);
   const [client, setClient] = useState<SimulationWorkerClient | null>(null);
   const [runState, setRunState] = useState<"paused" | "running">("paused");
   const [speed, setSpeed] = useState<1 | 2 | 4 | 8 | 16>(1);
-  const [message, setMessage] = useState("Conectando con el Worker…");
+  const [message, setMessage] = useState("");
   const [diagnostics, setDiagnostics] = useState<DiagnosticEntry[]>([]);
   const [latestMetrics, setLatestMetrics] = useState<SimulationMetrics | null>(null);
   const clientRef = useRef<SimulationWorkerClient | null>(null);
@@ -86,27 +102,98 @@ export function useGameSession(): GameSession {
     );
     clientRef.current = workerClient;
     setClient(workerClient);
-    void workerClient.initialize(1).then(async (response) => {
-      if (response.type === "RequestFailed") {
-        setMessage(response.payload.message);
-        return;
-      }
-      if (response.type !== "RequestSucceeded") {
-        setMessage("El Worker no confirmó el guardado.");
-        return;
-      }
-      const runResponse = await workerClient.setRunState("running", 1);
-      if (runResponse.type === "RequestFailed") setMessage(runResponse.payload.message);
-      else {
-        setRunState("running");
-        setMessage("Worker conectado · simulación ejecutándose");
-      }
-    });
     return () => {
       workerClient.dispose();
       clientRef.current = null;
     };
   }, [recordDiagnostic]);
+
+  const startGame = useCallback(
+    async (config: {
+      seed: number;
+      cityProfileId: string;
+      initialCash: number;
+      rivalStrategy: "conservative" | "expansionist";
+    }) => {
+      if (!clientRef.current) return;
+      try {
+        const response = await clientRef.current.initialize(config.seed, {
+          cityProfileId: config.cityProfileId,
+          initialCash: config.initialCash,
+          rivalStrategy: config.rivalStrategy,
+        });
+        if (response.type !== "RequestSucceeded")
+          throw new Error(
+            response.type === "RequestFailed"
+              ? response.payload.message
+              : "No se pudo crear la partida",
+          );
+        const run = await clientRef.current.setRunState("running", 1);
+        if (run.type !== "RequestSucceeded")
+          throw new Error(
+            run.type === "RequestFailed" ? run.payload.message : "No se pudo iniciar el reloj",
+          );
+        autosavedMonth.current = null;
+        setRunState("running");
+        setStarted(true);
+        setMessage("Worker conectado · simulación ejecutándose");
+      } catch (error) {
+        setMessage(error instanceof Error ? error.message : "No se pudo iniciar la partida");
+      }
+    },
+    [],
+  );
+
+  const loadInitialSnapshot = useCallback(async (snapshot: SnapshotV3) => {
+    if (!clientRef.current) return;
+    try {
+      const validated = parseSnapshotV3(snapshot);
+      const response = await clientRef.current.loadSnapshot(validated);
+      if (response.type !== "RequestSucceeded")
+        throw new Error(
+          response.type === "RequestFailed"
+            ? response.payload.message
+            : "No se pudo cargar la partida",
+        );
+      const run = await clientRef.current.setRunState("running", 1);
+      if (run.type !== "RequestSucceeded")
+        throw new Error(
+          run.type === "RequestFailed" ? run.payload.message : "No se pudo iniciar el reloj",
+        );
+      autosavedMonth.current = null;
+      setRunState("running");
+      setStarted(true);
+      setMessage("Partida cargada");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo cargar la partida");
+    }
+  }, []);
+
+  const downloadSnapshot = useCallback(async () => {
+    if (!clientRef.current) return;
+    try {
+      const response = await clientRef.current.saveSnapshot();
+      if (response.type !== "RequestSucceeded")
+        throw new Error(
+          response.type === "RequestFailed"
+            ? response.payload.message
+            : "No se pudo exportar la partida",
+        );
+      const value = (response.payload.result as { snapshot?: unknown } | undefined)?.snapshot;
+      const snapshot = parseSnapshotV3(value);
+      const url = URL.createObjectURL(
+        new Blob([JSON.stringify(snapshot)], { type: "application/json" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `landlord-partida-${snapshot.seed}-${snapshot.tick}.json`;
+      link.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      setMessage("Partida descargada");
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "No se pudo descargar la partida");
+    }
+  }, []);
 
   const economy = projection?.economy;
   const currentGameMonth = economy?.gameTime.month;
@@ -224,6 +311,10 @@ export function useGameSession(): GameSession {
   }, [speed]);
 
   return {
+    started,
+    startGame,
+    loadInitialSnapshot,
+    downloadSnapshot,
     client,
     projection,
     economy,

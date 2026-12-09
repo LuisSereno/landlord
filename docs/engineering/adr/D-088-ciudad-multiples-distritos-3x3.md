@@ -127,3 +127,19 @@ El plan fija la rejilla 3×3, la escala, la simultaneidad y la frontera ciudad/d
 añade un detalle que el plan no formula: la adyacencia autoritativa vive en `City.connections` y
 **nunca se infiere de la rejilla**. Se deriva de §3.1 (que declara `connections` como dato), pero la
 regla explícita es una decisión propia y se marca como tal.
+
+## Enmienda de tamaño de partida (2026-12-09)
+
+A petición del responsable, el 3×3 deja de ser el único tamaño inicial y pasa a ser el perfil
+clásico. La escala física de 4 m/celda, la dimensión de cada distrito de 64×64 y la generación
+simultánea se conservan. `createCity` ofrece tres perfiles autorales con tres columnas:
+Villa (2 filas, 6 distritos), Ciudad (3 filas, 9 distritos) y Metrópolis (4 filas, 12 distritos).
+El perfil Villa conserva la zona del jugador, la del rival y un distrito industrial para el bucle
+productivo. Los gateways se derivan de las filas reales del perfil. El perfil clásico mantiene
+su geometría y sus IDs; los dos perfiles nuevos son identidades de generación distintas.
+
+La cardinalidad de `City`, `ViewProjectionV3` y `SnapshotV3` acepta 6–12 distritos. El snapshot
+persiste el perfil, las filas y los distritos generados; el motor restaura la ciudad guardada.
+Evidencia: `packages/simulation/src/game-setup.test.ts` genera, valida, restaura y proyecta los
+tres tamaños con la misma seed. La ampliación aumenta el trabajo de simulación y render; falta
+medir su rendimiento de sesión larga antes de declarar Metrópolis como perfil equilibrado.

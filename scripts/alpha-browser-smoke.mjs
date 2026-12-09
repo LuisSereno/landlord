@@ -214,6 +214,8 @@ try {
   const cameraTestUrl = new URL(baseUrl);
   cameraTestUrl.searchParams.set("cameraTest", "1");
   await page.goto(cameraTestUrl.toString(), { waitUntil: "domcontentloaded" });
+  await page.getByRole("button", { name: /^Ciudad 9 distritos/ }).click();
+  await page.getByRole("button", { name: "Iniciar partida" }).click();
   await verifyCameraRegression();
   await page.getByText("Worker conectado · simulación ejecutándose").waitFor({ timeout: 10000 });
   await injectSnapshot();

@@ -57,6 +57,7 @@ export type CitySlotDefinition = {
 export type CityProfileDefinition = {
   id: CityProfileId;
   name: string;
+  rows: 2 | 3 | 4;
   slots: readonly CitySlotDefinition[];
   /** Integer traversal cost of a gateway; D-092 uses it as the service graph edge weight. */
   gatewayConnectionCost: number;
@@ -129,10 +130,35 @@ const CITY_SLOTS: readonly CitySlotDefinition[] = [
 ];
 
 export const CITY_PROFILES: Record<string, CityProfileDefinition> = {
+  ciudad_del_umbral_compacta_v1: {
+    id: parseCityProfileId("ciudad_del_umbral_compacta_v1"),
+    name: "Villa del Umbral",
+    rows: 2,
+    slots: [
+      CITY_SLOTS[0]!,
+      CITY_SLOTS[1]!,
+      { ...CITY_SLOTS[8]!, slotY: 0 },
+      ...CITY_SLOTS.slice(3, 6),
+    ],
+    gatewayConnectionCost: 4,
+  },
   ciudad_del_umbral_v1: {
     id: DEFAULT_CITY_PROFILE_ID,
     name: "Ciudad del Umbral",
+    rows: 3,
     slots: CITY_SLOTS,
+    gatewayConnectionCost: 4,
+  },
+  ciudad_del_umbral_extensa_v1: {
+    id: parseCityProfileId("ciudad_del_umbral_extensa_v1"),
+    name: "Gran Ciudad del Umbral",
+    rows: 4,
+    slots: [
+      ...CITY_SLOTS,
+      { ...CITY_SLOTS[0]!, slotY: 3, districtName: "Lomas del Sur" },
+      { ...CITY_SLOTS[1]!, slotY: 3, districtName: "Mercado del Sur" },
+      { ...CITY_SLOTS[8]!, slotY: 3, districtName: "Patios del Sur" },
+    ],
     gatewayConnectionCost: 4,
   },
 };
@@ -329,9 +355,10 @@ function segmentsCovering(roads: RoadTopology, cell: GridCell): string[] {
  */
 export function deriveGateways(
   districts: ReadonlyMap<DistrictId, GeneratedDistrictState>,
+  rows: number = CITY_LAYOUT.rows,
 ): readonly GatewayCandidate[] {
   void districts;
-  return adjacentPairs().map((pair) => {
+  return adjacentPairs(CITY_LAYOUT.columns, rows).map((pair) => {
     const leftId = districtIdForSlot(pair.slotX, pair.slotY);
     const rightId = districtIdForSlot(pair.neighbourSlotX, pair.neighbourSlotY);
     return {
@@ -412,7 +439,7 @@ export function createCity(options: {
   const profile = resolveCityProfile(options.profileId);
   const districts = new Map<DistrictId, GeneratedDistrictState>();
   const cityId = parseCityId("city_00000001");
-  const gatewaysByDistrict = gatewayCellsByDistrict();
+  const gatewaysByDistrict = gatewayCellsByDistrict(CITY_LAYOUT.columns, profile.rows);
 
   for (const slot of canonicalSlots(profile)) {
     const districtProfile: DistrictProfile = resolveDistrictProfile(slot.districtProfileId);
@@ -475,7 +502,7 @@ export function createCity(options: {
     }
   }
 
-  const candidates = deriveGateways(districts);
+  const candidates = deriveGateways(districts, profile.rows);
   const identities = candidates.map((candidate) =>
     districtGatewayIdentity({
       firstDistrictId: candidate.leftId,
@@ -511,7 +538,7 @@ export function createCity(options: {
     id: cityId,
     name: profile.name,
     municipalityOrganizationId: MUNICIPALITY_ORGANIZATION_ID,
-    layout: { columns: CITY_LAYOUT.columns, rows: CITY_LAYOUT.rows },
+    layout: { columns: CITY_LAYOUT.columns, rows: profile.rows },
     districtIds: canonicalSlots(profile).map((slot) => districtIdForSlot(slot.slotX, slot.slotY)),
     connections,
     generation: {

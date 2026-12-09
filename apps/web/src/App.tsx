@@ -34,6 +34,7 @@ import { VisualSlice } from "./VisualSlice";
 import { VisualCatalog } from "./VisualCatalog";
 import { CityMinimap } from "./CityView";
 import { useGameSession } from "./session/use-game-session";
+import { StartMenu } from "./ui/start-menu";
 import { ContextPanel } from "./ui/panels";
 import type { PanelSection, PanelSectionRequest } from "./ui/world-indicators";
 import { HubPanel } from "./ui/hubs";
@@ -950,6 +951,8 @@ export function App() {
           onSelectDistrict: selectObservedDistrict,
         }
       : null;
+
+  if (!session.started) return <StartMenu session={session} />;
 
   return (
     <main className={(hub ?? selection) ? "game-shell panel-open" : "game-shell"}>

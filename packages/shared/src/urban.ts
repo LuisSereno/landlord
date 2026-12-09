@@ -193,35 +193,51 @@ export const cityGenerationSchema = z.object({
 });
 export type CityGeneration = z.infer<typeof cityGenerationSchema>;
 
-export const citySchema = z.object({
-  id: cityIdSchema,
-  name: z.string().min(1).max(96),
-  municipalityOrganizationId: organizationIdSchema,
-  layout: z.object({ columns: z.literal(3), rows: z.literal(3) }),
-  districtIds: z.array(districtIdSchema).length(9),
-  connections: z.array(districtConnectionSchema),
-  generation: cityGenerationSchema,
-});
+export const citySchema = z
+  .object({
+    id: cityIdSchema,
+    name: z.string().min(1).max(96),
+    municipalityOrganizationId: organizationIdSchema,
+    layout: z.object({
+      columns: z.literal(3),
+      rows: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+    }),
+    districtIds: z.array(districtIdSchema).min(6).max(12),
+    connections: z.array(districtConnectionSchema),
+    generation: cityGenerationSchema,
+  })
+  .refine((city) => city.districtIds.length === city.layout.columns * city.layout.rows, {
+    message: "City district count must match its layout",
+    path: ["districtIds"],
+  });
 
 export type City = z.infer<typeof citySchema>;
 
 /** Authored description of one district slot of a city profile. */
 export const cityDistrictSlotSchema = z.object({
   slotX: z.number().int().min(0).max(2),
-  slotY: z.number().int().min(0).max(2),
+  slotY: z.number().int().min(0).max(3),
   profileId: z.string().min(1),
   name: z.string().min(1).max(96),
   dominantRole: urbanRoleSchema,
 });
 export type CityDistrictSlot = z.infer<typeof cityDistrictSlotSchema>;
 
-export const cityProfileSchema = z.object({
-  id: cityProfileIdSchema,
-  name: z.string().min(1).max(96),
-  layout: z.object({ columns: z.literal(3), rows: z.literal(3) }),
-  districtSlots: z.array(cityDistrictSlotSchema).length(9),
-  gatewayConnectionCost: z.number().int().min(1),
-});
+export const cityProfileSchema = z
+  .object({
+    id: cityProfileIdSchema,
+    name: z.string().min(1).max(96),
+    layout: z.object({
+      columns: z.literal(3),
+      rows: z.union([z.literal(2), z.literal(3), z.literal(4)]),
+    }),
+    districtSlots: z.array(cityDistrictSlotSchema).min(6).max(12),
+    gatewayConnectionCost: z.number().int().min(1),
+  })
+  .refine(
+    (profile) => profile.districtSlots.length === profile.layout.columns * profile.layout.rows,
+    { message: "City profile slots must match its layout", path: ["districtSlots"] },
+  );
 
 export type CityProfile = z.infer<typeof cityProfileSchema>;
 

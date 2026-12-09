@@ -79,6 +79,8 @@ export type SnapshotV3 = {
   schemaVersion: SchemaVersion;
   engineVersion: string;
   seed: Seed;
+  initialCash?: number;
+  initialRivalStrategy?: "conservative" | "expansionist";
   tick: Tick;
   prng: {
     algorithm: "xoshiro128ss-v1";
@@ -204,7 +206,7 @@ const snapshotDistrictSchema = z.object({
 const worldSnapshotSchema = z.object({
   city: citySchema,
   gateways: z.array(districtGatewaySchema),
-  districts: z.array(snapshotDistrictSchema).length(9),
+  districts: z.array(snapshotDistrictSchema).min(6).max(12),
 });
 
 /** Persisted shape of `WorldState` (D-088, D-089). */
@@ -343,6 +345,8 @@ export const snapshotV3Schema = z.object({
   schemaVersion: schemaVersionSchema,
   engineVersion: z.string().min(1).max(128),
   seed: seedSchema,
+  initialCash: z.number().int().min(1000).max(100000).optional(),
+  initialRivalStrategy: z.enum(["conservative", "expansionist"]).optional(),
   tick: tickSchema,
   prng: z.object({
     algorithm: z.literal("xoshiro128ss-v1"),

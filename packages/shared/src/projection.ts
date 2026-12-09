@@ -979,7 +979,7 @@ export const viewProjectionV3Schema = z.object({
     id: z.string().min(1),
     name: z.string().min(1),
     layout: z.object({ columns: z.number().int(), rows: z.number().int() }),
-    districts: z.array(publicDistrictSummarySchema).length(9),
+    districts: z.array(publicDistrictSummarySchema).min(6).max(12),
   }),
   tick: tickSchema,
   movement: z.object({ ticksPerCell: z.number().int().positive() }).strict(),

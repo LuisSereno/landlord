@@ -40,10 +40,23 @@ const requestEnvelopeSchema = <TType extends string, TPayload extends z.ZodType>
     payload,
   });
 
-export type InitializeGameRequest = RequestEnvelope<"InitializeGame", { seed: Seed }>;
+export type InitializeGameRequest = RequestEnvelope<
+  "InitializeGame",
+  {
+    seed: Seed;
+    cityProfileId?: string;
+    initialCash?: number;
+    rivalStrategy?: "conservative" | "expansionist";
+  }
+>;
 export const initializeGameRequestSchema = requestEnvelopeSchema(
   "InitializeGame",
-  z.object({ seed: seedSchema }),
+  z.object({
+    seed: seedSchema,
+    cityProfileId: z.string().min(1).optional(),
+    initialCash: z.number().int().min(1000).max(100000).optional(),
+    rivalStrategy: z.enum(["conservative", "expansionist"]).optional(),
+  }),
 );
 
 export type SubmitCommandRequest = RequestEnvelope<

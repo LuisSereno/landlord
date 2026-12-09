@@ -258,6 +258,14 @@ export function GameHud({
           <button
             className="hud-text-button"
             disabled={!session.client}
+            onClick={() => void session.downloadSnapshot()}
+            type="button"
+          >
+            Descargar
+          </button>
+          <button
+            className="hud-text-button"
+            disabled={!session.client}
             onClick={() => void session.loadSnapshot()}
             type="button"
           >

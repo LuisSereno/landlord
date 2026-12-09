@@ -200,6 +200,8 @@ export type Phase2State = {
 
 export type GameState = {
   seed: Seed;
+  initialCash?: number;
+  initialRivalStrategy?: "conservative" | "expansionist";
   clock: ClockState;
   prng: PrngState;
   idCounters: EntityCounters;
@@ -234,9 +236,18 @@ export function hasOrganizationControl(
 export type InitialStateOptions = {
   /** Perfil de ciudad data-driven; por defecto `ciudad_del_umbral_v1`. */
   cityProfileId?: CityProfileId | undefined;
+  initialCash?: number | undefined;
+  rivalStrategy?: "conservative" | "expansionist" | undefined;
 };
 
 export function createInitialState(seed = 1, options: InitialStateOptions = {}): GameState {
+  if (
+    options.initialCash !== undefined &&
+    (!Number.isInteger(options.initialCash) ||
+      options.initialCash < 1000 ||
+      options.initialCash > 100000)
+  )
+    throw new RangeError("Initial cash must be between 1000 and 100000");
   const normalizedSeed = parseSeed(seed);
   const city = createCity({ seed: normalizedSeed, profileId: options.cityProfileId });
   const personId = parsePersonId("person_00000001");
@@ -357,6 +368,8 @@ export function createInitialState(seed = 1, options: InitialStateOptions = {}):
   }
   return {
     seed: normalizedSeed,
+    ...(options.initialCash !== undefined ? { initialCash: options.initialCash } : {}),
+    ...(options.rivalStrategy !== undefined ? { initialRivalStrategy: options.rivalStrategy } : {}),
     clock: clock.getState(),
     prng: createPrng(normalizedSeed).exportState(),
     idCounters: {
@@ -429,7 +442,7 @@ export function createInitialState(seed = 1, options: InitialStateOptions = {}):
       },
       parcels,
       balances: new Map([
-        [PLAYER_ORGANIZATION_ID, parseMoney(12000)],
+        [PLAYER_ORGANIZATION_ID, parseMoney(options.initialCash ?? 12000)],
         [RIVAL_ORGANIZATION_ID, parseMoney(12000)],
         [BANK_ORGANIZATION_ID, LOAN_POLICY.initialBankBalance],
         [MUNICIPALITY_ORGANIZATION_ID, parseMoney(0)],
@@ -503,7 +516,7 @@ export function createInitialState(seed = 1, options: InitialStateOptions = {}):
         [RIVAL_ORGANIZATION_ID, 1],
       ]),
       rivalAi: {
-        strategyProfile: "conservative",
+        strategyProfile: options.rivalStrategy ?? "conservative",
         lastAction: "none",
         lastReason: "Esperando el primer día económico.",
         lastFailureCode: null,

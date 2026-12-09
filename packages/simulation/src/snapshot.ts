@@ -106,6 +106,10 @@ export function serializeSnapshot(state: GameState, engineVersion = ENGINE_VERSI
     schemaVersion: 3 as SnapshotV3["schemaVersion"],
     engineVersion,
     seed: state.seed,
+    ...(state.initialCash !== undefined ? { initialCash: state.initialCash } : {}),
+    ...(state.initialRivalStrategy !== undefined
+      ? { initialRivalStrategy: state.initialRivalStrategy }
+      : {}),
     tick: state.clock.tick,
     prng: {
       algorithm: PRNG_ALGORITHM,
@@ -419,6 +423,8 @@ export function restoreStateFromSnapshot(value: unknown): GameState {
   // derivarse del mismo perfil que generó la partida, no del perfil por defecto.
   const defaultState = createInitialState(snapshot.seed, {
     cityProfileId: snapshot.world.city.generation.profileId,
+    initialCash: snapshot.initialCash,
+    rivalStrategy: snapshot.initialRivalStrategy,
   });
   const defaults = defaultState.phase2;
   const world: WorldState = {
@@ -490,6 +496,10 @@ export function restoreStateFromSnapshot(value: unknown): GameState {
   };
   const state: GameState = {
     seed: snapshot.seed,
+    ...(snapshot.initialCash !== undefined ? { initialCash: snapshot.initialCash } : {}),
+    ...(snapshot.initialRivalStrategy !== undefined
+      ? { initialRivalStrategy: snapshot.initialRivalStrategy }
+      : {}),
     clock: { tick: parseTick(snapshot.tick), runState: "paused", speed: 1 },
     prng: {
       algorithm: snapshot.prng.algorithm,

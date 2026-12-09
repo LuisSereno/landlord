@@ -45,7 +45,9 @@ export function CityView({
     <section className="side-panel" aria-label="Ciudad">
       <div className="panel-heading">
         <h3>Ciudad</h3>
-        <span className="panel-hint">9 distritos · selecciona uno para verlo en el mapa</span>
+        <span className="panel-hint">
+          {ordered.length} distritos · selecciona uno para verlo en el mapa
+        </span>
       </div>
       <div className="city-grid" role="grid" aria-label="Distritos">
         {ordered.map((district) => {
@@ -129,7 +131,7 @@ export function CityMinimap({
       {expanded ? (
         <div className="city-minimap-content" id="city-minimap-grid">
           <div
-            aria-label="Mapa global de nueve distritos"
+            aria-label={`Mapa global de ${ordered.length} distritos`}
             className="city-minimap-grid"
             role="group"
           >
@@ -151,7 +153,9 @@ export function CityMinimap({
                 >
                   <strong>{district.name}</strong>
                   <span className="city-minimap-role">
-                    {MINIMAP_ROLE_LABELS[district.role] ?? ROLE_LABELS[district.role] ?? district.role}
+                    {MINIMAP_ROLE_LABELS[district.role] ??
+                      ROLE_LABELS[district.role] ??
+                      district.role}
                   </span>
                   <span>
                     {district.ownBuildings} propios · {district.rivalBuildings} rivales

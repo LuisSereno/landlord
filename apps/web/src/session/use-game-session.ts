@@ -51,6 +51,18 @@ function responseMessage(response: WorkerResponse, success: string): string {
   return response.type === "RequestFailed" ? response.payload.message : success;
 }
 
+/**
+ * P1-3 (playtest 2026-12-11): con el reloj en pausa el Worker no resuelve el comando hasta el
+ * siguiente tick, así que el jugador necesita saber YA que su orden quedó en cola y no perdida.
+ */
+export function commandFeedbackMessage(
+  runState: "paused" | "running",
+  success: string,
+): string {
+  if (runState === "running") return success;
+  return `${success} En cola: se aplicará al reanudar la simulación.`;
+}
+
 export function useGameSession(): GameSession {
   const [started, setStarted] = useState(false);
   const [projection, setProjection] = useState<ViewProjectionV3 | null>(null);
@@ -63,6 +75,11 @@ export function useGameSession(): GameSession {
   const clientRef = useRef<SimulationWorkerClient | null>(null);
   const diagnosticId = useRef(1);
   const autosavedMonth = useRef<number | null>(null);
+  const runStateRef = useRef<"paused" | "running">("paused");
+
+  useEffect(() => {
+    runStateRef.current = runState;
+  }, [runState]);
 
   const recordDiagnostic = useCallback((diagnostic: ClientDiagnostic) => {
     if (diagnostic.kind === "commandAccepted") void playFeedback("accepted");
@@ -223,6 +240,8 @@ export function useGameSession(): GameSession {
   }, [currentGameDay, currentGameHour, currentGameMonth]);
 
   const send = useCallback(async (action: () => Promise<WorkerResponse>, success: string) => {
+    // Feedback inmediato aunque el reloj esté parado: la confirmación real llegará al reanudar.
+    if (runStateRef.current === "paused") setMessage(commandFeedbackMessage("paused", success));
     try {
       const response = await action();
       setMessage(responseMessage(response, success));

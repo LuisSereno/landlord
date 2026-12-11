@@ -237,7 +237,12 @@ function ParcelPanel({ parcel, context }: { parcel: ProjectedParcel; context: Pa
         <div className="summary-row">
           <span className="summary-price">{parcel.marketValue} u.</span>
           <span className="chip">
-            <UiIcon name="ownership" size={13} /> {parcelDispositionLabel(parcel.disposition)}
+            <UiIcon name="ownership" size={13} />{" "}
+            {owned
+              ? "Tu solar"
+              : parcel.ownerOrganizationId
+                ? "Solar de otra empresa"
+                : parcelDispositionLabel(parcel.disposition)}
           </span>
           <span className="chip">
             <UiIcon name="ownership" size={13} />{" "}
@@ -1066,7 +1071,8 @@ function BuildingPanel({
                               type="button"
                             >
                               <UiIcon name="tenants" /> Ocupar con{" "}
-                              {tenantProfileLabel(tenant.profile)} · {tenant.budget} u.
+                              {tenantProfileLabel(tenant.profile)} · presupuesto {tenant.budget}{" "}
+                              u.
                             </button>
                             <span className="muted"> {deadline}</span>
                             {blocked ? <span className="muted"> · {blocked.message}</span> : null}
@@ -1575,13 +1581,25 @@ function RivalPanel({ building, context }: { building: ProjectedBuilding; contex
         conocer del rival.
       </p>
       <button
-        disabled={!enforcer}
+        disabled={!enforcer || building.state === "ruin" || building.state === "burning"}
         onClick={() => enforcer && context.actions.orderEnforcerSabotage(enforcer.id, building.id)}
         type="button"
       >
         <UiIcon name="rival" /> Ordenar sabotaje físico
       </button>
       {!enforcer ? <p className="muted">No tienes un enforcer libre para esta operación.</p> : null}
+      {enforcer && (building.state === "ruin" || building.state === "burning") ? (
+        <p className="muted">
+          El objetivo ya no es sabotable: un edificio en ruinas o ardiendo no tiene nada más que
+          dañar.
+        </p>
+      ) : null}
+      {enforcer && building.state === "operational" ? (
+        <p className="muted">
+          Detección {context.economy.illegalRoute.detectionChancePercent} %: si te pillan sube el
+          heat y la presión policial sobre tu empresa.
+        </p>
+      ) : null}
     </section>
   );
 }

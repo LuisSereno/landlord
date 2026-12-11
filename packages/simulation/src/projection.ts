@@ -1247,7 +1247,7 @@ export function createViewProjection(
             },
             recentTransactions: state.phase2.transactions
               .filter((transaction) => transaction.organizationId === PLAYER_ORGANIZATION_ID)
-              .slice(-6)
+              .slice(-24)
               .reverse()
               .map(({ tick, cause, amount, direction }) => ({ tick, cause, amount, direction })),
             incidents: [...state.phase2.incidents.values()]
@@ -1272,7 +1272,8 @@ export function createViewProjection(
               ).length,
               occupiedBuildings: [...state.phase2.buildings.values()].filter(
                 (building) =>
-                  building.ownerOrganizationId === RIVAL_ORGANIZATION_ID && building.tenantId,
+                  building.ownerOrganizationId === RIVAL_ORGANIZATION_ID &&
+                  building.tenantIds.length > 0,
               ).length,
             },
             heat: state.phase2.crime.heatByOrganizationId[PLAYER_ORGANIZATION_ID] ?? 0,

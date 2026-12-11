@@ -22,7 +22,9 @@ import {
   insuranceStatusLabel,
   loanStatusLabel,
   maintenancePolicyLabel,
+  facilityServiceLabel,
   ordinanceStatusLabel,
+  resourceLabel,
   signedAmount,
   transactionLabel,
 } from "./labels";
@@ -211,9 +213,16 @@ function GovernmentHub({ economy, calendar, actions, projection }: HubProps) {
             Retirar propuesta
           </button>
         </div>
-        {economy.ordinance.status !== "proposed" ? null : economy.influence < 1 ? (
-          <p className="muted">No tienes influencia suficiente para apoyar la propuesta.</p>
-        ) : null}
+        {economy.ordinance.status === "proposed" ? (
+          economy.influence < 1 ? (
+            <p className="muted">No tienes influencia suficiente para apoyar la propuesta.</p>
+          ) : null
+        ) : (
+          <p className="muted">
+            No hay ninguna propuesta pendiente: promover o retirar sólo aplica a propuestas, no a la
+            ordenanza vigente.
+          </p>
+        )}
         <ul className="list-plain" role="list">
           {economy.policyOptions
             .filter((option) => option.id !== economy.ordinance.id)
@@ -316,9 +325,12 @@ function GovernmentHub({ economy, calendar, actions, projection }: HubProps) {
         <ul className="list-plain" role="list">
           {economy.urbanServices.map((service) => (
             <li key={service.id}>
-              {service.id}: calidad {service.qualityPercent} % · radio {service.radiusCells} celdas
-              · {service.buildingsCovered} edificios cubiertos · media {service.meanCoveragePercent}{" "}
-              %
+              {facilityServiceLabel(service.id)}: calidad {service.qualityPercent} % ·{" "}
+              {service.radiusCells > 0
+                ? `radio ${service.radiusCells} celdas`
+                : "cobertura por acceso, sin radio fijo"}{" "}
+              · {service.buildingsCovered} {service.buildingsCovered === 1 ? "edificio cubierto" : "edificios cubiertos"} · media{" "}
+              {service.meanCoveragePercent} %
             </li>
           ))}
         </ul>
@@ -557,7 +569,7 @@ function FinanceHub({ economy, calendar, actions }: HubProps) {
                       occupiedInventory + amount > economy.inventory.capacity;
                     return (
                       <button
-                        aria-label={`Comprar ${amount} de ${resource} por ${formatMoney(cost)}`}
+                        aria-label={`Comprar ${amount} de ${resourceLabel(resource)} por ${formatMoney(cost)}`}
                         disabled={unavailable}
                         key={amount}
                         onClick={() => actions.buyMaterials(resource, amount)}
@@ -875,14 +887,15 @@ function PortfolioHub({ economy, calendar, actions }: HubProps) {
               : "Desactivar reparación automática"}
           </button>
           <button onClick={() => actions.runPortfolioRoutine()} type="button">
-            <UiIcon name="crew" /> Resolver rutina
+            <UiIcon name="crew" /> Repartir solicitudes pendientes
           </button>
         </div>
         <p className="muted">
           Automatización · propiedad{" "}
           {economy.automation.policies.property === "manual" ? "manual" : "gestor de vacantes"} ·
           finanzas {economy.automation.policies.finance === "manual" ? "manual" : "cubre la caja"} ·
-          rutina {economy.automation.routineTaskCount} tarea(s) detectada(s).
+          {economy.automation.routineTaskCount} excepción(es) en la bandeja; repartir solicitudes
+          sólo coloca inquilinos compatibles en plazas libres.
         </p>
       </CollapsibleSection>
       <CollapsibleSection
@@ -946,7 +959,8 @@ function CityHub({ economy, projection, calendar, actions, onSelectDistrict }: H
         }
       >
         <p className="muted">
-          Rival: {economy.rival.parcels} parcelas · {economy.rival.buildings} edificios ·{" "}
+          Rival: {economy.rival.parcels} {economy.rival.parcels === 1 ? "parcela" : "parcelas"} ·{" "}
+          {economy.rival.buildings} {economy.rival.buildings === 1 ? "edificio" : "edificios"} ·{" "}
           {economy.rival.occupiedBuildings} ocupados. Su caja, contratos e intención no son
           observables.
         </p>
@@ -1017,7 +1031,11 @@ function CityHub({ economy, projection, calendar, actions, onSelectDistrict }: H
         ) : null}
       </CollapsibleSection>
       <CollapsibleSection
-        summary={`${economy.employment.jobs} puestos · paro ${100 - economy.employment.employmentRatePercent} %`}
+        summary={`${economy.employment.jobs} ${economy.employment.jobs === 1 ? "puesto" : "puestos"} · ${
+          economy.employment.workers === 0
+            ? "sin población trabajadora registrada"
+            : `paro ${100 - economy.employment.employmentRatePercent} %`
+        }`}
         title={
           <>
             <UiIcon name="tenants" /> Empleo y vivienda <HelpTooltip topic="housing_market" />
@@ -1025,8 +1043,12 @@ function CityHub({ economy, projection, calendar, actions, onSelectDistrict }: H
         }
       >
         <p className="muted">
-          {economy.employment.jobs} puestos · {economy.employment.workers} trabajadores · paro{" "}
-          {100 - economy.employment.employmentRatePercent} % · salario índice{" "}
+          {economy.employment.jobs} {economy.employment.jobs === 1 ? "puesto" : "puestos"} ·{" "}
+          {economy.employment.workers} trabajadores ·{" "}
+          {economy.employment.workers === 0
+            ? "sin población trabajadora registrada"
+            : `paro ${100 - economy.employment.employmentRatePercent} %`}{" "}
+          · salario índice{" "}
           {economy.employment.salaryIndexPercent} %
         </p>
         <p className="muted">

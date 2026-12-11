@@ -90,7 +90,7 @@ export const helpCatalog: Record<HelpTopicKey, HelpTopic> = {
   profitability: {
     title: "Rentabilidad",
     summary:
-      "Beneficio estimado respecto al capital invertido, con los ingresos y gastos que el juego puede calcular ahora.",
+      "Beneficio mensual estimado (ingresos menos gastos que el juego puede calcular ahora), en unidades por mes.",
     details:
       "Si la renta no cubre la deuda de mantenimiento, el activo pierde dinero aunque esté ocupado.",
   },

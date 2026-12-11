@@ -5,6 +5,7 @@ import {
   formatGameDate,
   insuranceCoverageLabel,
   insuranceStateLabel,
+  insuranceStatusLabel,
   loanStatusLabel,
   occupancyBandLabel,
 } from "./labels";
@@ -371,5 +372,8 @@ export function insuranceText(economy: Economy, status: BuildingStatus): string 
     (entry) => entry.buildingId === status.buildingId,
   );
   if (!contract || status.insurance === "unknown") return label;
+  // Una póliza cancelada o vencida no es cobertura vigente: no se anuncia como si lo fuera (P2-7).
+  if (status.insurance === "none")
+    return `${label} · póliza ${insuranceStatusLabel(contract.status)}`;
   return `${label} · ${insuranceCoverageLabel(contract.coverage)} · prima ${contract.premium} u./mes`;
 }

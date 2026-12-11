@@ -10,7 +10,10 @@ export type NotificationCategory =
   "urgent" | "finances" | "properties" | "production" | "government" | "competition" | "info";
 
 export type NotificationTarget =
-  { kind: "parcel"; parcelId: string } | { kind: "hub"; hub: HubKind } | { kind: "none" };
+  | { kind: "parcel"; parcelId: string }
+  | { kind: "building"; buildingId: string }
+  | { kind: "hub"; hub: HubKind }
+  | { kind: "none" };
 
 export type GameNotification = {
   id: string;
@@ -88,8 +91,11 @@ export function deriveNotifications(economy: Economy | undefined): GameNotificat
   if (!economy) return [];
   return economy.alerts.map((alert) => {
     const category = categoryFor(alert.kind, alert.severity);
-    const target: NotificationTarget = alert.targetId
-      ? { kind: "parcel", parcelId: alert.targetId }
+    // P3-4: si el aviso señala un edificio concreto, llevar al edificio y no a su parcela vacía.
+    const target: NotificationTarget = alert.buildingId
+      ? { kind: "building", buildingId: alert.buildingId }
+      : alert.targetId
+        ? { kind: "parcel", parcelId: alert.targetId }
       : alert.kind === "liquidity" || alert.kind === "debt"
         ? { kind: "hub", hub: "finance" }
         : alert.kind === "auction"
@@ -103,7 +109,13 @@ export function deriveNotifications(economy: Economy | undefined): GameNotificat
       body: sanitizeAlertMessage(alert.message, economy),
       target,
       actionLabel:
-        target.kind === "parcel" ? "Ver parcela" : target.kind === "hub" ? "Abrir Finanzas" : null,
+        target.kind === "parcel"
+          ? "Ver parcela"
+          : target.kind === "building"
+            ? "Ver edificio"
+            : target.kind === "hub"
+              ? "Abrir Finanzas"
+              : null,
     };
   });
 }

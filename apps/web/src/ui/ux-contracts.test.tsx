@@ -216,7 +216,12 @@ describe("V.d-UX · contratos de la interfaz", () => {
     expect(notifications[0]?.actionLabel).toBe("Abrir Finanzas");
     expect(notifications[1]?.category).toBe("properties");
     expect(notifications[1]?.title).toBe("Plazas vacantes");
-    expect(notifications[1]?.target).toEqual({ kind: "parcel", parcelId: "parcel_00000001" });
+    // P3-4: el aviso lleva buildingId, así que el destino es el edificio y no su parcela.
+    expect(notifications[1]?.target).toEqual({
+      kind: "building",
+      buildingId: "building_00000001",
+    });
+    expect(notifications[1]?.actionLabel).toBe("Ver edificio");
     expect(notifications[1]?.body).not.toMatch(/building_\d+/);
     expect(notifications[1]?.body).toContain("Patio residencial");
     expect(unreadCount(notifications, new Set())).toBe(2);

@@ -893,7 +893,9 @@ export function App() {
         openHub(target.hub);
         return;
       }
-      if (target.kind === "parcel" && economy) {
+      if (target.kind === "building") {
+        setSelectionTarget({ kind: "building", buildingId: target.buildingId });
+      } else if (target.kind === "parcel" && economy) {
         const parcel = economy.parcels.find((entry) => entry.id === target.parcelId);
         if (parcel) selectParcel(parcel);
       }

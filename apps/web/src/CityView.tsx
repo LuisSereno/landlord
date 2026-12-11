@@ -46,7 +46,8 @@ export function CityView({
       <div className="panel-heading">
         <h3>Ciudad</h3>
         <span className="panel-hint">
-          {ordered.length} distritos · selecciona uno para verlo en el mapa
+          {ordered.length} {ordered.length === 1 ? "distrito" : "distritos"} · selecciona uno para
+          verlo en el mapa
         </span>
       </div>
       <div className="city-grid" role="grid" aria-label="Distritos">

@@ -3752,3 +3752,10 @@ button:disabled {
   background: #fffaf1;
   color: #394955;
 }
+
+/* P3-8: en pantallas estrechas el HUD no debe recortar chips: deja que la fila de métricas salte. */
+@media (max-width: 900px) {
+  .hud-metrics {
+    flex-wrap: wrap;
+  }
+}

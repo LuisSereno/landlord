@@ -8,6 +8,7 @@ import {
   buildingDisplayName,
   buildingStateLabel,
   buildingTypeLabel,
+  constructionHoursFor,
   constructionKindLabel,
   crewDisplayName,
   developmentCodeLabel,
@@ -153,5 +154,13 @@ describe("V.d-UX · vocabulario del jugador", () => {
     expect(leaksTechnicalVocabulary(crewDisplayName("crew_00000002"))).toBe(false);
     expect(transactionLabel("rent_collection")).toBe("cobro de renta");
     expect(transactionLabel("causa_desconocida_xyz")).toBe("movimiento de caja");
+  });
+
+  it("deriva las horas de obra del ritmo real del motor (2 unidades/hora por cuadrilla)", () => {
+    // Obra de taller: 288 unidades efectivas. Con 2 cuadrillas son 72 h (3 días), no 12 días.
+    expect(constructionHoursFor(288, 2)).toBe(72);
+    expect(constructionHoursFor(288, 1)).toBe(144);
+    // Sin cuadrillas asignadas la estimación no divide por cero: usa una cuadrilla de referencia.
+    expect(constructionHoursFor(288, 0)).toBe(144);
   });
 });

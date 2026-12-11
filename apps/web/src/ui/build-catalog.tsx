@@ -14,7 +14,12 @@ import {
 } from "./disabled-reasons";
 import { HelpPopover, HelpTooltip } from "./help";
 import { ResourceIcon, UiIcon } from "./icons";
-import { buildingTypeLabel, formatGameDuration, resourceLabel } from "./labels";
+import {
+  buildingTypeLabel,
+  constructionHoursFor,
+  formatGameDuration,
+  resourceLabel,
+} from "./labels";
 import type {
   DevelopmentAvailabilityChecker,
   Economy,
@@ -321,8 +326,16 @@ function BuildDetail({
         <div>
           <dt>Trabajo</dt>
           <dd>
-            {formatGameDuration((option.workRequired * calendar.ticksPerDay) / 24, calendar)} de
-            obra
+            {formatGameDuration(
+              (constructionHoursFor(option.workRequired * 2, 1) * calendar.ticksPerDay) / 24,
+              calendar,
+            )}{" "}
+            de obra con 1 cuadrilla ·{" "}
+            {formatGameDuration(
+              (constructionHoursFor(option.workRequired * 2, 2) * calendar.ticksPerDay) / 24,
+              calendar,
+            )}{" "}
+            con 2
           </dd>
         </div>
         <div>

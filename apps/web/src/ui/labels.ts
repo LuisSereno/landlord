@@ -69,6 +69,19 @@ export function formatGameDuration(
   return `${monthLabel} y ${restDays === 1 ? "1 día" : `${restDays} días`}`;
 }
 
+/**
+ * Unidades de obra que completa una cuadrilla por hora de simulación con el supervisor y sus dos
+ * operarios presentes (`progressConstruction` en packages/simulation/src/systems.ts). Es la única
+ * fuente del ritmo de obra: la ficha y el catálogo derivan sus días de aquí para no discrepar del
+ * motor (P2-2 del playtest del 2026-12-11 anunciaba 2–4× el tiempo real).
+ */
+export const WORK_UNITS_PER_HOUR_PER_CREW = 2;
+
+/** Horas de simulación para completar `workUnits` con `crews` cuadrillas asignadas. */
+export function constructionHoursFor(workUnits: number, crews: number): number {
+  return workUnits / (Math.max(1, crews) * WORK_UNITS_PER_HOUR_PER_CREW);
+}
+
 export function signedAmount(value: number): string {
   return `${value >= 0 ? "+" : "−"}${Math.abs(value)} u.`;
 }

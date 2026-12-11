@@ -38,6 +38,7 @@ import type { PendingPlacement, PlacementHandlers } from "./placement";
 import {
   buildingDisplayName,
   buildingStateLabel,
+  constructionHoursFor,
   constructionKindLabel,
   crewDisplayName,
   developmentCodeLabel,
@@ -1407,7 +1408,10 @@ function ConstructionPanel({
 }) {
   const { economy, calendar, actions } = context;
   const progress = Math.floor((site.progress / Math.max(1, site.workRequired)) * 100);
-  const remainingHours = Math.max(0, site.workRequired - site.progress);
+  // El ritmo real del motor es 2 unidades de obra por hora y cuadrilla con operarios presentes;
+  // anunciar el residuo crudo como horas sobreestimaba 2–4× (P2-2).
+  const assignedCrews = site.assignedCrewIds.length;
+  const remainingHours = constructionHoursFor(Math.max(0, site.workRequired - site.progress), assignedCrews);
   const freeCrews = economy.crews.filter((crew) => !crew.assignedWorkOrderId);
   return (
     <>
@@ -1429,8 +1433,9 @@ function ConstructionPanel({
               : `La obra avanza: ${progress} % completado.`}
           </p>
           <p className="muted">
-            {formatGameDuration((remainingHours * calendar.ticksPerDay) / 24, calendar)} de trabajo
-            restante.
+            {assignedCrews === 0
+              ? "Sin cuadrilla asignada: la obra no avanza."
+              : `${formatGameDuration((remainingHours * calendar.ticksPerDay) / 24, calendar)} de trabajo restante con ${assignedCrews} ${assignedCrews === 1 ? "cuadrilla" : "cuadrillas"}.`}
           </p>
         </div>
       </section>
@@ -1456,8 +1461,9 @@ function ConstructionPanel({
             />
           </div>
           <p className="muted">
-            {formatGameDuration((remainingHours * calendar.ticksPerDay) / 24, calendar)} de trabajo
-            restante
+            {assignedCrews === 0
+              ? "Sin cuadrilla asignada: la obra no avanza"
+              : `${formatGameDuration((remainingHours * calendar.ticksPerDay) / 24, calendar)} de trabajo restante con ${assignedCrews} ${assignedCrews === 1 ? "cuadrilla" : "cuadrillas"}`}
           </p>
           <p className="muted">
             {site.parcelIds.length} {site.parcelIds.length === 1 ? "solar" : "solares"} en el

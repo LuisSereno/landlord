@@ -38,6 +38,20 @@ describe("simulation Worker runtime", () => {
     expect(runtime.getState()?.seed).toBe(1);
   });
 
+  it("bounds projection cadence: at most one per advance call and never closer than 2 ticks", () => {
+    const runtime = new SimulationWorkerRuntime();
+    runtime.handle(initialize);
+    const countProjections = (responses: ReturnType<typeof runtime.advanceTicks>) =>
+      responses.filter((response) => response.type === "ProjectionPublished").length;
+
+    // Una tanda de 16 ticks (el peor caso de velocidad) publica exactamente una proyección.
+    expect(countProjections(runtime.advanceTicks(16))).toBe(1);
+    // Un solo tick justo después no vuelve a publicar: faltan 2 ticks de separación.
+    expect(countProjections(runtime.advanceTicks(1))).toBe(0);
+    // Al completar la separación mínima vuelve a publicar una sola vez.
+    expect(countProjections(runtime.advanceTicks(1))).toBe(1);
+  });
+
   it("queues commands between ticks and correlates the result at the next tick", () => {
     const runtime = new SimulationWorkerRuntime();
     runtime.handle(initialize);

@@ -19,6 +19,63 @@ class FakeWorker implements WorkerPort {
   }
 }
 
+/** Proyección mínima válida; el tick se parametriza para probar la coalescencia. */
+const projectionPayload = (tick: number) => ({
+  projectionVersion: 3,
+  observedDistrictId: "district_00000004",
+  city: {
+    id: "city_00000001",
+    name: "Ciudad de prueba",
+    layout: { columns: 3, rows: 3 },
+    districts: Array.from({ length: 9 }, (_, index) => ({
+      id: `district_${String(index + 1).padStart(8, "0")}`,
+      name: `Distrito ${index + 1}`,
+      slotX: index % 3,
+      slotY: Math.floor(index / 3),
+      role: "mixed_core",
+      parcels: 0,
+      marketableParcels: 0,
+      ownParcels: 0,
+      rivalParcels: 0,
+      buildings: 0,
+      ownBuildings: 0,
+      rivalBuildings: 0,
+      occupiedUnits: 0,
+      vacantUnits: 0,
+      rentIndexPercent: 100,
+      averageLandValue: 0,
+      facilities: 0,
+      publicSpaces: 0,
+      alerts: 0,
+    })),
+  },
+  tick,
+  // V.k.1 · la cadencia de paso viaja en la proyección: sin ella el worker no puede animar cuadrillas.
+  movement: { ticksPerCell: 10 },
+  bases: [],
+  map: {
+    width: 64,
+    height: 64,
+    roads: { revision: 0, digest: "811c9dc5", cells: [] },
+    roadSection: { revision: 0, digest: "811c9dc5", profiles: [], segments: [] },
+  },
+  publicSpaces: [],
+  facilities: [],
+  structures: [],
+  agents: [
+    {
+      id: "agent_00000001",
+      districtId: "district_00000004",
+      cell: { x: 3, y: 4 },
+      nextCell: { x: 4, y: 4 },
+      specialty: "supervisor",
+      state: "moving",
+      atBase: false,
+      returningToBase: false,
+    },
+  ],
+});
+
 describe("SimulationWorkerClient", () => {
   it("sends versioned requests and resolves correlated responses", async () => {
     const worker = new FakeWorker();
@@ -42,63 +99,35 @@ describe("SimulationWorkerClient", () => {
       protocolVersion: 3,
       requestId: null,
       type: "ProjectionPublished",
-      payload: {
-        projectionVersion: 3,
-        observedDistrictId: "district_00000004",
-        city: {
-          id: "city_00000001",
-          name: "Ciudad de prueba",
-          layout: { columns: 3, rows: 3 },
-          districts: Array.from({ length: 9 }, (_, index) => ({
-            id: `district_${String(index + 1).padStart(8, "0")}`,
-            name: `Distrito ${index + 1}`,
-            slotX: index % 3,
-            slotY: Math.floor(index / 3),
-            role: "mixed_core",
-            parcels: 0,
-            marketableParcels: 0,
-            ownParcels: 0,
-            rivalParcels: 0,
-            buildings: 0,
-            ownBuildings: 0,
-            rivalBuildings: 0,
-            occupiedUnits: 0,
-            vacantUnits: 0,
-            rentIndexPercent: 100,
-            averageLandValue: 0,
-            facilities: 0,
-            publicSpaces: 0,
-            alerts: 0,
-          })),
-        },
-        tick: 0,
-        // V.k.1 · la cadencia de paso viaja en la proyección: sin ella el worker no puede animar cuadrillas.
-        movement: { ticksPerCell: 10 },
-        bases: [],
-        map: {
-          width: 64,
-          height: 64,
-          roads: { revision: 0, digest: "811c9dc5", cells: [] },
-          roadSection: { revision: 0, digest: "811c9dc5", profiles: [], segments: [] },
-        },
-        publicSpaces: [],
-        facilities: [],
-        structures: [],
-        agents: [
-          {
-            id: "agent_00000001",
-            districtId: "district_00000004",
-            cell: { x: 3, y: 4 },
-            nextCell: { x: 4, y: 4 },
-            specialty: "supervisor",
-            state: "moving",
-            atBase: false,
-            returningToBase: false,
-          },
-        ],
-      },
+      payload: projectionPayload(0),
     });
+    // La proyección se entrega coalescida en el siguiente macrotask (backpressure del WP-1).
+    await new Promise((resolve) => setTimeout(resolve, 0));
     expect(projections).toHaveLength(1);
+    expect(errors).toEqual([]);
+  });
+
+  it("coalesces a burst of projections into the latest one", async () => {
+    const worker = new FakeWorker();
+    const projections: Array<{ tick: number }> = [];
+    const errors: string[] = [];
+    const client = new SimulationWorkerClient(
+      worker,
+      (projection) => projections.push(projection as unknown as { tick: number }),
+      (error) => errors.push(error),
+    );
+    void client;
+    for (const tick of [10, 12, 14]) {
+      worker.emit({
+        protocolVersion: 3,
+        requestId: null,
+        type: "ProjectionPublished",
+        payload: projectionPayload(tick),
+      });
+    }
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(projections).toHaveLength(1);
+    expect(projections[0]?.tick).toBe(14);
     expect(errors).toEqual([]);
   });
 

@@ -1941,3 +1941,21 @@ medición. La suite completa posterior conserva 17 fallos baseline de los 18 med
 cambio; no aparecen regresiones nuevas. Las 48 candidatas Composer de chapa 4 m están validadas
 técnicamente y sus 144 capturas en ciudad pasan el gate; la aprobación humana sigue pendiente. Véase
 `docs/engineering/adr/D-112-deposito-municipal-limpieza.md`.
+
+## D-113 — Cadencia acotada de proyecciones y coalescencia en el cliente
+
+Aceptada tras el playtest del 2026-12-11 (informe `artifacts/qa-playtest/INFORME-QA-landlord-1-barrio.md`,
+P1-1 y P1-2). El worker publicaba una proyección completa cada 2 ticks: a 8×/16× eso son hasta 160
+mensajes por segundo de ~300-700 KiB que el hilo principal no llega a consumir; la cola de clones
+estructurados crecía ~450 MB/s hasta `DataCloneError … out of memory` y la pestaña caía (medido: 2,5 h a
+1×, 40 min a 4×, 13 min a 8×). Desde ahora `SimulationWorkerRuntime.advanceTicks` publica **una
+proyección por tanda de ticks y nunca con menos de 2 ticks de separación** (`PROJECTION_MIN_TICK_GAP`):
+a 1× conserva el ritmo histórico (10/s) y a 16× baja de 160/s a 20/s. El cliente
+(`SimulationWorkerClient`) conserva sólo el payload más reciente y lo valida una vez por macrotarea;
+las proyecciones intermedias se descartan sin parsear, que es donde se iban el tiempo y la memoria.
+No cambia el estado ni el determinismo: la cadencia es presentación, no regla. Medido tras el cambio, a
+4× con la pestaña en segundo plano la RSS del renderer deja de crecer (1,58 GB → 1,11 GB tras GC en tres
+minutos) y el heap JS queda plano en 497 MB. Tests nuevos: cadencia en `worker-runtime.test.ts` y
+coalescencia en `client.test.ts` (la entrega de proyección pasa a ser asíncrona en el siguiente
+macrotask). La suite completa conserva los 22 fallos baseline, atribuidos uno a uno contra un worktree
+limpio en HEAD; no hay regresiones.

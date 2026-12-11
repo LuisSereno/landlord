@@ -64,6 +64,8 @@ export class SimulationWorkerClient {
   private readonly commandSession = globalThis.crypto.randomUUID();
   private readonly pending = new Map<string, PendingRequest>();
   private readonly handleMessageBound = (event: MessageEventLike) => this.handleMessage(event.data);
+  private pendingProjectionPayload: unknown = null;
+  private projectionFlushScheduled = false;
 
   public constructor(
     private readonly port: WorkerPort,
@@ -576,6 +578,20 @@ export class SimulationWorkerClient {
     return requestIdSchema.parse(`request-${this.nextRequestNumber++}`);
   }
 
+  private scheduleProjectionFlush(): void {
+    if (this.projectionFlushScheduled) return;
+    this.projectionFlushScheduled = true;
+    setTimeout(() => {
+      this.projectionFlushScheduled = false;
+      const payload = this.pendingProjectionPayload;
+      this.pendingProjectionPayload = null;
+      if (payload === null) return;
+      const projection = viewProjectionV3Schema.safeParse(payload);
+      if (projection.success) this.onProjection(projection.data as ViewProjectionV3);
+      else this.onTransportError("La proyección del Worker no es válida.");
+    }, 0);
+  }
+
   private handleMessage(rawResponse: unknown): void {
     const parsed = workerResponseSchema.safeParse(rawResponse);
     if (!parsed.success) {
@@ -586,9 +602,12 @@ export class SimulationWorkerClient {
     }
     const response = parsed.data;
     if (response.type === "ProjectionPublished") {
-      const projection = viewProjectionV3Schema.safeParse(response.payload);
-      if (projection.success) this.onProjection(projection.data as ViewProjectionV3);
-      else this.onTransportError("La proyección del Worker no es válida.");
+      // Backpressure (playtest 2026-12-11): el worker puede publicar más rápido de lo que el hilo
+      // principal consume. Conservamos sólo el payload más reciente y lo validamos una vez por
+      // macrotarea; las proyecciones intermedias se descartan sin parsear, que es donde se iba el
+      // tiempo y la memoria.
+      this.pendingProjectionPayload = response.payload;
+      this.scheduleProjectionFlush();
       return;
     }
     if (response.type === "SimulationMetricsPublished") {

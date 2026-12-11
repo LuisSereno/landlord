@@ -121,6 +121,13 @@ const errorMessages: Record<ErrorCode, string> = {
 
 const PROTOCOL_VERSION = protocolVersionSchema.parse(3);
 const INVALID_REQUEST_ID = parseRequestId("invalid-request");
+/**
+ * Separación mínima entre proyecciones publicadas por el worker. Publicar una proyección completa
+ * cada 2 ticks satura el hilo principal a velocidades altas: la cola de mensajes crece sin límite y
+ * el renderer acaba cayendo por memoria (playtest del 2026-12-11). Con este suelo, a 1× se conserva
+ * el ritmo histórico y a 8×/16× el techo baja de `speed/2` proyecciones por intervalo a una.
+ */
+const PROJECTION_MIN_TICK_GAP = 2;
 
 function requestIdFromUnknown(value: unknown): RequestId | null {
   if (!value || typeof value !== "object" || !("requestId" in value)) return null;
@@ -153,6 +160,7 @@ export class SimulationWorkerRuntime {
   private state: GameState | null = null;
   /** Petición técnica, no estado del mundo: no entra en el snapshot ni en la cadena canónica. */
   private observedDistrictId: import("@landlord/shared").DistrictId | null = null;
+  private lastProjectedTick: number | null = null;
   private readonly pendingRequestIds = new Map<string, RequestId>();
   private acceptedCommands = 0;
   private readonly rejectedCommands = new Map<ErrorCode, number>();
@@ -198,9 +206,11 @@ export class SimulationWorkerRuntime {
         }
       }
       advanceProductSystems(this.state);
-      if (this.state.clock.tick % 2 === 0) responses.push(this.projectionMessage());
       if (this.state.clock.tick % 20 === 0) responses.push(this.metricsMessage());
     }
+    // Una proyección por tanda de ticks y nunca con menos de PROJECTION_MIN_TICK_GAP de separación:
+    // publicar cada 2 ticks a 8×/16× inunda el hilo principal y la cola de mensajes crece sin límite.
+    if (this.projectionIsDue()) this.pushProjectionInto(responses);
     return responses;
   }
 
@@ -220,7 +230,7 @@ export class SimulationWorkerRuntime {
         this.observedDistrictId = null;
         this.pendingRequestIds.clear();
         this.resetDiagnostics();
-        return [succeeded(request.requestId, this.state.clock.tick), this.projectionMessage()];
+        return this.succeededWithProjection(request.requestId, this.state.clock.tick);
       }
       case "SubmitCommand": {
         if (!this.state) return [failed(request.requestId, "INVALID_PAYLOAD")];
@@ -257,7 +267,7 @@ export class SimulationWorkerRuntime {
           return [failed(request.requestId, "DISTRICT_NOT_FOUND")];
         }
         this.observedDistrictId = request.payload.districtId;
-        return [succeeded(request.requestId, this.state.clock.tick), this.projectionMessage()];
+        return this.succeededWithProjection(request.requestId, this.state.clock.tick);
       }
       case "GetMetrics": {
         if (!this.state) return [failed(request.requestId, "INVALID_PAYLOAD")];
@@ -334,7 +344,7 @@ export class SimulationWorkerRuntime {
           this.observedDistrictId = null;
           this.pendingRequestIds.clear();
           this.resetDiagnostics();
-          return [succeeded(request.requestId, nextState.clock.tick), this.projectionMessage()];
+          return this.succeededWithProjection(request.requestId, nextState.clock.tick);
         } catch {
           return [failed(request.requestId, "INVALID_SNAPSHOT")];
         }
@@ -350,6 +360,28 @@ export class SimulationWorkerRuntime {
       type: "ProjectionPublished",
       payload: createViewProjection(this.state, true, this.observedDistrictId ?? undefined),
     };
+  }
+
+  /**
+   * Cadencia acotada de publicación (WP-1 · playtest 2026-12-11): a 1× se conserva el ritmo
+   * histórico de una proyección cada 2 ticks y a velocidades altas el techo pasa de
+   * `speed/2` por intervalo a una por intervalo. No toca el estado: es sólo presentación.
+   */
+  private projectionIsDue(): boolean {
+    if (!this.state) return false;
+    if (this.lastProjectedTick === null) return true;
+    return this.state.clock.tick - this.lastProjectedTick >= PROJECTION_MIN_TICK_GAP;
+  }
+
+  private pushProjectionInto(responses: WorkerResponse[]): void {
+    responses.push(this.projectionMessage());
+    this.lastProjectedTick = this.state?.clock.tick ?? null;
+  }
+
+  private succeededWithProjection(requestId: RequestId, tick: number): WorkerResponse[] {
+    const responses: WorkerResponse[] = [succeeded(requestId, tick)];
+    this.pushProjectionInto(responses);
+    return responses;
   }
 
   private resetDiagnostics(): void {

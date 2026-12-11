@@ -440,6 +440,14 @@ export type ViewProjectionV3 = {
         status: "open" | "closed" | "executed";
         closesAtTick: Tick;
       }>;
+      /** Política de crédito del banco: la UI la usa para acotar importe, plazo y garantía. */
+      loanPolicy: {
+        minimumPrincipal: number;
+        maximumPrincipal: number;
+        allowedTermsMonths: number[];
+        collateralLoanToValuePercent: number;
+        maximumDebt: number;
+      };
     };
     taxation: {
       beneficiaryOrganizationId: OrganizationId;
@@ -1189,6 +1197,13 @@ export const viewProjectionV3Schema = z.object({
             closesAtTick: tickSchema,
           }),
         ),
+        loanPolicy: z.object({
+          minimumPrincipal: moneySchema,
+          maximumPrincipal: moneySchema,
+          allowedTermsMonths: z.array(z.number().int().positive()),
+          collateralLoanToValuePercent: z.number().int().positive(),
+          maximumDebt: moneySchema,
+        }),
       }),
       taxation: z.object({
         beneficiaryOrganizationId: organizationIdSchema,

@@ -629,21 +629,7 @@ function FinanceHub({ economy, calendar, actions }: HubProps) {
         <p className="muted">
           Garantía respaldada por una parcela propia; el impago puede abrir subasta.
         </p>
-        {(() => {
-          const collateral = economy.parcels.find(
-            (parcel) => parcel.ownerOrganizationId === PLAYER && parcel.buildingIds.length === 0,
-          );
-          if (!collateral) return null;
-          return (
-            <button
-              className="secondary-action"
-              onClick={() => actions.requestLoan(600, 12, collateral.id)}
-              type="button"
-            >
-              <UiIcon name="loan" /> Solicitar 600 u. a 12 meses
-            </button>
-          );
-        })()}
+        <LoanRequestForm economy={economy} actions={actions} />
       </CollapsibleSection>
       <CollapsibleSection
         summary={`${economy.banking.auctions.length} subasta(s) activa(s)`}
@@ -1081,5 +1067,77 @@ function CityHub({ economy, projection, calendar, actions, onSelectDistrict }: H
         </p>
       </CollapsibleSection>
     </>
+  );
+}
+
+/**
+ * P2-1 (playtest 2026-12-11): el crédito deja de ser un botón fijo de 600 u. a 12 meses con una
+ * garantía implícita. Importe, plazo y parcela de garantía los elige el jugador dentro de la política
+ * que publica el motor; la validación (LTV, deuda máxima, garantía) sigue siendo del simulador.
+ */
+function LoanRequestForm({ economy, actions }: { economy: Economy; actions: GameActions }) {
+  const policy = economy.banking.loanPolicy;
+  const owned = economy.parcels.filter((parcel) => parcel.ownerOrganizationId === PLAYER);
+  const [amount, setAmount] = useState(600);
+  const [term, setTerm] = useState(12);
+  const [collateralId, setCollateralId] = useState<string | null>(owned[0]?.id ?? null);
+  if (owned.length === 0)
+    return <p className="muted">Necesitas al menos una parcela propia como garantía.</p>;
+  const collateral = owned.find((parcel) => parcel.id === collateralId) ?? owned[0]!;
+  const clampedAmount = Math.min(
+    Math.max(amount || policy.minimumPrincipal, policy.minimumPrincipal),
+    policy.maximumPrincipal,
+  );
+  const termChoices = policy.allowedTermsMonths.includes(term)
+    ? policy.allowedTermsMonths
+    : [...policy.allowedTermsMonths, term].sort((left, right) => left - right);
+  return (
+    <div className="loan-request-form">
+      <label className="field-row">
+        Importe
+        <input
+          max={policy.maximumPrincipal}
+          min={policy.minimumPrincipal}
+          onChange={(event) => setAmount(Number(event.target.value))}
+          step={100}
+          type="number"
+          value={clampedAmount}
+        />
+      </label>
+      <label className="field-row">
+        Plazo
+        <select onChange={(event) => setTerm(Number(event.target.value))} value={term}>
+          {termChoices.map((months) => (
+            <option key={months} value={months}>
+              {months} meses
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="field-row">
+        Garantía
+        <select onChange={(event) => setCollateralId(event.target.value)} value={collateral.id}>
+          {owned.map((parcel) => (
+            <option key={parcel.id} value={parcel.id}>
+              Solar de {parcel.marketValue} u. · {parcel.cells.length} celdas
+              {parcel.buildingIds.length > 0 ? " · edificado" : ""}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div>
+        <p className="muted">
+          El banco presta hasta el {policy.collateralLoanToValuePercent} % del valor de la garantía y{" "}
+          {policy.maximumDebt} u. de deuda máxima; el impago puede abrir subasta.
+        </p>
+        <button
+          className="secondary-action"
+          onClick={() => actions.requestLoan(clampedAmount, term as 6 | 12 | 24, collateral.id)}
+          type="button"
+        >
+          <UiIcon name="loan" /> Solicitar {clampedAmount} u. a {term} meses
+        </button>
+      </div>
+    </div>
   );
 }

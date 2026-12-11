@@ -3729,3 +3729,26 @@ button:disabled {
 :root[data-visual-mood="day"] .hud .hud-district-copy small { color: #80521f; }
 :root[data-visual-mood="day"] .hud .visual-mood-switch { border-color: #9c8058; background: #fffaf0; }
 :root[data-visual-mood="day"] .hud .visual-mood-button { color: #293445; }
+
+/* ---------------- Solicitud de préstamo (WP-4) ---------------- */
+
+.loan-request-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: end;
+  margin-top: 8px;
+}
+
+.loan-request-form select {
+  padding: 6px 8px;
+  border: 1px solid var(--ux-border-strong);
+  border-radius: var(--ux-radius-sm);
+  background: #0f1727;
+  color: var(--ux-text);
+}
+
+:root[data-visual-mood="day"] .loan-request-form select {
+  background: #fffaf1;
+  color: #394955;
+}

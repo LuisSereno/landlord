@@ -48,6 +48,7 @@ import {
   conditionAssetValueMultiplierPercent,
   INSURANCE_POLICY,
   calculateInsuranceOffer,
+  LOAN_POLICY,
   regulatoryRiskPercent,
   MUNICIPAL_POLICY_CATALOG,
   deteriorationRiskPercent,
@@ -846,6 +847,13 @@ export function createViewProjection(
                   status: auction.status,
                   closesAtTick: auction.closesAtTick,
                 })),
+              loanPolicy: {
+                minimumPrincipal: LOAN_POLICY.minimumPrincipal,
+                maximumPrincipal: LOAN_POLICY.maximumPrincipal,
+                allowedTermsMonths: [...LOAN_POLICY.allowedTermsMonths],
+                collateralLoanToValuePercent: LOAN_POLICY.collateralLoanToValuePercent,
+                maximumDebt: LOAN_POLICY.maximumDebt,
+              },
             },
             taxation: {
               beneficiaryOrganizationId: MUNICIPALITY_ORGANIZATION_ID,

@@ -11,7 +11,7 @@ import type {
 import type { UrbanFabricConfig } from "./urban-fabric";
 
 /** Versión del algoritmo de generación. Cambiarla invalida los hashes de fixtures. */
-export const DISTRICT_GENERATOR_VERSION = 5;
+export const DISTRICT_GENERATOR_VERSION = 6;
 
 export const DEFAULT_DISTRICT_PROFILE_ID = "barrio_del_umbral";
 
@@ -179,12 +179,12 @@ const FABRIC_MIXED: DistrictProfile["fabric"] = {
 };
 
 const FABRIC_CIVIC: DistrictProfile["fabric"] = {
-  latticeLines: 4,
+  latticeLines: 3,
   connectSpawns: true,
   maxBlockAreaCells: 360,
-  maxBlockDepthCells: 10,
+  maxBlockDepthCells: 15,
   parcelFrontageCells: [3, 6],
-  parcelDepthCells: [5, 12],
+  parcelDepthCells: [5, 16],
   parcelAreaCells: [15, 96],
   maxParcelAspectRatio: 6,
 };

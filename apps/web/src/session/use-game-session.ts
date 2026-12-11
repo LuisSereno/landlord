@@ -136,7 +136,7 @@ export function useGameSession(): GameSession {
         autosavedMonth.current = null;
         setRunState("running");
         setStarted(true);
-        setMessage("Worker conectado · simulación ejecutándose");
+        setMessage("");
       } catch (error) {
         setMessage(error instanceof Error ? error.message : "No se pudo iniciar la partida");
       }
@@ -163,7 +163,7 @@ export function useGameSession(): GameSession {
       autosavedMonth.current = null;
       setRunState("running");
       setStarted(true);
-      setMessage("Partida cargada");
+      setMessage("");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo cargar la partida");
     }
@@ -189,7 +189,7 @@ export function useGameSession(): GameSession {
       link.download = `landlord-partida-${snapshot.seed}-${snapshot.tick}.json`;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-      setMessage("Partida descargada");
+      setMessage("Archivo de partida descargado");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo descargar la partida");
     }
@@ -285,7 +285,7 @@ export function useGameSession(): GameSession {
       const snapshot = (response.payload.result as { snapshot?: unknown } | undefined)?.snapshot;
       if (!snapshot) throw new SnapshotPersistenceError("El Worker no devolvió un snapshot");
       await createIndexedDbPersistence().save("default", snapshot);
-      setMessage("Snapshot guardado en IndexedDB");
+      setMessage("Partida guardada en este navegador");
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo guardar el snapshot");
     }
@@ -296,11 +296,11 @@ export function useGameSession(): GameSession {
     try {
       const snapshot = await createIndexedDbPersistence().load("default");
       if (!snapshot) {
-        setMessage("No existe un snapshot guardado");
+        setMessage("No hay un guardado manual en este navegador");
         return;
       }
       const response = await clientRef.current.loadSnapshot(snapshot);
-      setMessage(responseMessage(response, "Snapshot cargado y proyección resincronizada."));
+      setMessage(responseMessage(response, "Guardado manual restaurado."));
       if (response.type === "RequestSucceeded") {
         await clientRef.current.setRunState("running", speed);
         setRunState("running");

@@ -12,6 +12,7 @@ import type { BuildingType, ViewProjectionV3 } from "@landlord/shared";
 
 import {
   mountIsometricSpike,
+  setIsometricAmbientClock,
   unmountIsometricSpike,
   focusIsometricCell,
   setIsometricEntityPickedListener,
@@ -1022,6 +1023,8 @@ export function App() {
           visualDirection={visualDirection}
           overlay={overlay}
           projection={renderedProjection}
+          runState={session.runState}
+          speed={session.speed}
           ref={mapRef}
         />
         {renderedProjection ? (
@@ -1184,6 +1187,8 @@ const MapViewport = forwardRef<
     onPlacementPick: (candidateId: string) => void;
     visualMood: VisualMood;
     visualDirection: VisualDirection;
+    runState: "paused" | "running";
+    speed: 1 | 2 | 4 | 8 | 16;
   }
 >(function MapViewport(
   {
@@ -1195,6 +1200,8 @@ const MapViewport = forwardRef<
     onPlacementPick,
     visualMood,
     visualDirection,
+    runState,
+    speed,
   },
   ref,
 ) {
@@ -1232,6 +1239,10 @@ const MapViewport = forwardRef<
   useEffect(() => {
     if (game.current && projection) updateIsometricProjection(game.current, projection);
   }, [projection]);
+
+  useEffect(() => {
+    if (game.current) setIsometricAmbientClock(game.current, runState, speed);
+  }, [runState, speed]);
 
   useEffect(() => {
     if (game.current) setIsometricVisualMood(game.current, visualMood);

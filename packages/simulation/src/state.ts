@@ -306,8 +306,8 @@ export function createInitialState(seed = 1, options: InitialStateOptions = {}):
     if (tenant.origin === "authored") tenant.marketDistrictId = playerDistrictId;
   }
   const rivalDistrictId = districtIdForSlot(
-    CITY_ROSTER_SLOTS.rival.slotX,
-    CITY_ROSTER_SLOTS.rival.slotY,
+    city.rosterSlots.rival.slotX,
+    city.rosterSlots.rival.slotY,
   );
   for (const [organizationId, rosterDistrictId, spawnAnchor] of [
     [

@@ -9,6 +9,11 @@ import { UiIcon } from "./icons";
  * hace; no prometen reglas que no existan.
  */
 export type HelpTopicKey =
+  | "setup_city_size"
+  | "setup_resources"
+  | "save_actions"
+  | "setup_competition"
+  | "setup_continue"
   | "first_steps"
   | "profitability"
   | "land_value"
@@ -50,6 +55,31 @@ export type HelpTopic = {
 };
 
 export const helpCatalog: Record<HelpTopicKey, HelpTopic> = {
+  setup_city_size: {
+    title: "Tamaño de ciudad",
+    summary:
+      "Elige 1, 3, 6, 9 o 12 barrios. Un barrio reúne a las dos organizaciones en el mismo mapa y permite una partida más directa. Tres añaden suelo y una zona industrial. Los tamaños mayores ofrecen más espacio y tiempo de exploración.",
+  },
+  setup_resources: {
+    title: "Recursos y mapa",
+    summary:
+      "Dinero inicial es tu caja para comprar y construir: menos dinero aumenta la dificultad. La semilla determina el mapa; el mismo número y tamaño generan la misma ciudad inicial.",
+  },
+  save_actions: {
+    title: "Guardados de partida",
+    summary:
+      "Guardar local reemplaza el guardado manual de este navegador. Exportar JSON descarga una copia que puedes importar desde la portada. Restaurar vuelve al último guardado manual local y sustituye el progreso actual.",
+  },
+  setup_competition: {
+    title: "Competencia",
+    summary:
+      "Prudente hace que el rival crezca con cautela; Expansiva lo impulsa a buscar más suelo. En un solo barrio compite contigo en el mismo distrito.",
+  },
+  setup_continue: {
+    title: "Continuar partida",
+    summary:
+      "Importa un JSON descargado o usa un guardado de este navegador. Continuar recupera el progreso guardado; Copiar ajustes crea otra partida desde cero con el mismo tamaño, semilla, dinero inicial y rival.",
+  },
   first_steps: {
     title: "Primeros pasos",
     summary:
@@ -298,7 +328,7 @@ export function HelpTooltip({ topic, label }: { topic: HelpTopicKey; label?: str
         aria-label={label ?? `Ayuda: ${entry.title}`}
         className="icon-button help-tooltip-button"
         onBlur={() => setOpen(false)}
-        onClick={() => setOpen((value) => !value)}
+        onClick={() => setOpen(true)}
         onFocus={() => setOpen(true)}
         type="button"
       >

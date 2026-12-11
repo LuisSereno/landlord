@@ -10,6 +10,7 @@ import {
   roadCellsFromSegments,
   type Block,
   type Building,
+  type BuildingType,
   type CityId,
   type District,
   type DistrictId,
@@ -347,75 +348,90 @@ type ReservedProgramBlock = {
   entry: MunicipalProgramEntry;
   cells: string[];
   gridCells: GridCell[];
-  distanceToCivic: number;
+  blockCells: string[];
 };
 
 /**
- * Reserves one whole block per programme entry before private subdivision. Facilities go to the
- * blocks closest to the civic centre; public spaces take the next free blocks in a fixed order. If
- * any entry has no free block the attempt fails: a missing mandatory facility is never silently
- * dropped (V.d.3).
+ * Subdivide first, then reserve road-facing parcels no larger than a quarter of their original
+ * block. The other parcels remain available for private development; sites can share a block.
  */
 function reserveProgramBlocks(input: {
   openBlocks: readonly string[][];
+  subdivisions: ReadonlyMap<string, ReturnType<typeof subdivideBlock>["parcels"]>;
   program: readonly MunicipalProgramEntry[];
   reservedCells: ReadonlySet<string>;
-  roadCells: ReadonlySet<string>;
   center: GridCell;
 }): { selected: ReservedProgramBlock[]; issues: DistrictGenerationIssue[] } {
   const candidates = input.openBlocks
-    .filter((cells) => !cells.some((key) => input.reservedCells.has(key)))
-    .filter((cells) =>
-      cells.some((key) => {
-        const [x, y] = key.split(":").map(Number) as [number, number];
-        return [`${x}:${y - 1}`, `${x + 1}:${y}`, `${x}:${y + 1}`, `${x - 1}:${y}`].some(
-          (neighbour) => input.roadCells.has(neighbour),
-        );
+    .flatMap((blockCells) =>
+      (input.subdivisions.get(blockCells[0]!) ?? []).map((parcel) => {
+        const gridCells = parcel.cells;
+        const centroid = {
+          x: gridCells.reduce((sum, cell) => sum + cell.x, 0) / gridCells.length,
+          y: gridCells.reduce((sum, cell) => sum + cell.y, 0) / gridCells.length,
+        };
+        return {
+          cells: canonicalCellKeys(gridCells),
+          gridCells,
+          blockCells,
+          roadFrontages: parcel.roadFrontages,
+          distanceToCivic:
+            Math.abs(centroid.x - input.center.x) + Math.abs(centroid.y - input.center.y),
+        };
       }),
     )
-    .map((cells) => {
-      const gridCells = cells.map(keyToCell);
-      const centroid = {
-        x: gridCells.reduce((sum, cell) => sum + cell.x, 0) / gridCells.length,
-        y: gridCells.reduce((sum, cell) => sum + cell.y, 0) / gridCells.length,
-      };
-      return {
-        cells,
-        gridCells,
-        distanceToCivic:
-          Math.abs(centroid.x - input.center.x) + Math.abs(centroid.y - input.center.y),
-      };
-    })
+    .filter((parcel) => !parcel.cells.some((key) => input.reservedCells.has(key)))
+    .filter((parcel) => parcel.gridCells.length <= Math.floor(parcel.blockCells.length / 4))
+    .filter((parcel) => parcel.roadFrontages.length > 0)
     .sort(
       (left, right) =>
         left.distanceToCivic - right.distanceToCivic ||
         compareCellKey(left.cells[0]!, right.cells[0]!),
     );
-  const used = new Set<number>();
+  const used = new Set<string>();
   const selected: ReservedProgramBlock[] = [];
   const issues: DistrictGenerationIssue[] = [];
   for (const entry of input.program) {
-    let chosen = -1;
-    for (let index = 0; index < candidates.length; index += 1) {
-      if (used.has(index)) continue;
-      chosen = index;
+    let choice: ReservedProgramBlock | null = null;
+    for (const candidate of candidates) {
+      if (used.has(candidate.cells[0]!)) continue;
+      if (entry.kind === "facility") {
+        const definition = BUILDING_DEFINITIONS[entry.buildingType];
+        const site = definition.siteFootprint;
+        if (!site) continue;
+        const siteDefinition = {
+          ...definition,
+          targetFootprintCells: site.width * site.height,
+          preferredFootprint: site,
+        };
+        const result = chooseFootprint({
+          parcel: { cells: candidate.gridCells, roadFrontages: candidate.roadFrontages },
+          code: developmentCodeForRole("institutional"),
+          definition: siteDefinition,
+          principalFrontageCells: candidate.roadFrontages.flatMap((frontage) => frontage.cells),
+          buildings: [],
+        });
+        if ("error" in result) continue;
+      } else {
+        if (candidate.cells.length < 16) continue;
+      }
+      choice = {
+        entry,
+        cells: candidate.cells,
+        gridCells: candidate.gridCells,
+        blockCells: candidate.blockCells,
+      };
       break;
     }
-    if (chosen < 0) {
+    if (!choice) {
       issues.push({
         code: "PUBLIC_RESERVATION_INVALID",
-        detail: `no hay manzana para ${entry.id}`,
+        detail: `no hay solar de cuarto de manzana para ${entry.id}`,
       });
       break;
     }
-    used.add(chosen);
-    const candidate = candidates[chosen]!;
-    selected.push({
-      entry,
-      cells: candidate.cells,
-      gridCells: candidate.gridCells,
-      distanceToCivic: candidate.distanceToCivic,
-    });
+    used.add(choice.cells[0]!);
+    selected.push(choice);
   }
   return { selected, issues };
 }
@@ -722,6 +738,8 @@ export type DistrictGenerationOptions = {
   cityId?: CityId;
   /** Gate B: el distrito debe hospedar un sitio triple legal de acería (reintenta si no). */
   requireSteelworksSite?: boolean;
+  municipalProgram?: readonly MunicipalProgramEntry[];
+  requiredPrivateBuildingTypes?: readonly BuildingType[];
 };
 
 function attemptComposition(input: {
@@ -733,6 +751,8 @@ function attemptComposition(input: {
   facilityIdOrdinal: number;
   gatewayCells: readonly GridCell[];
   requireSteelworksSite?: boolean;
+  municipalProgram?: readonly MunicipalProgramEntry[];
+  requiredPrivateBuildingTypes?: readonly BuildingType[];
 }): {
   parcels: Parcel[];
   blocks: Block[];
@@ -790,13 +810,30 @@ function attemptComposition(input: {
   });
   const blocked = new Set<string>([...obstacles, ...formed.alleys]);
   const openBlocks = formed.blocks;
+  const subdivisions = new Map<string, ReturnType<typeof subdivideBlock>["parcels"]>();
+  for (const cells of openBlocks) {
+    const subdivision = subdivideBlock({
+      blockCells: cells,
+      roadCells: network.roadCells,
+      segmentsByCell: network.segmentsByCell,
+      config,
+      prng,
+    });
+    subdivisions.set(cells[0]!, subdivision.parcels);
+    if (subdivision.unassigned.length > 0) {
+      issues.push({
+        code: "BLOCK_UNASSIGNED_CELLS",
+        detail: `${cells[0]} deja ${subdivision.unassigned.length} celdas`,
+      });
+    }
+  }
 
-  const program = municipalProgramForProfile(profile.id);
+  const program = input.municipalProgram ?? municipalProgramForProfile(profile.id);
   const reservation = reserveProgramBlocks({
     openBlocks,
+    subdivisions,
     program,
     reservedCells,
-    roadCells: network.roadCells,
     center: { x: profile.width / 2, y: profile.height / 2 },
   });
   issues.push(...reservation.issues);
@@ -814,6 +851,11 @@ function attemptComposition(input: {
     };
   }
   const reservedBlockCells = new Set(reservation.selected.flatMap((entry) => entry.cells));
+  const reservationByBlock = new Map<string, ReservedProgramBlock[]>();
+  for (const selected of reservation.selected) {
+    const key = selected.blockCells[0]!;
+    reservationByBlock.set(key, [...(reservationByBlock.get(key) ?? []), selected]);
+  }
   const blocks: Block[] = [];
   const drafts: DraftParcel[] = [];
   type ReservedFacility = {
@@ -822,34 +864,6 @@ function attemptComposition(input: {
     block: Block;
   };
   const reservedFacilities: ReservedFacility[] = [];
-  for (const selected of reservation.selected) {
-    if (selected.entry.kind !== "facility") continue;
-    const role: UrbanRole =
-      selected.entry.facilityKind === "market" ? "commercial_corridor" : "institutional";
-    const code = developmentCodeForRole(role);
-    const frontageRoadSegmentIds = blockFrontageSegmentIds({
-      cells: selected.gridCells,
-      roadCells: network.roadCells,
-      segmentsByCell: network.segmentsByCell,
-    });
-    if (frontageRoadSegmentIds.length === 0) {
-      issues.push({
-        code: "FACILITY_SITE_INVALID",
-        detail: `${selected.entry.id} sin acceso vial`,
-      });
-      continue;
-    }
-    const block: Block = {
-      id: parseBlockId(blockIdForGeometry(districtId, selected.gridCells)),
-      districtId,
-      cells: selected.gridCells,
-      frontageRoadSegmentIds,
-      urbanRole: role,
-      defaultDevelopmentCodeId: code.id,
-    };
-    blocks.push(block);
-    reservedFacilities.push({ entry: selected.entry, gridCells: selected.gridCells, block });
-  }
   const publicSpaces: PublicSpace[] = reservation.selected
     .filter(
       (
@@ -868,7 +882,6 @@ function attemptComposition(input: {
     }));
   const bandCounters = { core: 0, middle: 0, edge: 0 };
   for (const cells of openBlocks) {
-    if (cells.some((key) => reservedBlockCells.has(key))) continue;
     const gridCells = canonicalGridCells(cells.map(keyToCell));
     const frontageRoadSegmentIds = blockFrontageSegmentIds({
       cells: gridCells,
@@ -910,28 +923,22 @@ function attemptComposition(input: {
       edgeRank,
     });
     const code = developmentCodeForRole(role);
-    blocks.push({
+    const block: Block = {
       id: parseBlockId(blockId),
       districtId,
       cells: gridCells,
       frontageRoadSegmentIds,
       urbanRole: role,
       defaultDevelopmentCodeId: code.id,
-    });
-    const subdivision = subdivideBlock({
-      blockCells: cells,
-      roadCells: network.roadCells,
-      segmentsByCell: network.segmentsByCell,
-      config,
-      prng,
-    });
-    if (subdivision.unassigned.length > 0) {
-      issues.push({
-        code: "BLOCK_UNASSIGNED_CELLS",
-        detail: `${blockId} deja ${subdivision.unassigned.length} celdas`,
-      });
+    };
+    blocks.push(block);
+    for (const selected of reservationByBlock.get(cells[0]!) ?? []) {
+      if (selected.entry.kind === "facility") {
+        reservedFacilities.push({ entry: selected.entry, gridCells: selected.gridCells, block });
+      }
     }
-    for (const parcel of subdivision.parcels) {
+    for (const parcel of subdivisions.get(cells[0]!) ?? []) {
+      if (reservedBlockCells.has(cellKey(parcel.cells[0]!))) continue;
       drafts.push({ blockId, role, ...parcel });
     }
   }
@@ -1000,6 +1007,17 @@ function attemptComposition(input: {
     avenueSegmentIds,
     anchorParcelIds,
   });
+  for (const type of input.requiredPrivateBuildingTypes ?? []) {
+    if (
+      !hasActionableSiteForDefinition({
+        parcels,
+        definition: BUILDING_DEFINITIONS[type],
+        avenueSegmentIds,
+      })
+    ) {
+      issues.push({ code: "INSUFFICIENT_PARCELS", detail: `sin solar legal para ${type}` });
+    }
+  }
   const survivingAnchorCount = parcels.filter((parcel) => anchorParcelIds.has(parcel.id)).length;
   // Gate B: disponibilidad ciudad-global de la acería. La ciudad lo exige sólo al distrito que
   // la hospeda; aquí el issue reintenta la composición hasta que el sitio triple es legal.
@@ -1023,7 +1041,7 @@ function attemptComposition(input: {
   let facilityIndex = 0;
   for (const reservation of reservedFacilities) {
     const definition = BUILDING_DEFINITIONS[reservation.entry.buildingType];
-    const code = developmentCodeForRole(reservation.block.urbanRole);
+    const code = developmentCodeForRole("institutional");
     const frontages = roadFrontagesForCells({
       cells: reservation.gridCells,
       roadCells: network.roadCells,
@@ -1243,6 +1261,12 @@ export function generateDistrictFromProfile(
       ...(options.requireSteelworksSite === undefined
         ? {}
         : { requireSteelworksSite: options.requireSteelworksSite }),
+      ...(options.municipalProgram === undefined
+        ? {}
+        : { municipalProgram: options.municipalProgram }),
+      ...(options.requiredPrivateBuildingTypes === undefined
+        ? {}
+        : { requiredPrivateBuildingTypes: options.requiredPrivateBuildingTypes }),
     });
     if (composition.issues.length > 0) {
       issues = composition.issues;

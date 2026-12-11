@@ -247,30 +247,36 @@ export function GameHud({
           >
             <UiIcon name="help" size={17} />
           </button>
-          <button
-            className="hud-text-button"
-            disabled={!session.client}
-            onClick={() => void session.saveSnapshot()}
-            type="button"
-          >
-            <UiIcon name="save" size={15} /> Guardar
-          </button>
-          <button
-            className="hud-text-button"
-            disabled={!session.client}
-            onClick={() => void session.downloadSnapshot()}
-            type="button"
-          >
-            Descargar
-          </button>
-          <button
-            className="hud-text-button"
-            disabled={!session.client}
-            onClick={() => void session.loadSnapshot()}
-            type="button"
-          >
-            <UiIcon name="load" size={15} /> Cargar
-          </button>
+          <div className="hud-save-actions" role="group" aria-label="Guardados de partida">
+            <button
+              className="hud-text-button"
+              disabled={!session.client}
+              onClick={() => void session.saveSnapshot()}
+              title="Guarda la partida en este navegador"
+              type="button"
+            >
+              <UiIcon name="save" size={15} /> Guardar local
+            </button>
+            <button
+              className="hud-text-button"
+              disabled={!session.client}
+              onClick={() => void session.downloadSnapshot()}
+              title="Descarga un archivo JSON para conservar o compartir"
+              type="button"
+            >
+              Exportar JSON
+            </button>
+            <button
+              className="hud-text-button"
+              disabled={!session.client}
+              onClick={() => void session.loadSnapshot()}
+              title="Vuelve al último guardado manual de este navegador"
+              type="button"
+            >
+              <UiIcon name="load" size={15} /> Restaurar
+            </button>
+            <HelpTooltip topic="save_actions" />
+          </div>
           {debug ? (
             <>
               <a className="hud-text-button" href="/art-lab">
@@ -288,9 +294,11 @@ export function GameHud({
           ) : null}
         </div>
       </header>
-      <p className="status-strip" role="status">
-        {message}
-      </p>
+      {message ? (
+        <p className="status-strip" role="status">
+          {message}
+        </p>
+      ) : null}
     </>
   );
 }

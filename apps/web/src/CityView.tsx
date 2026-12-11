@@ -123,7 +123,9 @@ export function CityMinimap({
           <strong>Ciudad</strong>
           <span>{observed?.name ?? "Distrito"}</span>
         </span>
-        <span className="city-minimap-count">{ordered.length} zonas</span>
+        <span className="city-minimap-count">
+          {ordered.length} {ordered.length === 1 ? "barrio" : "barrios"}
+        </span>
         <span aria-hidden="true" className="city-minimap-chevron">
           {expanded ? "−" : "+"}
         </span>
@@ -131,7 +133,7 @@ export function CityMinimap({
       {expanded ? (
         <div className="city-minimap-content" id="city-minimap-grid">
           <div
-            aria-label={`Mapa global de ${ordered.length} distritos`}
+            aria-label={`Mapa global de ${ordered.length} ${ordered.length === 1 ? "barrio" : "barrios"}`}
             className="city-minimap-grid"
             role="group"
           >

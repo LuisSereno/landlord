@@ -206,7 +206,7 @@ const snapshotDistrictSchema = z.object({
 const worldSnapshotSchema = z.object({
   city: citySchema,
   gateways: z.array(districtGatewaySchema),
-  districts: z.array(snapshotDistrictSchema).min(6).max(12),
+  districts: z.array(snapshotDistrictSchema).min(1).max(12),
 });
 
 /** Persisted shape of `WorldState` (D-088, D-089). */

@@ -39,9 +39,16 @@ decoración entra en `GameState`** (§1): todo el dressing deriva de la proyecci
 | parcelDressing | espacio libre de la parcela por tipo de solar §14 | parcels + buildings |
 | ambientActors | peatones deterministas (avatar Rocketbox `chr_citizen`) §16 | publicSpaces |
 | contextActors | actor profesional por edificio (chr_police/medical/firefighter/worker) §12/§16 | buildings |
+| ambientRoutes | coches en circulación y paseos de los actores ya proyectados | `roadSection`, espacios públicos y aceras |
 
 Cada capa es una función pura determinista; el renderer (`IsometricSpikeScene`) sólo coloca sprites
 del atlas y salta graciosamente los assets ausentes.
+Desde el 2026-12-11, `ambient-motion.ts` genera rutas estables sobre calzada con sentido, espacios
+públicos libres y aceras próximas al edificio. Phaser interpola posición, rumbo, profundidad y
+fotogramas. Los coches aparcados siguen estáticos; en redes antiguas de un carril se reserva, si
+hace falta, un tramo bidireccional corto y se omiten de él los coches ambientales aparcados.
+Los vehículos de edificio/patio no se desplazan. La pausa congela la animación ambiental y la
+velocidad visual se limita a 4×. La simulación y los guardados no reciben estas rutas.
 
 ## 3. Determinismo (§17)
 
@@ -49,6 +56,8 @@ Todo deriva de stable ID + district ID + coordenadas + contexto semántico + see
 (`spatialHash(x, y, salt)`). Nunca de tick, `Math.random()`, dinero, cámara u orden de iteración no
 canónico. Mismo estado urbano → mismo mundo visual. Verificado por tests (V.h.5-V.h.9) y por el
 bake (re-hornear produce PNG byte-idénticos: 0 modificados en el bake de V.h.6).
+Las rutas nuevas conservan ese determinismo espacial; su fase durante la sesión depende del
+tiempo de render acumulado y no se persiste.
 
 ## 4. Graphic Civic como unificador (§19)
 
@@ -98,6 +107,18 @@ pisan huella ni calzada ni accesos; monumentos no bloquean corredores peatonales
   render de framebuffer real, distinto del VISUAL MODEL PASS de arriba; su interpretación estética
   corresponde a la review humana. Si el entorno no dispone de Chromium, NO se fabrica evidencia: se
   deja el comando y se marca `PIXEL_QA_PENDING_HUMAN_CAPTURE`.
+- **Movimiento ambiental (2026-12-11):** `ambient-motion.test.ts` cubre ruta de un solo sentido,
+  bloqueo por aparcamiento, peatones en espacio público/acera, pausa, límite de 4× y una ciudad
+  generada de tres distritos (4/2/4 rutas de coche). En Chromium real, la sonda
+  `__gameplayVisualStats` observó cambios de posición de coche y peatón, posiciones idénticas
+  tras pausar y cero errores de página. El cambio de distrito retiró las rutas anteriores.
+  Captura [ambient-motion-3-districts-2026-12-11.png](world-visual-foundation/ambient-motion-3-districts-2026-12-11.png),
+  SHA-256 `2e68bcc52a5aae7cabf4236f195feb06f92c1b76928014f5d485a062c2170287`.
+  La captura es estática; la evidencia de movimiento procede de las posiciones medidas.
+  Patios Centrales carece de espacios públicos/profesionales proyectados en el inicio de la
+  partida de tres barrios, por lo que allí sólo circulan coches. FPS headless por software:
+  5–6, sin comparación equivalente previa; queda pendiente la aceptación visual humana y la
+  comparación de rendimiento con GPU.
 
 ## 8. Gates (§33)
 

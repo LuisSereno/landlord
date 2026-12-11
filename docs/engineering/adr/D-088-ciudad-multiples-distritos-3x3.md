@@ -143,3 +143,26 @@ persiste el perfil, las filas y los distritos generados; el motor restaura la ci
 Evidencia: `packages/simulation/src/game-setup.test.ts` genera, valida, restaura y proyecta los
 tres tamaños con la misma seed. La ampliación aumenta el trabajo de simulación y render; falta
 medir su rendimiento de sesión larga antes de declarar Metrópolis como perfil equilibrado.
+
+### Ampliación a 1 y 3 barrios (2026-12-09)
+
+Se añaden Exprés (1 barrio) y Pueblo (3 barrios) como perfiles nuevos. El primero reúne al
+jugador y al rival en Barrio del Umbral; el segundo ocupa la fila sur con barrio del jugador,
+zona industrial y barrio rival. Conservan los IDs de las casillas históricas. El layout 3×2
+puede contener casillas vacías sólo para estos perfiles; conexiones y gateways sólo unen barrios
+presentes. Los perfiles anteriores no cambian de identidad ni geometría.
+
+`City`, `ViewProjectionV3` y `SnapshotV3` admiten 1, 3, 6, 9 o 12 barrios. `game-setup.test.ts`
+comprueba generación, validación, restauración y proyección para los cinco tamaños. Chromium
+confirmó inicio, guardado local, exportación JSON y restauración en 1 y 3 barrios. El perfil de 1
+no dispone de un barrio industrial separado, aunque Barrio del Umbral conserva solares
+industriales. Quedan pendientes su balance y el playtest del rival compartiendo distrito.
+
+### Programa completo en ciudades compactas (2026-12-09)
+
+Con el generador v6, la ciudad de un barrio incluye los siete tipos de equipamiento y parque y
+plaza; la de tres barrios añade ayuntamiento y plaza a los servicios ya presentes en sus tres
+recetas. Todos los tamaños conservan las tres familias de suelo y al menos un sitio legal inicial
+para cada tipo privado. Las instalaciones se distribuyen por ciudad, sin duplicarlas por barrio.
+La reserva por instalación o espacio público no supera un cuarto de la manzana; la geometría
+persistida de partidas anteriores se mantiene al restaurarlas. Ver D-092 para la regla de suelo.

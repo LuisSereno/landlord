@@ -1,11 +1,42 @@
 # Estado vigente para agentes
 
-Actualizado: 2026-12-09. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+Actualizado: 2026-12-11. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+
+## Movimiento ambiental del mapa (2026-12-11)
+
+- Coches en circulación y paseos de ciudadanos/profesionales se derivan de la geometría observada
+  y se animan en Phaser. La pausa congela la fase; la velocidad visual sigue 1×/2×/4× y queda
+  limitada a 4× para 8×/16×. Aparcamientos de edificios y patios permanecen estáticos;
+  cuadrillas y economía siguen bajo el reloj autoritativo. Sin cambio de snapshot ni `GameState`.
+- Pruebas focalizadas de rutas, carriles, obstáculos, pausa y tres distritos generados pasan.
+  Chromium verificó coches y peatón moviéndose en un barrio, pausa estable y cambio de vista
+  de Barrio del Umbral a Patios Centrales con 4→2 coches móviles y cero errores de página.
+  Captura y SHA en `docs/art/WORLD-VISUAL-FOUNDATION.md` §7. Patios Centrales no proyecta
+  espacios públicos ni profesionales al inicio, por lo que allí no hay peatón ambiental.
+- FPS observados en Chromium headless con rasterizador de software: 5–6; no hay comparación
+  equivalente previa para atribuir un cambio al movimiento. Próximo paso: revisión visual humana
+  y medición comparativa de rendimiento en un navegador con GPU.
 
 ## Configuración de partida (2026-12-09)
 
-- La portada exige iniciar explícitamente; Inicio rápido usa Villa 3×2, 12 000 u., seed 1 y rival
-  prudente. El arranque manual ofrece 3×2, 3×3 y 3×4, caja, seed y rival prudente/expansivo.
+- Generador v6: los equipamientos, parques y plazas reservan como máximo un cuarto de su manzana;
+  la superficie restante se ofrece como parcelas privadas. En partidas de 1 y 3 barrios se
+  completa el programa municipal; todos los tamaños garantizan una colocación legal inicial para
+  cada tipo privado o fallan explícitamente tras reintentos deterministas. Cinco semillas por
+  tamaño y 51 pruebas focalizadas pasan; una partida v5 real se restauró y reserializó conservando
+  su geometría. Captura Chromium de 1 barrio: 7 edificios, 2 espacios públicos, sprites cargados,
+  sin errores de página. Ver enmiendas D-088/D-092.
+
+- Ajuste visual verificado en Chromium: portada con emblema de ciudad y cuatro ayudas `?` de
+  sección; HUD de Día claro con Cartera legible. La franja técnica del worker se oculta al
+  iniciar y cargar. Typecheck y lint focalizado pasan; los smokes que buscan literalmente el
+  antiguo mensaje del worker requieren actualizar su selector.
+
+- La portada exige iniciar explícitamente; Inicio rápido usa 1 barrio, 12 000 u., seed 1 y rival
+  prudente. El arranque manual ofrece 1/3/6/9/12 barrios, caja, seed y rival prudente/expansivo.
+- El HUD distingue Guardar local, Exportar JSON y Restaurar. Chromium verificó inicio, guardado,
+  descarga y restauración de 1 y 3 barrios. Pendientes: balance del barrio único compartido con
+  el rival y rendimiento prolongado.
 - El HUD descarga un SnapshotV3 JSON. La portada importa un archivo descargado o un slot local
   y ofrece continuar o copiar seed, perfil, caja y rival para crear otra partida. Los metadatos
   nuevos son opcionales para restaurar guardados v3 anteriores.

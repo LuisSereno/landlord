@@ -40,6 +40,8 @@ con partidas anteriores.
   (D-097): primero el solar dentro de la manzana pública reservada (D-092 intacto), después el
   edificio dentro del solar, ordenado por frente vial y orientación. `Building.siteCells` persiste
   la reserva municipal; los edificios privados derivan su solar de la unión de `parcelIds`.
+  Desde la enmienda v6 de D-092, la parcela municipal ocupa como máximo un cuarto de manzana y
+  el resto se parcela como suelo privado; la elección de `siteCells` dentro de ella no cambia.
 - Proyección, candidatas de colocación y obras publican `siteCells` junto a `footprintCells`.
   El fantasma distingue solar reservado (contexto) de volumen construido (selección + asset).
   Selección, servicios, ocupación, obstáculos y profundidad visual siguen usando la huella física

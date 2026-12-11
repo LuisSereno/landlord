@@ -154,3 +154,28 @@ descargar el snapshot, además del guardado en IndexedDB.
 Evidencia local: `packages/simulation/src/game-setup.test.ts`, typecheck y prueba en Chromium
 real con inicio, descarga, importación, copia de seed/caja/tamaño y continuación de 12 distritos.
 La aceptación visual humana y el balance de cada tamaño siguen pendientes.
+
+### Ajuste visual y ayuda de portada (2026-12-09)
+
+La portada reutiliza los SVG originales del kit ilustrado. Una ayuda contextual `?` por sección
+explica el efecto real de las elecciones; el botón de ayuda conserva el texto visible al recibir
+foco o clic. El emblema de la cabecera se oculta en pantallas estrechas para dejar espacio al
+texto; los iconos de las opciones siguen visibles. El HUD de Día usa papel claro y tinta oscura, incluido el acceso a Cartera;
+Noche mantiene su piel oscura. El mensaje técnico de conexión ya no ocupa una franja bajo el HUD;
+los mensajes de error de sesión siguen apareciendo cuando existen.
+
+Evidencia: typecheck y lint focalizado sin errores; Chromium a 1366 y 390 px con ayudas visibles,
+sin desbordamiento horizontal, Inicio rápido y HUD diurno claro sin franja de estado. Los smokes
+antiguos que esperan el texto técnico necesitan actualizar su selector antes de volver a usarse.
+
+### Portada compacta y guardados claros (2026-12-09)
+
+La portada ofrece 1, 3, 6, 9 y 12 barrios; Inicio rápido arranca ahora en 1. El emblema ilustrado
+de ciudad con la marca Landlord sustituye al retrato en la cabecera. Hay una sola ayuda `?` por
+sección: tamaño, recursos/mapa, competencia y partidas anteriores. Dentro del juego, «Guardar
+local» reemplaza el slot manual de IndexedDB de este navegador; «Exportar JSON» descarga una
+copia independiente que puede importarse desde la portada; «Restaurar» recupera el último
+guardado manual local y sustituye el progreso actual. El guardado automático mensual sigue en
+un slot separado y aparece en la portada.
+
+Verificados en Chromium los perfiles 1 y 3, el guardado local, la descarga JSON y la restauración.

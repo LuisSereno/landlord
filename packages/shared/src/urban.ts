@@ -202,14 +202,20 @@ export const citySchema = z
       columns: z.literal(3),
       rows: z.union([z.literal(2), z.literal(3), z.literal(4)]),
     }),
-    districtIds: z.array(districtIdSchema).min(6).max(12),
+    districtIds: z.array(districtIdSchema).min(1).max(12),
     connections: z.array(districtConnectionSchema),
     generation: cityGenerationSchema,
   })
-  .refine((city) => city.districtIds.length === city.layout.columns * city.layout.rows, {
-    message: "City district count must match its layout",
-    path: ["districtIds"],
-  });
+  .refine(
+    (city) =>
+      [1, 3].includes(city.districtIds.length)
+        ? city.layout.columns === 3 && city.layout.rows === 2
+        : city.districtIds.length === city.layout.columns * city.layout.rows,
+    {
+      message: "City district count must match its layout",
+      path: ["districtIds"],
+    },
+  );
 
 export type City = z.infer<typeof citySchema>;
 
@@ -231,11 +237,14 @@ export const cityProfileSchema = z
       columns: z.literal(3),
       rows: z.union([z.literal(2), z.literal(3), z.literal(4)]),
     }),
-    districtSlots: z.array(cityDistrictSlotSchema).min(6).max(12),
+    districtSlots: z.array(cityDistrictSlotSchema).min(1).max(12),
     gatewayConnectionCost: z.number().int().min(1),
   })
   .refine(
-    (profile) => profile.districtSlots.length === profile.layout.columns * profile.layout.rows,
+    (profile) =>
+      [1, 3].includes(profile.districtSlots.length)
+        ? profile.layout.columns === 3 && profile.layout.rows === 2
+        : profile.districtSlots.length === profile.layout.columns * profile.layout.rows,
     { message: "City profile slots must match its layout", path: ["districtSlots"] },
   );
 

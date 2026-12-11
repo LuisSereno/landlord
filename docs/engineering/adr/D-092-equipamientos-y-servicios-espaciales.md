@@ -205,3 +205,26 @@ La constante `DEMAND_UNITS_PER_CAPACITY = 25` es una adición de implementación
 V.d.3 no distinguían plazas de hogares. El arranque frío del grafo (p95 ~312 ms una vez) queda como
 deuda de carga/presentación; el cierre maduro p95 es 43,30 ms. Evidencia en
 `docs/execution/phase-4/vd5-servicios-espaciales-2026-10-29.md`.
+
+## Enmienda de suelo público y ciudades pequeñas (2026-12-09)
+
+El generador v6 sustituye la reserva de manzanas enteras: primero parcela la manzana y después
+selecciona parcelas con frente vial para el programa municipal. Cada parcela de equipamiento,
+parque o plaza ocupa como máximo el 25 % de su manzana original; varios equipamientos pueden
+compartir manzana. El solar `siteCells` y la huella física siguen siendo rectángulos contenidos
+en la parcela pública, con acceso y patio según D-109. Las parcelas restantes conservan su
+normativa y pasan por la misma validación de accionabilidad que cualquier solar privado.
+
+Las ciudades de 1 y 3 barrios incorporan las funciones ausentes a Barrio del Umbral, con al menos
+un ayuntamiento, colegio, clínica, comisaría, bomberos, mercado, depósito de limpieza, parque y
+plaza en la ciudad. Los perfiles de 6, 9 y 12 conservan sus cantidades municipales previas. En
+todas las escalas el barrio inicial reintenta su composición hasta ofrecer una colocación legal
+para cada tipo de edificio privado; si agota los intentos, falla explícitamente. Para alojar el
+solar 8×4 del ayuntamiento dentro de un cuarto de manzana, la receta de Centro Cívico usa tres
+líneas de retícula y profundidad máxima de 15 celdas.
+
+Evidencia: `game-setup.test.ts` cubre cinco semillas por cada escala, porcentaje de reserva,
+servicios y todos los tipos privados; `district-generation.test.ts` y `city-seeds.test.ts` fijan las
+medidas v6. En las doce semillas canónicas de nueve barrios hay entre 796 y 851 parcelas frente
+a las 699–723 de v5. El snapshot v3 conserva la geometría persistida: una partida real de v5
+se restaura y se vuelve a guardar sin regenerar sus parcelas.

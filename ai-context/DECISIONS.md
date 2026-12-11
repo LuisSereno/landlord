@@ -1391,6 +1391,19 @@ es el contrato; estas son las reglas permanentes que deja:
   `docs/engineering/adr/D-088-ciudad-multiples-distritos-3x3.md` y
   `docs/engineering/adr/D-095-interfaz-jugable-y-vocabulario-visual.md`.
 
+- **Arranque compacto (2026-12-09):** se añaden perfiles nuevos de 1 y 3 barrios sin alterar los
+  anteriores. El barrio único aloja ambas organizaciones; tres barrios añaden zona industrial.
+  Inicio rápido pasa a un barrio. El layout 3×2 permite casillas vacías sólo para esos perfiles;
+  gateways y conexiones requieren ambos barrios presentes. Contrato y límites en D-088;
+  semántica de guardados en D-095.
+
+- **Enmienda de suelo municipal (2026-12-09):** el generador v6 reserva parcelas públicas de
+  como máximo un cuarto de manzana, admite varias instalaciones en una misma manzana y devuelve
+  el resto al mercado. Los perfiles compactos contienen los siete tipos de equipamiento y parque
+  y plaza; el barrio inicial reintenta hasta disponer de una ubicación legal para cada tipo
+  privado. Los snapshots v3 anteriores conservan la geometría guardada. Evidencia en
+  `game-setup.test.ts`, `city-seeds.test.ts` y D-092.
+
 ADR completo: `docs/engineering/adr/D-095-interfaz-jugable-y-vocabulario-visual.md`.
 
 ### Enmiendas V.d-H2.1 (2026-10-30) sobre D-094
@@ -1565,6 +1578,17 @@ Consecuencias: los recursos antes quarantined quedan promovidos a CC0 con trazab
 adquiridos siguen en cuarentena, provenance fail-closed); el town_hall V7 + plaza cívica son
 APPROVED BASELINE y no se rediseñan; los gates de V.h (§33) se miden con tests y bake, no a ojo.
 Docs: `docs/art/WORLD-VISUAL-FOUNDATION.md`, `docs/asset-library/world-asset-{audit,dictionary,coverage}.md`.
+
+**Ampliación visual (2026-12-11, petición de ciudad en movimiento):** las capas de D-099
+conservan colocación y rutas deterministas derivadas de la proyección; `ambient-motion.ts` añade
+coches en circulación por calzada y sentido publicado, paseos dentro de espacios públicos y
+recorridos cortos de profesionales por acera. Phaser interpola y anima con tiempo de render;
+pausa y velocidad llegan desde la sesión, con límite visual de 4×. La fase de la animación es
+efímera y no entra en `GameState`, proyección ni snapshot. Los vehículos de edificio y patio
+permanecen aparcados; si una vía antigua necesita un tramo de ida y vuelta, se omiten en ese
+tramo los coches de aparcamiento ambiental para evitar solapes. D-103 sigue gobernando las
+cuadrillas operativas y D-104 los sentidos de carril. Evidencia y limitaciones en
+`docs/art/WORLD-VISUAL-FOUNDATION.md` §7.
 
 ## D-100 — Presupuesto de binarios: bundle runtime a 10 MiB y evidencia QA con excepciones nombradas
 

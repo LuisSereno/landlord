@@ -908,6 +908,7 @@ export function validateUrbanFabric(input: {
   const parcelCellOwner = new Map<string, string>();
   const blockCellOwner = new Map<string, string>();
   const publicCellOwner = new Map<string, string>();
+  const publicSpaceCells = new Set(input.publicSpaces.flatMap((space) => space.cells.map(cellKey)));
 
   for (const block of input.blocks) {
     const keys = canonicalCellKeys(block.cells);
@@ -1019,7 +1020,7 @@ export function validateUrbanFabric(input: {
   for (const block of input.blocks) {
     for (const cell of block.cells) {
       const key = cellKey(cell);
-      if (!parcelCellOwner.has(key) && !publicCellOwner.has(key)) {
+      if (!parcelCellOwner.has(key) && !publicSpaceCells.has(key)) {
         issues.push({
           code: "BLOCK_UNASSIGNED_CELLS",
           detail: `${block.id} deja ${key} sin parcela`,

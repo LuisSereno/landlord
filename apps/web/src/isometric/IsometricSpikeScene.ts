@@ -110,10 +110,17 @@ import {
 import {
   buildGameplayVisualModel,
   contextActorRenderCell,
+  type GameplayAmbientActor,
   type GameplayContextActor,
   type GameplayParkedVehicle,
   type GameplayVisualModel,
 } from "./gameplay-visual-adapter";
+import {
+  advanceAmbientClock,
+  planAmbientRoutes,
+  sampleAmbientRoute,
+  type AmbientRoute,
+} from "./ambient-motion";
 
 const COLORS = MAP_COLORS;
 /** V.d-7C · vocabulario de entorno: cada tipo de recinto se dibuja distinto, no sólo distinto color. */
@@ -558,6 +565,12 @@ declare global {
       benches: number;
       trashCans: number;
       parkedVehicles: number;
+      movingVehicles: number;
+      movingActors: number;
+      ambientRunState: "paused" | "running";
+      ambientElapsedMs: number;
+      movingVehiclePositions: Array<{ id: string; x: number; y: number }>;
+      movingActorPositions: Array<{ id: string; x: number; y: number }>;
       trees: number;
       /** V.k.3 · sprites de cuadrilla vivos en el pool (agentes asignados a una obra). */
       crewSprites: number;
@@ -711,7 +724,14 @@ export class IsometricSpikeScene extends Phaser.Scene {
   private roadMarkingSprites: Phaser.GameObjects.Image[] = [];
   private streetFurnitureSprites = new Map<string, Phaser.GameObjects.Image>();
   private parkedVehicleSprites = new Map<string, Phaser.GameObjects.Image>();
+  private movingVehicleSprites = new Map<string, Phaser.GameObjects.Image>();
   private ambientActorSprites = new Map<string, Phaser.GameObjects.Image>();
+  private ambientRoutes: AmbientRoute[] = [];
+  private ambientActorById = new Map<string, GameplayAmbientActor | GameplayContextActor>();
+  private ambientRouteKey: string | null = null;
+  private ambientElapsedMs = 0;
+  private ambientRunState: "paused" | "running" = "paused";
+  private ambientSpeed: 1 | 2 | 4 | 8 | 16 = 1;
   private publicSpaceFurnitureSprites = new Map<string, Phaser.GameObjects.Image>();
   private parcelDressingSprites = new Map<string, Phaser.GameObjects.Image>();
   private wildlifeSprites = new Map<string, Phaser.GameObjects.Image>();
@@ -794,6 +814,21 @@ export class IsometricSpikeScene extends Phaser.Scene {
         this.gameplayVisual?.streetFurniture.filter((entry) => entry.kind === "trash_can").length ??
         0,
       parkedVehicles: this.gameplayVisual?.parkedVehicles.length ?? 0,
+      movingVehicles: this.movingVehicleSprites.size,
+      movingActors: this.ambientRoutes.filter((route) => route.kind === "actor").length,
+      ambientRunState: this.ambientRunState,
+      ambientElapsedMs: this.ambientElapsedMs,
+      movingVehiclePositions: [...this.movingVehicleSprites].map(([id, sprite]) => ({
+        id,
+        x: sprite.x,
+        y: sprite.y,
+      })),
+      movingActorPositions: this.ambientRoutes
+        .filter((route) => route.kind === "actor")
+        .flatMap((route) => {
+          const sprite = this.ambientActorSprites.get(route.id);
+          return sprite ? [{ id: route.id, x: sprite.x, y: sprite.y }] : [];
+        }),
       trees: this.decorSprites.length,
       placementObjects:
         (this.placementTarget ? 1 : 0) +
@@ -833,6 +868,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
         this.decorSprites.length +
         this.streetFurnitureSprites.size +
         this.parkedVehicleSprites.size +
+        this.movingVehicleSprites.size +
         this.roadMarkingSprites.length +
         this.crewSprites.size +
         this.structureBobs.length +
@@ -936,6 +972,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
      */
     this.events.once(Phaser.Scenes.Events.DESTROY, () => {
       this.sceneDestroyed = true;
+      this.clearAmbientMotion();
       this.characterTextureCache?.destroy();
       /** V.d-UX.S · los pulsos y destellos son tweens externos al display list: hay que pararlos. */
       this.stopStatusTweens();
@@ -971,6 +1008,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
       this.fpsAccumulator = 0;
     }
     this.updateGameplayStreetLifeVisibility();
+    this.animateAmbientMotion(delta);
     this.animateCrewSprites(time, delta);
     /**
      * V.d-UX · en zoom lejano se ocultan los avisos no críticos para no llenar la ciudad de
@@ -1003,6 +1041,10 @@ export class IsometricSpikeScene extends Phaser.Scene {
     const districtChanged =
       this.projection !== null &&
       this.projection.observedDistrictId !== projection.observedDistrictId;
+    if (districtChanged) {
+      this.gameplayGroundKey = null;
+      this.clearAmbientMotion();
+    }
     this.projection = projection;
     if (!this.sliceLayout) this.syncGameplayVisual();
     this.syncBuildingSprites();
@@ -1021,6 +1063,11 @@ export class IsometricSpikeScene extends Phaser.Scene {
       const known = new Set<string>((projection.economy?.parcels ?? []).map((parcel) => parcel.id));
       if (this.placementTarget.parcelIds.some((id) => !known.has(id))) this.setPlacement(null);
     }
+  }
+
+  public setAmbientClock(runState: "paused" | "running", speed: 1 | 2 | 4 | 8 | 16): void {
+    this.ambientRunState = runState;
+    this.ambientSpeed = speed;
   }
 
   /** Cambia sólo la presentación; la proyección y el estado de simulación permanecen intactos. */
@@ -1196,6 +1243,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
     if (!projection) return;
     const model = buildGameplayVisualModel(projection);
     if (model.geometryKey === this.gameplayGroundKey) return;
+    this.clearAmbientMotion();
     this.gameplayGroundKey = model.geometryKey;
     this.gameplayVisual = model;
     this.groundPlan = model.groundPlan;
@@ -1234,6 +1282,18 @@ export class IsometricSpikeScene extends Phaser.Scene {
     this.renderGameplayDecorations();
     const model = this.gameplayVisual;
     if (!model || !this.assetsReady) return;
+    if (this.ambientRouteKey !== model.geometryKey) {
+      this.ambientRoutes = planAmbientRoutes(model, this.projection?.publicSpaces ?? []);
+      this.ambientActorById = new Map(
+        [...model.ambientActors, ...model.contextActors].map((actor) => [actor.id, actor]),
+      );
+      this.ambientRouteKey = model.geometryKey;
+    }
+    const movingRoadCells = new Set(
+      this.ambientRoutes
+        .filter((route) => route.kind === "vehicle")
+        .flatMap((route) => route.cells.map((cell) => `${cell.x}:${cell.y}`)),
+    );
     const props = ASSETS_BLENDER.props ?? {};
     const seenFurniture = new Set<string>();
     for (const furniture of model.streetFurniture) {
@@ -1399,7 +1459,12 @@ export class IsometricSpikeScene extends Phaser.Scene {
       }));
     const streetVehicles: Array<
       GameplayParkedVehicle & { cells?: readonly GridCell[]; buildingId?: string }
-    > = [...model.parkedVehicles, ...(model.contextVehicles ?? [])];
+    > = [
+      ...model.parkedVehicles.filter(
+        (vehicle) => !movingRoadCells.has(`${vehicle.roadCell.x}:${vehicle.roadCell.y}`),
+      ),
+      ...(model.contextVehicles ?? []),
+    ];
     for (const vehicle of [...streetVehicles, ...courtyardVehicles]) {
       const asset = vehicles[vehicle.asset];
       if (!asset) continue;
@@ -1509,6 +1574,90 @@ export class IsometricSpikeScene extends Phaser.Scene {
     }
   }
 
+  private clearAmbientMotion(): void {
+    for (const sprite of this.movingVehicleSprites.values()) sprite.destroy();
+    this.movingVehicleSprites.clear();
+    this.ambientRoutes = [];
+    this.ambientActorById.clear();
+    this.ambientRouteKey = null;
+    this.ambientElapsedMs = 0;
+  }
+
+  private animateAmbientMotion(delta: number): void {
+    if (this.sliceLayout || !this.assetsReady || this.ambientRoutes.length === 0) return;
+    this.ambientElapsedMs = advanceAmbientClock(
+      this.ambientElapsedMs,
+      delta,
+      this.ambientRunState,
+      this.ambientSpeed,
+    );
+    const view = this.cameras.main.worldView;
+    for (const route of this.ambientRoutes) {
+      const pose = sampleAmbientRoute(route, this.ambientElapsedMs);
+      if (route.kind === "vehicle") {
+        const asset = ASSETS_BLENDER.vehicles?.[route.asset];
+        if (!asset) continue;
+        const dx = pose.to.x - pose.from.x;
+        const dy = pose.to.y - pose.from.y;
+        const azimuth = dx > 0 ? 135 : dx < 0 ? 315 : dy > 0 ? 225 : 45;
+        const frame = this.sceneryFrame(asset, azimuth);
+        const texture = `blender-sprite-${route.asset}${frame.keySuffix}`;
+        if (!this.textures.exists(texture)) continue;
+        const center = gridToScreen(footprintCenter(pose.cell, asset.footprint), this.layout);
+        const image =
+          this.movingVehicleSprites.get(route.id) ?? this.add.image(center.x, center.y, texture);
+        this.movingVehicleSprites.set(route.id, image);
+        image
+          .setTexture(texture)
+          .setPosition(center.x, center.y)
+          .setOrigin(frame.pivot.x, frame.pivot.y)
+          .setScale(spriteScaleFor(frame, this.layout.tileWidth) * 0.88)
+          .setDepth(depthForAsset(pose.cell, asset.footprint))
+          .setVisible(this.isInViewport(center.x, center.y, view, 128));
+        continue;
+      }
+      const actor = this.ambientActorById.get(route.id);
+      if (!actor || !this.characterTextureCache) continue;
+      const character = actorCharacterFor(
+        ASSETS_BLENDER,
+        actor.character,
+        actor.id,
+        "actorClass" in actor && typeof actor.actorClass === "string"
+          ? actor.actorClass
+          : undefined,
+      );
+      const asset = ASSETS_BLENDER.characters[character];
+      if (!asset) continue;
+      const direction =
+        pose.to.x > pose.from.x ? 1 : pose.to.x < pose.from.x ? 3 : pose.to.y > pose.from.y ? 0 : 2;
+      const animation = pose.moving ? "walk" : "idle";
+      const clip = asset.animations[animation];
+      const slot = crewAnimationSlot(
+        this.ambientElapsedMs,
+        clip.frameDurationMs,
+        framesPerDirection(asset, animation),
+      );
+      const frame = this.characterTextureCache.getFrame(character, animation, direction, slot);
+      if (!frame) {
+        void this.characterTextureCache
+          .ensure(ASSETS_BLENDER, character, animation, direction)
+          .catch(() => undefined);
+        continue;
+      }
+      const center = gridToScreen(pose.cell, this.layout);
+      const image =
+        this.ambientActorSprites.get(route.id) ?? this.add.image(center.x, center.y, frame.key);
+      this.ambientActorSprites.set(route.id, image);
+      image
+        .setTexture(frame.key)
+        .setPosition(center.x, center.y)
+        .setOrigin(frame.calibration.originX, frame.calibration.originY)
+        .setScale(frame.calibration.scale)
+        .setDepth(depthForAsset(pose.cell, { width: 1, height: 1 }))
+        .setVisible(this.isInViewport(center.x, center.y, view, 96));
+    }
+  }
+
   private screenOffsetTowardRoad(edge: "n" | "e" | "s" | "w", cells: number): ScreenPoint {
     const delta =
       edge === "n"
@@ -1560,6 +1709,9 @@ export class IsometricSpikeScene extends Phaser.Scene {
       sprite.setVisible(this.isInViewport(sprite.x, sprite.y, view, 96));
     }
     for (const sprite of this.parkedVehicleSprites.values()) {
+      sprite.setVisible(this.isInViewport(sprite.x, sprite.y, view, 128));
+    }
+    for (const sprite of this.movingVehicleSprites.values()) {
       sprite.setVisible(this.isInViewport(sprite.x, sprite.y, view, 128));
     }
     for (const entry of this.crewSprites.values()) {

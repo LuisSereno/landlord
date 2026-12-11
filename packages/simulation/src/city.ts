@@ -31,6 +31,7 @@ import {
 import { generateDistrictFromProfile, type GeneratedDistrict } from "./district-generator";
 import { MUNICIPALITY_ORGANIZATION_ID, BUILDING_DEFINITIONS } from "./game-data";
 import { hasActionableSiteForDefinition } from "./market-actionability";
+import { municipalProgramForProfile, type MunicipalProgramEntry } from "./municipal-program";
 
 /**
  * City layer of V.d (D-088).
@@ -130,6 +131,24 @@ const CITY_SLOTS: readonly CitySlotDefinition[] = [
 ];
 
 export const CITY_PROFILES: Record<string, CityProfileDefinition> = {
+  ciudad_del_umbral_barrio_v1: {
+    id: parseCityProfileId("ciudad_del_umbral_barrio_v1"),
+    name: "Barrio del Umbral",
+    rows: 2,
+    slots: [CITY_SLOTS[3]!],
+    gatewayConnectionCost: 4,
+  },
+  ciudad_del_umbral_tres_barrios_v1: {
+    id: parseCityProfileId("ciudad_del_umbral_tres_barrios_v1"),
+    name: "Tres Barrios del Umbral",
+    rows: 2,
+    slots: [
+      CITY_SLOTS[3]!,
+      { ...CITY_SLOTS[8]!, slotX: 1, slotY: 1, districtName: "Patios Centrales" },
+      CITY_SLOTS[5]!,
+    ],
+    gatewayConnectionCost: 4,
+  },
   ciudad_del_umbral_compacta_v1: {
     id: parseCityProfileId("ciudad_del_umbral_compacta_v1"),
     name: "Villa del Umbral",
@@ -166,6 +185,48 @@ export const CITY_PROFILES: Record<string, CityProfileDefinition> = {
 export const CITY_PROFILE_IDS: readonly string[] = Object.keys(CITY_PROFILES).sort((left, right) =>
   left.localeCompare(right),
 );
+
+/** Compact cities must retain the full set of civic functions despite omitting the civic district. */
+function municipalProgramForCitySlot(
+  cityProfileId: CityProfileId,
+  districtProfileId: string,
+): readonly MunicipalProgramEntry[] | undefined {
+  if (districtProfileId !== "barrio_del_umbral") return undefined;
+  const isOne = cityProfileId === "ciudad_del_umbral_barrio_v1";
+  const isThree = cityProfileId === "ciudad_del_umbral_tres_barrios_v1";
+  if (!isOne && !isThree) return undefined;
+  const additions: MunicipalProgramEntry[] = [
+    {
+      id: "compact_town_hall",
+      kind: "facility",
+      facilityKind: "town_hall",
+      buildingType: "town_hall",
+    },
+    { id: "compact_plaza", kind: "public_space", publicSpaceKind: "plaza" },
+  ];
+  if (isOne)
+    additions.push(
+      {
+        id: "compact_police",
+        kind: "facility",
+        facilityKind: "police_station",
+        buildingType: "police_station",
+      },
+      {
+        id: "compact_fire",
+        kind: "facility",
+        facilityKind: "fire_station",
+        buildingType: "fire_station",
+      },
+      {
+        id: "compact_market",
+        kind: "facility",
+        facilityKind: "market",
+        buildingType: "market_hall",
+      },
+    );
+  return [...additions, ...municipalProgramForProfile(districtProfileId)];
+}
 
 export function resolveCityProfile(
   profileId: CityProfileId = DEFAULT_CITY_PROFILE_ID,
@@ -311,9 +372,17 @@ export type GatewayCandidate = {
 export function gatewayCellsByDistrict(
   columns: number = CITY_LAYOUT.columns,
   rows: number = CITY_LAYOUT.rows,
+  slots?: readonly CitySlotDefinition[],
 ): ReadonlyMap<DistrictId, GridCell[]> {
   const result = new Map<DistrictId, GridCell[]>();
+  const valid = slots && new Set(slots.map((slot) => `${slot.slotX},${slot.slotY}`));
   for (const pair of adjacentPairs(columns, rows)) {
+    if (
+      valid &&
+      (!valid.has(`${pair.slotX},${pair.slotY}`) ||
+        !valid.has(`${pair.neighbourSlotX},${pair.neighbourSlotY}`))
+    )
+      continue;
     const leftId = districtIdForSlot(pair.slotX, pair.slotY, columns);
     const rightId = districtIdForSlot(pair.neighbourSlotX, pair.neighbourSlotY, columns);
     const left = result.get(leftId) ?? [];
@@ -357,18 +426,23 @@ export function deriveGateways(
   districts: ReadonlyMap<DistrictId, GeneratedDistrictState>,
   rows: number = CITY_LAYOUT.rows,
 ): readonly GatewayCandidate[] {
-  void districts;
-  return adjacentPairs(CITY_LAYOUT.columns, rows).map((pair) => {
-    const leftId = districtIdForSlot(pair.slotX, pair.slotY);
-    const rightId = districtIdForSlot(pair.neighbourSlotX, pair.neighbourSlotY);
-    return {
-      pair,
-      leftId,
-      leftCell: gatewayCellForSide(pair.side),
-      rightId,
-      rightCell: gatewayCellForSide(pair.neighbourSide),
-    };
-  });
+  return adjacentPairs(CITY_LAYOUT.columns, rows)
+    .filter(
+      (pair) =>
+        districts.has(districtIdForSlot(pair.slotX, pair.slotY)) &&
+        districts.has(districtIdForSlot(pair.neighbourSlotX, pair.neighbourSlotY)),
+    )
+    .map((pair) => {
+      const leftId = districtIdForSlot(pair.slotX, pair.slotY);
+      const rightId = districtIdForSlot(pair.neighbourSlotX, pair.neighbourSlotY);
+      return {
+        pair,
+        leftId,
+        leftCell: gatewayCellForSide(pair.side),
+        rightId,
+        rightCell: gatewayCellForSide(pair.neighbourSide),
+      };
+    });
 }
 
 export function gatewayRoadSegmentIds(
@@ -439,7 +513,11 @@ export function createCity(options: {
   const profile = resolveCityProfile(options.profileId);
   const districts = new Map<DistrictId, GeneratedDistrictState>();
   const cityId = parseCityId("city_00000001");
-  const gatewaysByDistrict = gatewayCellsByDistrict(CITY_LAYOUT.columns, profile.rows);
+  const gatewaysByDistrict = gatewayCellsByDistrict(
+    CITY_LAYOUT.columns,
+    profile.rows,
+    profile.slots,
+  );
 
   for (const slot of canonicalSlots(profile)) {
     const districtProfile: DistrictProfile = resolveDistrictProfile(slot.districtProfileId);
@@ -451,6 +529,13 @@ export function createCity(options: {
       districtProfileId: districtProfile.id,
     });
     const districtId = districtIdForSlot(slot.slotX, slot.slotY);
+    const municipalProgram = municipalProgramForCitySlot(profile.id, districtProfile.id);
+    const requiredPrivateBuildingTypes =
+      districtProfile.id === "barrio_del_umbral"
+        ? Object.values(BUILDING_DEFINITIONS)
+            .filter((definition) => !definition.municipal)
+            .map((definition) => definition.type)
+        : undefined;
     const generated = generateDistrictFromProfile(districtProfile, districtSeed, {
       districtId,
       parcelIdOrdinal: parcelIdOrdinalForSlot(slot.slotX, slot.slotY),
@@ -458,6 +543,8 @@ export function createCity(options: {
       facilityIdOrdinal: slotOrdinal(slot.slotX, slot.slotY) * 1_000,
       gatewayCells: gatewaysByDistrict.get(districtId) ?? [],
       cityId,
+      ...(municipalProgram ? { municipalProgram } : {}),
+      ...(requiredPrivateBuildingTypes ? { requiredPrivateBuildingTypes } : {}),
     });
     districts.set(districtId, toDistrictState(slot, generated));
   }
@@ -555,7 +642,10 @@ export function createCity(options: {
     connections,
     rosterSlots: {
       player: { ...CITY_ROSTER_SLOTS.player },
-      rival: { ...CITY_ROSTER_SLOTS.rival },
+      rival:
+        profile.slots.length === 1
+          ? { ...CITY_ROSTER_SLOTS.player }
+          : { ...CITY_ROSTER_SLOTS.rival },
     },
   };
 }

@@ -2,6 +2,8 @@ import { useEffect, useState, type ChangeEvent } from "react";
 import { parseSnapshotV3, type SnapshotV3 } from "@landlord/shared";
 import { createIndexedDbPersistence, type SnapshotSlot } from "../persistence/indexed-db";
 import type { GameSession } from "../session/use-game-session";
+import { IllustratedIcon, type IllustratedIconName } from "./illustrated-assets";
+import { HelpTooltip } from "./help";
 
 type Setup = {
   seed: number;
@@ -11,23 +13,45 @@ type Setup = {
 };
 const DEFAULT: Setup = {
   seed: 1,
-  cityProfileId: "ciudad_del_umbral_compacta_v1",
+  cityProfileId: "ciudad_del_umbral_barrio_v1",
   initialCash: 12000,
   rivalStrategy: "conservative",
 };
 const CITY_SIZES = [
   {
+    id: "ciudad_del_umbral_barrio_v1",
+    name: "Exprés",
+    districts: 1,
+    detail: "Partida exprés",
+    icon: "distrito",
+  },
+  {
+    id: "ciudad_del_umbral_tres_barrios_v1",
+    name: "Pueblo",
+    districts: 3,
+    detail: "Ciudad pequeña",
+    icon: "ciudad",
+  },
+  {
     id: "ciudad_del_umbral_compacta_v1",
     name: "Villa",
     districts: 6,
     detail: "Para partidas ágiles",
+    icon: "distrito",
   },
-  { id: "ciudad_del_umbral_v1", name: "Ciudad", districts: 9, detail: "Equilibrio clásico" },
+  {
+    id: "ciudad_del_umbral_v1",
+    name: "Ciudad",
+    districts: 9,
+    detail: "Equilibrio clásico",
+    icon: "ciudad",
+  },
   {
     id: "ciudad_del_umbral_extensa_v1",
     name: "Metrópolis",
     districts: 12,
     detail: "Más barrios y expansión",
+    icon: "mapa",
   },
 ] as const;
 
@@ -94,94 +118,141 @@ export function StartMenu({ session }: { session: GameSession }) {
       <div className="start-backdrop" aria-hidden="true" />
       <section className="start-card" aria-label="Configurar partida">
         <header className="start-heading">
-          <span className="start-kicker">LANDLORD · NUEVA PARTIDA</span>
-          <h1>Tu ciudad empieza aquí</h1>
-          <p>Elige la escala y tus recursos. La partida comienza cuando pulses iniciar.</p>
+          <div className="start-heading-copy">
+            <span className="start-kicker">LANDLORD · NUEVA PARTIDA</span>
+            <h1>Tu ciudad empieza aquí</h1>
+            <p>Elige la escala y tus recursos. La partida comienza cuando pulses iniciar.</p>
+          </div>
+          <div className="start-heading-logo" aria-label="Landlord">
+            <IllustratedIcon name="ciudad" size={96} decorative />
+            <span>LANDLORD</span>
+          </div>
         </header>
         <div className="start-content">
           <section aria-labelledby="start-city-title">
-            <h2 id="start-city-title">Tamaño de ciudad</h2>
+            <h2 id="start-city-title" className="start-section-title">
+              <IllustratedIcon name="ciudad" size={28} /> Tamaño de ciudad{" "}
+              <HelpTooltip topic="setup_city_size" />
+            </h2>
             <div className="start-size-grid">
               {CITY_SIZES.map((size) => (
-                <button
-                  key={size.id}
-                  type="button"
-                  className={`start-option ${setup.cityProfileId === size.id ? "start-option-selected" : ""}`}
-                  aria-pressed={setup.cityProfileId === size.id}
-                  onClick={() => setSetup({ ...setup, cityProfileId: size.id })}
-                >
-                  <strong>{size.name}</strong>
-                  <span>{size.districts} distritos</span>
-                  <small>{size.detail}</small>
-                </button>
+                <div className="start-choice" key={size.id}>
+                  <button
+                    type="button"
+                    className={`start-option ${setup.cityProfileId === size.id ? "start-option-selected" : ""}`}
+                    aria-pressed={setup.cityProfileId === size.id}
+                    onClick={() => setSetup({ ...setup, cityProfileId: size.id })}
+                  >
+                    <IllustratedIcon name={size.icon as IllustratedIconName} size={38} />
+                    <strong>{size.name}</strong>
+                    <span>
+                      {size.districts} {size.districts === 1 ? "barrio" : "barrios"}
+                    </span>
+                    <small>{size.detail}</small>
+                  </button>
+                </div>
               ))}
             </div>
           </section>
-          <div className="start-fields">
-            <label>
-              Dinero inicial <span>u.</span>
-              <input
-                type="number"
-                min="1000"
-                max="100000"
-                step="1000"
-                value={setup.initialCash}
-                onChange={(event) =>
-                  setSetup({ ...setup, initialCash: Number(event.target.value) })
-                }
-              />
-            </label>
-            <label>
-              Semilla de ciudad <span>repite el mismo mapa</span>
-              <input
-                type="number"
-                min="0"
-                max="4294967295"
-                step="1"
-                value={setup.seed}
-                onChange={(event) => setSetup({ ...setup, seed: Number(event.target.value) })}
-              />
-            </label>
-          </div>
+          <section aria-labelledby="start-resources-title">
+            <h2 id="start-resources-title" className="start-section-title">
+              <IllustratedIcon name="dinero" size={28} /> Recursos y mapa
+              <HelpTooltip topic="setup_resources" />
+            </h2>
+            <div className="start-fields">
+              <div className="start-field">
+                <div className="start-field-heading">
+                  <label htmlFor="start-cash">
+                    <IllustratedIcon name="dinero" size={24} /> Dinero inicial <span>u.</span>
+                  </label>
+                </div>
+                <input
+                  id="start-cash"
+                  type="number"
+                  min="1000"
+                  max="100000"
+                  step="1000"
+                  value={setup.initialCash}
+                  onChange={(event) =>
+                    setSetup({ ...setup, initialCash: Number(event.target.value) })
+                  }
+                />
+              </div>
+              <div className="start-field">
+                <div className="start-field-heading">
+                  <label htmlFor="start-seed">
+                    <IllustratedIcon name="mapa" size={24} /> Semilla de ciudad{" "}
+                    <span>repite el mismo mapa</span>
+                  </label>
+                </div>
+                <input
+                  id="start-seed"
+                  type="number"
+                  min="0"
+                  max="4294967295"
+                  step="1"
+                  value={setup.seed}
+                  onChange={(event) => setSetup({ ...setup, seed: Number(event.target.value) })}
+                />
+              </div>
+            </div>
+          </section>
           <section className="start-rival" aria-labelledby="start-rival-title">
-            <h2 id="start-rival-title">Competencia</h2>
+            <h2 id="start-rival-title" className="start-section-title">
+              <IllustratedIcon name="propiedades" size={28} /> Competencia{" "}
+              <HelpTooltip topic="setup_competition" />
+            </h2>
             <div className="start-rival-options">
-              <button
-                type="button"
-                className={
-                  setup.rivalStrategy === "conservative"
-                    ? "start-option start-option-selected"
-                    : "start-option"
-                }
-                aria-pressed={setup.rivalStrategy === "conservative"}
-                onClick={() => setSetup({ ...setup, rivalStrategy: "conservative" })}
-              >
-                Prudente <small>El rival crece con cautela</small>
-              </button>
-              <button
-                type="button"
-                className={
-                  setup.rivalStrategy === "expansionist"
-                    ? "start-option start-option-selected"
-                    : "start-option"
-                }
-                aria-pressed={setup.rivalStrategy === "expansionist"}
-                onClick={() => setSetup({ ...setup, rivalStrategy: "expansionist" })}
-              >
-                Expansiva <small>Más presión por el suelo</small>
-              </button>
+              <div className="start-choice">
+                <button
+                  type="button"
+                  className={
+                    setup.rivalStrategy === "conservative"
+                      ? "start-option start-option-selected"
+                      : "start-option"
+                  }
+                  aria-pressed={setup.rivalStrategy === "conservative"}
+                  onClick={() => setSetup({ ...setup, rivalStrategy: "conservative" })}
+                >
+                  <IllustratedIcon name="cartera" size={28} /> Prudente{" "}
+                  <small>El rival crece con cautela</small>
+                </button>
+              </div>
+              <div className="start-choice">
+                <button
+                  type="button"
+                  className={
+                    setup.rivalStrategy === "expansionist"
+                      ? "start-option start-option-selected"
+                      : "start-option"
+                  }
+                  aria-pressed={setup.rivalStrategy === "expansionist"}
+                  onClick={() => setSetup({ ...setup, rivalStrategy: "expansionist" })}
+                >
+                  <IllustratedIcon name="comprar" size={28} /> Expansiva{" "}
+                  <small>Más presión por el suelo</small>
+                </button>
+              </div>
             </div>
           </section>
           <section className="start-saves" aria-labelledby="start-saves-title">
-            <h2 id="start-saves-title">Continuar o reutilizar una partida</h2>
-            <label className="start-file">
-              Importar partida descargada{" "}
+            <h2 id="start-saves-title" className="start-section-title">
+              <IllustratedIcon name="guardar" size={28} /> Continuar o reutilizar una partida{" "}
+              <HelpTooltip topic="setup_continue" />
+            </h2>
+            <div className="start-file">
+              <div className="start-file-title">
+                <label htmlFor="start-file-input">
+                  <IllustratedIcon name="cargar" size={24} /> Importar partida descargada
+                </label>
+              </div>
               <input
+                id="start-file-input"
                 type="file"
                 accept=".json,application/json"
                 onChange={(event) => void importFile(event)}
               />
-            </label>
+            </div>
             {imported ? (
               <div className="start-save-row">
                 <span>
@@ -244,32 +315,38 @@ export function StartMenu({ session }: { session: GameSession }) {
           </p>
         ) : null}
         <footer className="start-actions">
-          <button
-            type="button"
-            className="start-quick"
-            disabled={busy || !session.client}
-            onClick={() => void run(() => session.startGame(DEFAULT))}
-          >
-            Inicio rápido
-          </button>
-          <button
-            type="button"
-            className="start-primary"
-            disabled={
-              busy ||
-              !session.client ||
-              !Number.isInteger(setup.seed) ||
-              setup.seed < 0 ||
-              setup.seed > 4294967295 ||
-              !Number.isInteger(setup.initialCash) ||
-              setup.initialCash < 1000 ||
-              setup.initialCash > 100000 ||
-              !CITY_SIZES.some((size) => size.id === setup.cityProfileId)
-            }
-            onClick={() => void run(() => session.startGame(setup))}
-          >
-            Iniciar partida
-          </button>
+          <div className="start-action-wrap">
+            <button
+              type="button"
+              className="start-quick"
+              disabled={busy || !session.client}
+              onClick={() => void run(() => session.startGame(DEFAULT))}
+            >
+              <IllustratedIcon name="play" size={20} />
+              Inicio rápido
+            </button>
+          </div>
+          <div className="start-action-wrap">
+            <button
+              type="button"
+              className="start-primary"
+              disabled={
+                busy ||
+                !session.client ||
+                !Number.isInteger(setup.seed) ||
+                setup.seed < 0 ||
+                setup.seed > 4294967295 ||
+                !Number.isInteger(setup.initialCash) ||
+                setup.initialCash < 1000 ||
+                setup.initialCash > 100000 ||
+                !CITY_SIZES.some((size) => size.id === setup.cityProfileId)
+              }
+              onClick={() => void run(() => session.startGame(setup))}
+            >
+              <IllustratedIcon name="ciudad" size={20} />
+              Iniciar partida
+            </button>
+          </div>
         </footer>
       </section>
     </main>

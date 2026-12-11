@@ -64,6 +64,14 @@ export function updateIsometricProjection(game: Phaser.Game, projection: ViewPro
   mountedScenes.get(game)?.setProjection(projection);
 }
 
+export function setIsometricAmbientClock(
+  game: Phaser.Game,
+  runState: "paused" | "running",
+  speed: 1 | 2 | 4 | 8 | 16,
+): void {
+  mountedScenes.get(game)?.setAmbientClock(runState, speed);
+}
+
 export function setIsometricVisualMood(game: Phaser.Game, mood: "day" | "night"): void {
   mountedScenes.get(game)?.setVisualMood(mood);
 }

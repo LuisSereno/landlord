@@ -50,7 +50,7 @@ nombre del test.
 
 | Test exacto | Evidencia de esta corrida | Clasificación / causa |
 |---|---|---|
-| `building-reference-lifecycle.test.ts` — `libera al técnico y borra el backlog en el mismo tick del desescombro` | Esperaba `null`, recibió `{ kind: 'return_to_base' }` | Baseline según D-113; causa concreta abierta. El resultado actual incluye el comportamiento de retorno a base. |
+| `building-reference-lifecycle.test.ts` — `libera al técnico y borra el backlog en el mismo tick del desescombro` | Esperaba `null`, recibió `{ kind: 'return_to_base' }` | FASE 01 confirmó expectativa S0.5 obsoleta tras D-110: se elimina la orden de mantenimiento y el técnico regresa a su sede. El test se ajustó en `01-baseline-failures.md`; no era un defecto del motor. |
 | `canonical-state.test.ts` — `es idéntico antes y después de guardar y cargar` | Diferencia en el estado serializado | Baseline según D-113; causa de divergencia abierta. |
 | `canonical-state.test.ts` — `guardar corriendo a 4x y cargar sigue siendo canónicamente idéntico` | Diferencia en el estado serializado | Baseline según D-113; causa de divergencia abierta. |
 | `canonical-state.test.ts` — `el estado restaurado continúa de forma determinista` | Diferencia en el estado serializado | Baseline según D-113; causa de divergencia abierta. |
@@ -87,8 +87,9 @@ segunda corrida completa porque la primera tardó casi 20 minutos.
   `git status` no mostró fixtures versionadas modificadas.
 - Los estados principales se crean en los cuerpos/helpers de test; la búsqueda no encontró una
   fixture de simulación global mutable compartida que explique por sí misma estos fallos.
-- No se repitieron suites en orden inverso. La dependencia del orden no queda demostrada ni descartada;
-  FASE 01 debe ejecutar los grupos que comparta causa en órdenes distintos.
+- En FASE 01 se ejecutaron los dos archivos afectados por el contrato de retorno en ambos órdenes;
+  los cuatro casos seleccionados pasaron en las dos ejecuciones. La suite completa de ciclo de vida
+  pasó también. Esto descarta interferencia para ese grupo acotado, no para el resto de fallos.
 
 ## Lint: archivos con errores
 

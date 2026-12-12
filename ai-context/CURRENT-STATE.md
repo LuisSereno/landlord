@@ -13,8 +13,13 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - D-113 (cadencia/coalescencia Worker/UI), `ReleaseCrew`, `SetProductionPaused` y cierre de campaña
   pasan sus pruebas focalizadas. El test completo tardó casi 20 min; benchmark, balance y navegador
   real siguen separados y sin ejecutar en FASE 00.
-- Siguiente paso: FASE 01, aislar una causa raíz de los fallos históricos y comprobarla en órdenes
-  distintos. No iniciar automáticamente.
+- FASE 01 aisló una expectativa S0.5 obsoleta tras D-110: al liberar mantenimiento, el agente debe
+  regresar a su sede. El test ahora comprueba `return_to_base` y `returningToBase`; no cambian reglas
+  del motor. Los siete tests de ciclo de vida pasan y los archivos del contrato de retorno pasan en
+  ambos órdenes para los casos seleccionados.
+- Los otros 21 fallos de FASE 00 siguen abiertos e individualizados en la matriz; no se alteraron
+  fixtures ni digests. Evidencia en
+  [acta FASE 01](../docs/execution/phase-4/wp-gameplay-stability/01-baseline-failures.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

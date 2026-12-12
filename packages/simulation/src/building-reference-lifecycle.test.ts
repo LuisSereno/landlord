@@ -196,8 +196,9 @@ describe("V.d-UX.S · referencias vivas por edificio al desaparecer el inmueble"
     expect(technician.task).toBeNull();
     clearRuin(state, target, "clear-run");
     expect(state.phase2.maintenance.backlogByBuildingId[target]).toBeUndefined();
-    expect(technician.task).toBeNull();
-    expect(technician.state).toBe("idle");
+    /** D-110 convierte la orden liberada en un regreso operativo a la sede. */
+    expect(technician.task).toEqual({ kind: "return_to_base" });
+    expect(technician.returningToBase).toBe(true);
   });
 
   it("el backlog huérfano no infla la deuda agregada, pero se elimina del estado", () => {

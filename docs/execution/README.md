@@ -39,6 +39,7 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-1/gate-1-review-2026-10-20.md](phase-1/gate-1-review-2026-10-20.md) | Auditoría y decisión REWORK de Gate 1 |
 | Acta | [phase-2/gate-2-review-2026-10-23.md](phase-2/gate-2-review-2026-10-23.md) | Revisión de Gate 2; WP2.14 queda cerrado por su informe de cierre |
 | Acta | [phase-4/wp-gameplay-stability/00-baseline.md](phase-4/wp-gameplay-stability/00-baseline.md) | FASE 00: baseline técnico de simulación, Worker/UI y suite (2026-12-12) |
+| Acta | [phase-4/wp-gameplay-stability/01-baseline-failures.md](phase-4/wp-gameplay-stability/01-baseline-failures.md) | FASE 01: clasificación inicial y corrección de expectativa obsoleta tras D-110 (2026-12-12) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

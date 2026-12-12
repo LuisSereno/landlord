@@ -525,8 +525,9 @@ describe("Gate 2 product loop", () => {
         (site) => site.repairBuildingId === buildingId,
       )?.repairBuildingId,
     ).toBe(buildingId);
-
-    advanceToTick(state, state.clock.tick + 48 * 50);
+    // La reparación requiere 48 horas productivas. La fixture suele comenzar a mitad de hora;
+    // damos margen hasta el siguiente ciclo horario para no asumir alineación del calendario.
+    advanceToTick(state, state.clock.tick + 50 * 50);
     expect(state.phase2.buildings.get(buildingId)?.condition).toBe(100);
     expect(
       [...state.phase2.constructionSites.values()].some(

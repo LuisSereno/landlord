@@ -3,6 +3,10 @@ import {
   parseCommandId,
   parseMoney,
   parsePersonId,
+  parseCityProfileId,
+  parseOrganizationId,
+  type CityProfileId,
+  type FactionProfileId,
   type AutomationFinanceMode,
   type AutomationPropertyMode,
   type BuildingDefinition,
@@ -24,6 +28,7 @@ import {
   BUILDING_DEFINITIONS,
   GAME_DAY_TICKS,
   GAME_MONTH_TICKS,
+  RIVAL_ORGANIZATION_ID,
   PLAYER_ORGANIZATION_ID,
   calculateTax,
   effectiveTaxRateBps,
@@ -31,6 +36,7 @@ import {
 import { effectiveMarketPriceFor, materialCostModifierPercentFor } from "./macro-events";
 import { createInitialState, type GameState } from "./state";
 import { advanceProductSystems } from "./systems";
+import { calculateOrganizationValuation } from "./valuation";
 
 const environment = globalThis as typeof globalThis & {
   process?: { env?: Record<string, string | undefined> };
@@ -373,6 +379,8 @@ function runGrowthRoutine(state: GameState, send: CommandSender): void {
 type PlayableOutcome = {
   strategy: StrategyId;
   seed: number;
+  cityProfileId: string;
+  rivalStrategy: FactionProfileId;
   playerCash: number;
   /** Deuda viva de la organización del jugador; `metrics.debt` suma la de todo el distrito. */
   playerDebt: number;
@@ -380,12 +388,97 @@ type PlayableOutcome = {
   playerParcels: number;
   playerBuildings: number;
   playerAssetBookValue: number;
+  playerMetrics: OrganizationCampaignMetrics;
+  rivalMetrics: OrganizationCampaignMetrics;
   acceptedCommands: number;
   rejectedCommands: number;
   audit: CommandAudit;
   metrics: BalanceMetrics;
   violations: string[];
 };
+
+type OrganizationCampaignMetrics = {
+  equity: number;
+  cash: number;
+  parcels: number;
+  buildings: number;
+  occupiedUnits: number;
+  vacantUnits: number;
+  rentalIncome: number;
+  monthsWithoutRent: number;
+  outstandingDebt: number;
+  defaultedLoans: number;
+  productionFacilities: number;
+  rejectedDecisions: number;
+  economicInactivityAtClose: boolean;
+};
+
+function campaignOrganizationMetrics(
+  state: GameState,
+  organizationId: ReturnType<typeof parseOrganizationId>,
+  months: number,
+  rejectedDecisions: number,
+): OrganizationCampaignMetrics {
+  const valuation = calculateOrganizationValuation(state, organizationId);
+  const buildings = [...state.phase2.buildings.values()].filter(
+    (building) => building.ownerOrganizationId === organizationId,
+  );
+  const occupiedUnits = buildings.reduce((total, building) => total + building.tenantIds.length, 0);
+  const vacantUnits = buildings
+    .filter((building) => building.state === "operational")
+    .reduce(
+      (total, building) =>
+        total +
+        Math.max(0, BUILDING_DEFINITIONS[building.type].capacity - building.tenantIds.length),
+      0,
+    );
+  const monthlyRent = Array.from({ length: months }, (_, month) =>
+    state.phase2.transactions
+      .filter(
+        (transaction) =>
+          transaction.organizationId === organizationId &&
+          transaction.cause === "rent_collection" &&
+          transaction.direction === "credit" &&
+          transaction.tick > month * GAME_MONTH_TICKS &&
+          transaction.tick <= (month + 1) * GAME_MONTH_TICKS,
+      )
+      .reduce((total, transaction) => total + transaction.amount, 0),
+  );
+  const loans = [...state.phase2.loans.values()].filter(
+    (loan) => loan.borrowerOrganizationId === organizationId,
+  );
+  const rejected =
+    rejectedDecisions ||
+    (organizationId === RIVAL_ORGANIZATION_ID ? state.phase2.rivalAi.memory.lossCount : 0);
+  return {
+    equity: valuation.equity,
+    cash: valuation.cash,
+    parcels: [...state.phase2.parcels.values()].filter(
+      (parcel) => parcel.ownerOrganizationId === organizationId,
+    ).length,
+    buildings: buildings.length,
+    occupiedUnits,
+    vacantUnits,
+    rentalIncome: monthlyRent.reduce((total, income) => total + income, 0),
+    monthsWithoutRent: monthlyRent.filter((income) => income === 0).length,
+    outstandingDebt: loans
+      .filter((loan) => loan.status === "active" || loan.status === "delinquent")
+      .reduce((total, loan) => total + loan.outstandingPrincipal, 0),
+    defaultedLoans: loans.filter((loan) => loan.status === "defaulted").length,
+    productionFacilities: [...state.phase2.facilities.values()].filter(
+      (facility) => facility.ownerOrganizationId === organizationId,
+    ).length,
+    rejectedDecisions: rejected,
+    economicInactivityAtClose:
+      monthlyRent.at(-1) === 0 &&
+      !state.phase2.transactions.some(
+        (transaction) =>
+          transaction.organizationId === organizationId &&
+          transaction.tick > Math.max(0, months - 1) * GAME_MONTH_TICKS &&
+          transaction.tick <= state.clock.tick,
+      ),
+  };
+}
 
 function acceptedTotal(audit: CommandAudit): number {
   return Object.values(audit).reduce((total, tally) => total + tally.accepted, 0);
@@ -403,8 +496,9 @@ function runPlayableCampaign(
   strategy: StrategyDefinition,
   seed: number,
   months: number,
+  options: { cityProfileId?: CityProfileId; rivalStrategy?: FactionProfileId } = {},
 ): PlayableOutcome {
-  const state = createInitialState(seed);
+  const state = createInitialState(seed, options);
   const audit: CommandAudit = {};
   const send = createCommandSender(state, `playable-${strategy.id}-${seed}`, audit);
   send.setMaintenancePolicy(strategy.maintenance);
@@ -425,12 +519,26 @@ function runPlayableCampaign(
   return {
     strategy: strategy.id,
     seed,
+    cityProfileId: state.world.city.generation.profileId,
+    rivalStrategy: state.phase2.rivalAi.strategyProfile,
     playerCash: playerCash(state),
     playerDebt: player?.debt ?? 0,
     worldParcelCount: state.phase2.parcels.size,
     playerParcels: player?.parcels ?? 0,
     playerBuildings: player?.buildings ?? 0,
     playerAssetBookValue: playerAssetBookValue(state),
+    playerMetrics: campaignOrganizationMetrics(
+      state,
+      PLAYER_ORGANIZATION_ID,
+      months,
+      rejectedTotal(audit),
+    ),
+    rivalMetrics: campaignOrganizationMetrics(
+      state,
+      RIVAL_ORGANIZATION_ID,
+      months,
+      state.phase2.rivalAi.memory.lossCount,
+    ),
     acceptedCommands: acceptedTotal(audit),
     rejectedCommands: rejectedTotal(audit),
     audit,
@@ -541,5 +649,134 @@ describe("Balance jugable (revisión de WP4.14)", () => {
       );
     },
     3_600_000,
+  );
+
+  it.skipIf(environment.process?.env?.PLAYABLE_COMPETITIVENESS_MATRIX !== "1")(
+    "competitiveness matrix: one, three and nine districts across seeds and rival profiles",
+    () => {
+      const cities = [
+        { id: parseCityProfileId("ciudad_del_umbral_barrio_v1"), districts: 1 },
+        { id: parseCityProfileId("ciudad_del_umbral_tres_barrios_v1"), districts: 3 },
+        { id: parseCityProfileId("ciudad_del_umbral_v1"), districts: 9 },
+      ] as const;
+      const seeds = [1, 2, 3, 4] as const;
+      const rivalProfiles: readonly FactionProfileId[] = ["conservative", "expansionist"];
+      const playerStrategies = STRATEGIES;
+      const months = 6;
+      const outcomes = cities.flatMap((city) =>
+        seeds.flatMap((seed) =>
+          rivalProfiles.flatMap((rivalStrategy) =>
+            playerStrategies.map((strategy) =>
+              runPlayableCampaign(strategy, seed, months, {
+                cityProfileId: city.id,
+                rivalStrategy,
+              }),
+            ),
+          ),
+        ),
+      );
+      for (const outcome of outcomes)
+        expect(outcome.violations, `${outcome.cityProfileId}:${outcome.seed}`).toEqual([]);
+
+      const strategyMatches = cities.flatMap((city) =>
+        seeds.flatMap((seed) =>
+          rivalProfiles.map((rivalStrategy) => {
+            const pair = outcomes.filter(
+              (outcome) =>
+                outcome.cityProfileId === city.id &&
+                outcome.seed === seed &&
+                outcome.rivalStrategy === rivalStrategy,
+            );
+            const ranked = [...pair].sort(
+              (left, right) =>
+                right.playerMetrics.equity - left.playerMetrics.equity ||
+                left.strategy.localeCompare(right.strategy),
+            );
+            return {
+              cityProfileId: city.id,
+              districts: city.districts,
+              seed,
+              rivalStrategy,
+              winner: ranked[0]!.strategy,
+              equityByPlayerStrategy: Object.fromEntries(
+                pair.map((outcome) => [outcome.strategy, outcome.playerMetrics.equity]),
+              ),
+            };
+          }),
+        ),
+      );
+      const strategyWins = Object.fromEntries(
+        playerStrategies.map((strategy) => [
+          strategy.id,
+          strategyMatches.filter((match) => match.winner === strategy.id).length,
+        ]),
+      );
+      const rivalProfileDeltas = cities.flatMap((city) =>
+        seeds.flatMap((seed) =>
+          playerStrategies.map((strategy) => {
+            const conservative = outcomes.find(
+              (outcome) =>
+                outcome.cityProfileId === city.id &&
+                outcome.seed === seed &&
+                outcome.rivalStrategy === "conservative" &&
+                outcome.strategy === strategy.id,
+            )!;
+            const expansionist = outcomes.find(
+              (outcome) =>
+                outcome.cityProfileId === city.id &&
+                outcome.seed === seed &&
+                outcome.rivalStrategy === "expansionist" &&
+                outcome.strategy === strategy.id,
+            )!;
+            return {
+              cityProfileId: city.id,
+              districts: city.districts,
+              seed,
+              playerStrategy: strategy.id,
+              rivalEquityDelta: expansionist.rivalMetrics.equity - conservative.rivalMetrics.equity,
+              rivalCashDelta: expansionist.rivalMetrics.cash - conservative.rivalMetrics.cash,
+            };
+          }),
+        ),
+      );
+      const summary = {
+        campaigns: outcomes.length,
+        monthsPerCampaign: months,
+        seeds,
+        cityProfiles: cities,
+        rivalProfiles,
+        playerStrategies: playerStrategies.map(({ id }) => id),
+        playerEquityWins: strategyWins,
+        economicInactivityAtCloseCases: outcomes
+          .filter((outcome) => outcome.rivalMetrics.economicInactivityAtClose)
+          .map(({ cityProfileId, seed, rivalStrategy, strategy }) => ({
+            cityProfileId,
+            seed,
+            rivalStrategy,
+            playerStrategy: strategy,
+          })),
+        strategyMatches,
+        rivalProfileDeltas,
+      };
+
+      // Repite una condición emparejada para comprobar determinismo de estado, auditoría y resultado.
+      const repeated = runPlayableCampaign(STRATEGIES[0]!, 1, months, {
+        cityProfileId: cities[0].id,
+        rivalStrategy: "conservative",
+      });
+      const original = outcomes.find(
+        (outcome) =>
+          outcome.cityProfileId === cities[0].id &&
+          outcome.seed === 1 &&
+          outcome.rivalStrategy === "conservative" &&
+          outcome.strategy === STRATEGIES[0]!.id,
+      )!;
+      expect(JSON.stringify(repeated)).toBe(JSON.stringify(original));
+      environment.console?.log(
+        `PLAYABLE_COMPETITIVENESS_MATRIX ${JSON.stringify({ summary, outcomes })}`,
+      );
+      expect(outcomes).toHaveLength(96);
+    },
+    600_000,
   );
 });

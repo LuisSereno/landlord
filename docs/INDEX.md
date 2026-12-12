@@ -80,6 +80,8 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - execution/phase-4/wp-gameplay-stability/08-rival-vacancy-diagnosis.md — causas observables de vacancia, filtro diario/cooldown y privacidad del diagnóstico interno.
 - execution/phase-4/wp-gameplay-stability/09-rival-tenant-selection.md — selección rival determinista con presupuesto, distrito, capacidad y dispatcher real.
 - execution/phase-4/wp-gameplay-stability/10-rival-economic-adaptation.md — comparación multi-mes y recuperación con `SellParcel` sólo ante vacancia persistente y sin demanda elegible.
+- execution/phase-4/wp-gameplay-stability/11-playable-balance.md — dataset de 96 campañas comparables, variabilidad por seed/ciudad/estrategia, señales de dominancia y límites del proxy de inactividad.
+- execution/phase-4/wp-gameplay-stability/artifacts/fase11-competitiveness-2026-12-12.json — resultados reproducibles con seeds, estrategias, perfiles, métricas e invariantes.
 - execution/00-modelo-de-ejecucion.md — gobierno, calidad, gates y uso de agentes.
 - execution/01-fase-0-preparacion.md — cierre de definición y preparación del backlog.
 - execution/02-fase-1-gate-1.md — viabilidad técnica y desglose detallado.

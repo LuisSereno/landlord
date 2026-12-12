@@ -81,6 +81,14 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   se crean caja ni tenants. Seed 17 normal conserva sus seis cierres; cuatro pruebas, lint y
   typecheck pasan. Ver
   [acta FASE 10](../docs/execution/phase-4/wp-gameplay-stability/10-rival-economic-adaptation.md).
+- FASE 11 ejecutó 96 campañas deterministas de seis meses: cuatro seeds, perfiles de ciudad de 1/3/9
+  distritos, dos perfiles rivales y cuatro estrategias del jugador. `delegated_balanced` tuvo mayor
+  patrimonio en los 24 pares; `delegated_deferred` también produjo rentas y ocupación. `passive` y
+  `maintained` no ocuparon unidades en esta matriz. No hubo impagos ni violaciones de invariantes;
+  el rival no construyó instalaciones productivas. 50/96 cierres rivales no tuvieron renta ni
+  transacción económica en el último mes, proxy que no demuestra bloqueo de IA. Dataset, hash y
+  límites en [acta FASE 11](../docs/execution/phase-4/wp-gameplay-stability/11-playable-balance.md)
+  y su JSON reproducible. No se cambiaron parámetros de balance.
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

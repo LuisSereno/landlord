@@ -72,6 +72,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.
+- execution/phase-4/wp-gameplay-stability/03-worker-backpressure.md — evidencia de coalescencia Worker/UI y callbacks al destruir cliente.
 - execution/00-modelo-de-ejecucion.md — gobierno, calidad, gates y uso de agentes.
 - execution/01-fase-0-preparacion.md — cierre de definición y preparación del backlog.
 - execution/02-fase-1-gate-1.md — viabilidad técnica y desglose detallado.

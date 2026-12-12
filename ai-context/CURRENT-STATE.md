@@ -25,6 +25,12 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   hubo coalescencia de proyecciones, ya drenada tras pausar. No se midió soak ni interacción HUD
   durante la ventana. Instrumento, límites y procedimiento en
   [acta FASE 02](../docs/execution/phase-4/wp-gameplay-stability/02-browser-observability.md).
+- FASE 03 confirmó que el cliente retiene un único payload visual pendiente y coalesce una ráfaga al
+  tick más reciente; las respuestas correlacionadas de compra, guardado, cambio de distrito y error
+  sobreviven a la ráfaga. Se corrigió un callback `setTimeout` que podía entregar proyección después
+  de destruir el cliente. No se añadió contrapresión de protocolo. Suites Worker/client: 21/21 en
+  ambos órdenes. Evidencia y límites en
+  [acta FASE 03](../docs/execution/phase-4/wp-gameplay-stability/03-worker-backpressure.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

@@ -58,6 +58,11 @@ export type ClientDiagnostic =
   | { kind: "transportError"; message: string }
   | { kind: "metrics"; metrics: SimulationMetrics };
 
+export type ProjectionDeliveryMetrics = {
+  validationMs: number;
+  deliveryCallbackMs: number;
+};
+
 export class SimulationWorkerClient {
   private nextRequestNumber = 1;
   private nextCommandNumber = 1;
@@ -66,12 +71,15 @@ export class SimulationWorkerClient {
   private readonly handleMessageBound = (event: MessageEventLike) => this.handleMessage(event.data);
   private pendingProjectionPayload: unknown = null;
   private projectionFlushScheduled = false;
+  private projectionFlushTimer: ReturnType<typeof setTimeout> | null = null;
+  private disposed = false;
 
   public constructor(
     private readonly port: WorkerPort,
     private readonly onProjection: (projection: ViewProjectionV3) => void,
     private readonly onTransportError: (message: string) => void,
     private readonly onDiagnostic: (diagnostic: ClientDiagnostic) => void = () => undefined,
+    private readonly onProjectionMetrics?: (metrics: ProjectionDeliveryMetrics) => void,
   ) {
     this.port.addEventListener("message", this.handleMessageBound);
   }
@@ -567,8 +575,14 @@ export class SimulationWorkerClient {
   }
 
   public dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
     this.port.removeEventListener?.("message", this.handleMessageBound);
     this.port.terminate?.();
+    if (this.projectionFlushTimer !== null) clearTimeout(this.projectionFlushTimer);
+    this.projectionFlushTimer = null;
+    this.projectionFlushScheduled = false;
+    this.pendingProjectionPayload = null;
     this.pending.clear();
   }
 
@@ -599,20 +613,39 @@ export class SimulationWorkerClient {
   }
 
   private scheduleProjectionFlush(): void {
-    if (this.projectionFlushScheduled) return;
+    if (this.disposed || this.projectionFlushScheduled) return;
     this.projectionFlushScheduled = true;
-    setTimeout(() => {
+    this.projectionFlushTimer = setTimeout(() => {
+      this.projectionFlushTimer = null;
+      if (this.disposed) return;
       this.projectionFlushScheduled = false;
       const payload = this.pendingProjectionPayload;
       this.pendingProjectionPayload = null;
       if (payload === null) return;
+      const measure = this.onProjectionMetrics !== undefined;
+      const validationStartedAt = measure ? performance.now() : 0;
       const projection = viewProjectionV3Schema.safeParse(payload);
-      if (projection.success) this.onProjection(projection.data as ViewProjectionV3);
-      else this.onTransportError("La proyección del Worker no es válida.");
+      if (!projection.success) {
+        this.onTransportError("La proyección del Worker no es válida.");
+        return;
+      }
+      const validationFinishedAt = measure ? performance.now() : 0;
+      this.onProjection(projection.data as ViewProjectionV3);
+      if (measure) {
+        try {
+          this.onProjectionMetrics?.({
+            validationMs: validationFinishedAt - validationStartedAt,
+            deliveryCallbackMs: performance.now() - validationFinishedAt,
+          });
+        } catch {
+          // La instrumentación QA no debe interferir con la entrega de la proyección.
+        }
+      }
     }, 0);
   }
 
   private handleMessage(rawResponse: unknown): void {
+    if (this.disposed) return;
     const parsed = workerResponseSchema.safeParse(rawResponse);
     if (!parsed.success) {
       const message = "El Worker devolvió un mensaje inválido.";

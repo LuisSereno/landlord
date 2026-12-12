@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { SimulationWorkerClient, type WorkerPort } from "./client";
 
 class FakeWorker implements WorkerPort {
-  private listener?: (event: { data: unknown }) => void;
+  private listener: ((event: { data: unknown }) => void) | undefined;
   public sent: unknown[] = [];
 
   public postMessage(message: never): void {
@@ -12,6 +12,10 @@ class FakeWorker implements WorkerPort {
 
   public addEventListener(_type: "message", listener: (event: { data: unknown }) => void): void {
     this.listener = listener;
+  }
+
+  public removeEventListener(_type: "message", listener: (event: { data: unknown }) => void): void {
+    if (this.listener === listener) this.listener = undefined;
   }
 
   public emit(message: unknown): void {
@@ -117,7 +121,7 @@ describe("SimulationWorkerClient", () => {
       (error) => errors.push(error),
     );
     void client;
-    for (const tick of [10, 12, 14]) {
+    for (let tick = 10; tick <= 1008; tick += 2) {
       worker.emit({
         protocolVersion: 3,
         requestId: null,
@@ -127,8 +131,108 @@ describe("SimulationWorkerClient", () => {
     }
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(projections).toHaveLength(1);
-    expect(projections[0]?.tick).toBe(14);
+    expect(projections[0]?.tick).toBe(1008);
     expect(errors).toEqual([]);
+  });
+
+  it("preserves command, save and district responses during a projection burst", async () => {
+    const worker = new FakeWorker();
+    const projections: Array<{ tick: number }> = [];
+    const diagnostics: unknown[] = [];
+    const client = new SimulationWorkerClient(
+      worker,
+      (projection) => projections.push(projection as unknown as { tick: number }),
+      () => undefined,
+      (diagnostic) => diagnostics.push(diagnostic),
+    );
+    const district = client.setObservedDistrict("district_00000004");
+    const saved = client.saveSnapshot();
+    const command = client.buyParcel("parcel_00000001");
+    const availability = client.getDevelopmentAvailability({
+      buildingType: "courtyard_home",
+      districtId: "district_00000004",
+      anchorParcelId: "parcel_00000001",
+    });
+
+    for (let tick = 20; tick < 220; tick += 2) {
+      worker.emit({
+        protocolVersion: 3,
+        requestId: null,
+        type: "ProjectionPublished",
+        payload: projectionPayload(tick),
+      });
+    }
+    worker.emit({
+      protocolVersion: 3,
+      requestId: "request-3",
+      type: "RequestSucceeded",
+      payload: { acceptedAtTick: 219, result: { parcelId: "parcel_00000001", balance: 8_000 } },
+    });
+    worker.emit({
+      protocolVersion: 3,
+      requestId: "request-2",
+      type: "RequestSucceeded",
+      payload: { acceptedAtTick: 219, result: { snapshot: { schemaVersion: 3 }, bytes: 512 } },
+    });
+    worker.emit({
+      protocolVersion: 3,
+      requestId: "request-4",
+      type: "RequestFailed",
+      payload: { code: "DISTRICT_NOT_FOUND", message: "Distrito inexistente." },
+    });
+    worker.emit({
+      protocolVersion: 3,
+      requestId: "request-1",
+      type: "RequestSucceeded",
+      payload: { acceptedAtTick: 219 },
+    });
+
+    await expect(district).resolves.toMatchObject({ type: "RequestSucceeded" });
+    await expect(saved).resolves.toMatchObject({
+      type: "RequestSucceeded",
+      payload: { result: { snapshot: { schemaVersion: 3 }, bytes: 512 } },
+    });
+    await expect(command).resolves.toMatchObject({
+      type: "RequestSucceeded",
+      payload: {
+        acceptedAtTick: 219,
+        result: { parcelId: "parcel_00000001", balance: 8_000 },
+      },
+    });
+    await expect(availability).resolves.toBeNull();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(projections).toHaveLength(1);
+    expect(projections[0]?.tick).toBe(218);
+    expect(diagnostics).toContainEqual(
+      expect.objectContaining({ kind: "commandRejected", code: "DISTRICT_NOT_FOUND" }),
+    );
+  });
+
+  it("does not deliver a scheduled projection after the client is disposed", async () => {
+    const worker = new FakeWorker();
+    const projections: unknown[] = [];
+    const client = new SimulationWorkerClient(
+      worker,
+      (projection) => projections.push(projection),
+      () => undefined,
+    );
+    worker.emit({
+      protocolVersion: 3,
+      requestId: null,
+      type: "ProjectionPublished",
+      payload: projectionPayload(10),
+    });
+
+    client.dispose();
+    worker.emit({
+      protocolVersion: 3,
+      requestId: null,
+      type: "ProjectionPublished",
+      payload: projectionPayload(12),
+    });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(projections).toEqual([]);
   });
 
   it("shapes public bid and intelligence commands with the player identity", () => {

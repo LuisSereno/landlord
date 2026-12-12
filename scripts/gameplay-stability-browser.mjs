@@ -173,6 +173,8 @@ function installInstrumentation(context) {
       handlerMs: [],
       projectionBytesEvery10th: [],
       appliedLatencyMs: [],
+      projectionValidationMs: [],
+      projectionApplyCallbackMs: [],
       longTasksMs: [],
       frameIntervalsMs: [],
       projectionAppliedSamples: [],
@@ -282,6 +284,8 @@ async function runSpeed(browser, browserCdp, speed) {
       qa.handlerMs.length = 0;
       qa.projectionBytesEvery10th.length = 0;
       qa.appliedLatencyMs.length = 0;
+      qa.projectionValidationMs.length = 0;
+      qa.projectionApplyCallbackMs.length = 0;
       qa.longTasksMs.length = 0;
       qa.frameIntervalsMs.length = 0;
     });
@@ -316,6 +320,8 @@ async function runSpeed(browser, browserCdp, speed) {
           handlerMs: take("handlerMs"),
           projectionBytes: take("projectionBytesEvery10th"),
           appliedLatencyMs: take("appliedLatencyMs"),
+          projectionValidationMs: take("projectionValidationMs"),
+          projectionApplyCallbackMs: take("projectionApplyCallbackMs"),
           longTasksMs: take("longTasksMs"),
           frameIntervalsMs: take("frameIntervalsMs"),
           jsHeapUsedBytes: performance.memory?.usedJSHeapSize ?? null,
@@ -333,6 +339,8 @@ async function runSpeed(browser, browserCdp, speed) {
         projectionAppliedTotal: sample.appliedProjectionCount,
         metricsReceivedTotal: sample.metricsReceived,
         projectionHandlerMsP95: percentile(sample.handlerMs, 0.95),
+        projectionValidationMsP95: percentile(sample.projectionValidationMs, 0.95),
+        projectionApplyCallbackMsP95: percentile(sample.projectionApplyCallbackMs, 0.95),
         receivedToAppliedMsP95: percentile(sample.appliedLatencyMs, 0.95),
         sampledProjectionJsonBytes: sample.projectionBytes,
         jsHeapUsedBytes: sample.jsHeapUsedBytes,

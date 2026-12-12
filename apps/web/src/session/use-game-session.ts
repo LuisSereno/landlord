@@ -17,6 +17,8 @@ declare global {
       receivedAtByTick: Record<string, number>;
       appliedProjectionCount: number;
       appliedLatencyMs: number[];
+      projectionValidationMs: number[];
+      projectionApplyCallbackMs: number[];
       lastAppliedTick: number | null;
     };
   }
@@ -141,6 +143,14 @@ export function useGameSession(): GameSession {
       },
       (error) => setMessage(error),
       recordDiagnostic,
+      stabilityQaEnabled
+        ? (metrics) => {
+            const qa = window.__landlordStabilityQa;
+            if (!qa) return;
+            qa.projectionValidationMs.push(metrics.validationMs);
+            qa.projectionApplyCallbackMs.push(metrics.deliveryCallbackMs);
+          }
+        : undefined,
     );
     clientRef.current = workerClient;
     setClient(workerClient);

@@ -409,3 +409,20 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - Decisión: CONDITIONAL GO sólo para continuar desarrollo; NO GO para release/promoción. World3D
   permanece optativo, la aceptación visual humana está pendiente y el gate binario falla por cuatro
   PNG versionados sobre 1 MiB. Acta: [V14.14](../docs/execution/phase-4/wp4-15-v14/14-final-gate.md).
+
+## WP4.15-V15 — V15.2A diagnóstico de simulación (2026-12-12)
+
+- V15.1 corrigió el smoke multiparcela: el script inicia el ensamblado desde `Añadir N solares`,
+  espera confirmación de compra y selecciona exactamente los IDs comprados. El smoke UX pasa 27
+  pasos; la construcción de acería de tres parcelas no es asequible en esa partida de browser y no
+  se inyectaron recursos. Commits: `9b43984`, `89e9972`, `a6d40da`.
+- Dos invariantes de pruebas se alinearon con reservas públicas que continúan dentro de su manzana;
+  no se alteró lógica de producción. Pasan los dos casos focalizados de topología/partición.
+- Las pruebas de acería ahora usan geometría capaz de alojar la huella declarada 4×3, y las seeds
+  seleccionan conjuntos con candidatos autoritativos. Pasan los casos L, rival y seeds 1/42/2026.
+- `tick-conservation.test.ts` continúa con diez digests diferentes de sus expectativas D-112. El
+  control retirando temporalmente la normalización de flags de agente no los atribuye; no se
+  regeneran. La remediación V15.2 sigue **incompleta** y la simulación no está en PASS.
+- Los cuatro PNG sobre presupuesto, benchmark en GPU física, playtest y aceptación humana continúan
+  pendientes. No se habilita la línea de doble renderizador hasta cerrar sus precondiciones.
+  Evidencia: [acta V15.2](../docs/execution/phase-4/wp4-15-v15/02-simulation-remediation.md).

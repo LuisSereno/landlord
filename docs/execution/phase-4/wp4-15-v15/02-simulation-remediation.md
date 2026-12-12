@@ -1,0 +1,30 @@
+# WP4.15-V15.2A — diagnóstico de fallos de simulación
+
+Fecha: 2026-12-12  
+Rama: `wip/organization-headquarters`
+
+## Línea base
+
+La línea base V15.0 registró seis fallos reproducibles: una conectividad de parcelas de distrito, una partición de suelo urbano, diez digests de conservación y tres casos de acería multi-parcela. No se modificó la lógica de simulación durante el diagnóstico inicial.
+
+## Causas verificadas y corrección
+
+| Área | Evidencia | Causa | Acción |
+| --- | --- | --- | --- |
+| Topología de distrito | `road-topology.test.ts`, perfil `mercado_del_norte`, seed 1: 9 manzanas y 10 componentes al contar sólo parcelas | La reserva de espacio público ocupa celdas dentro de una manzana; al omitirlas, una parcela puede parecer partida aunque la manzana autoritativa siga conectada | Corregido: la conectividad usa parcelas y reservas públicas |
+| Partición urbana | `urban-fabric.test.ts`: 21 celdas de diferencia, todas reservas municipales | El contrato de `validateUrbanFabric` permite que una reserva siga en `block.cells`, pero no en parcelas privadas | Corregido: se compara por separado suelo privado y reserva pública dentro de manzanas |
+| Digests | `tick-conservation.test.ts` conserva expectativa D-112 (2026-11-25); el test focal sigue mostrando los diez desajustes | Quitar temporalmente la normalización de `atBase`/`returningToBase` deja iguales los cuatro casos `scenario` y mueve sólo los seis hashes `city`; por tanto esa normalización no explica el delta completo. El historial disponible no acredita la diferencia económica histórica | Sin regenerar: causa no atribuida y la política V15 prohíbe firmar goldens a ciegas |
+| Acería sintética/rival | El fixture original usaba tres rectángulos 4×4 en fila; la huella 4×3 no podía tocar las tres parcelas | Geometría de fixture incompatible con `requiredParcelCellGroups` | Corregido: tres bandas 2×5 permiten un envelope 4×3 que participa de las tres; pasan el caso L y la selección rival |
+| Acería generada | El test elegía el primer conjunto físicamente comprable; no garantizaba candidatos legales | `enumeratePurchasableDevelopmentSites` separa adquisición catastral de disponibilidad de colocación (D-106/D-097) | Corregido en el test: se selecciona una terna con candidatos autoritativos; seeds 1, 42 y 2026 pasan |
+
+## Verificación parcial
+
+Tras ajustar las dos invariantes de tejido, la ejecución focalizada de `road-topology.test.ts` y `urban-fabric.test.ts` pasó: 2 pruebas, 15 omitidas por filtro, 10.89 s. No se cambió código de producción.
+
+La prueba focal de `tick-conservation.test.ts` tardó 20.01 s y confirmó los diez desajustes. Las cuatro carreras `scenario` conservaron exactamente su digest al retirar temporalmente la normalización canónica de flags de agente; los seis escenarios `city` cambiaron a otros valores. Se restauró la implementación canónica vigente. Ese control demuestra que la normalización no basta para atribuir el conjunto completo de diferencias.
+
+En `vd7a-multiparcel.test.ts`, dos ejecuciones focales pasaron el caso L, el rival, y las tres seeds naturales (cinco casos en total). La terna generada se filtra mediante `enumerateDevelopmentPlacementCandidates`; el comando sigue validando y construyendo con el mismo conjunto canónico.
+
+## Siguiente paso
+
+Resolver la atribución de los diez digests con un control histórico válido antes de decidir si hay un cambio económico o sólo debe conservarse esta deuda de baseline. Después ejecutar el conjunto completo de simulación y contabilizar los skips intencionales y condicionados por entorno.

@@ -80,6 +80,7 @@ import {
   spriteScaleFor,
   spriteScaleForDomainFootprint,
 } from "./building-sprites";
+import { selectionStrokeWidth } from "./selection-stroke";
 import { FACILITY_COURTYARD_SPECS } from "./facility-courtyards";
 import { actorCharacterFor } from "./character-selection";
 import { CharacterTextureCache, type CharacterAssetMetrics } from "./character-texture-cache";
@@ -2025,7 +2026,13 @@ export class IsometricSpikeScene extends Phaser.Scene {
       );
       if (building) {
         this.drawParcelContext(building.parcelIds);
-        this.drawParcelGeometry(building.footprintCells, COLORS.selected, 0.16, 1, 4);
+        this.drawParcelGeometry(
+          building.footprintCells,
+          COLORS.selected,
+          0.16,
+          1,
+          this.selectionStroke(3.5),
+        );
       }
     } else if (target?.kind === "construction") {
       const site = this.projection?.economy?.constructionSites.find(
@@ -2033,7 +2040,13 @@ export class IsometricSpikeScene extends Phaser.Scene {
       );
       if (site) {
         this.drawParcelContext(site.parcelIds);
-        this.drawParcelGeometry(site.footprintCells, COLORS.selected, 0.16, 1, 4);
+        this.drawParcelGeometry(
+          site.footprintCells,
+          COLORS.selected,
+          0.16,
+          1,
+          this.selectionStroke(3.5),
+        );
       }
     } else if (target?.kind === "facility") {
       const facility = this.projection?.facilities.find((entry) => entry.id === target.facilityId);
@@ -2044,13 +2057,26 @@ export class IsometricSpikeScene extends Phaser.Scene {
         : [];
       if (buildings.length > 0)
         for (const building of buildings)
-          this.drawParcelGeometry(building.footprintCells, COLORS.selected, 0.16, 1, 4);
+          this.drawParcelGeometry(
+            building.footprintCells,
+            COLORS.selected,
+            0.16,
+            1,
+            this.selectionStroke(3.5),
+          );
       else if (facility) this.drawParcelContext(facility.parcelIds, true);
     } else if (target?.kind === "public-space") {
       const space = this.projection?.publicSpaces.find(
         (entry) => entry.id === target.publicSpaceId,
       );
-      if (space) this.drawParcelGeometry(space.cells, COLORS.selected, 0.12, 1, 3);
+      if (space)
+        this.drawParcelGeometry(
+          space.cells,
+          COLORS.selected,
+          0.12,
+          1,
+          this.selectionStroke(3),
+        );
     } else if (target?.kind === "site-assembly") {
       for (const parcel of this.projection?.economy?.parcels.filter((entry) =>
         target.candidateParcelIds.includes(entry.id),
@@ -2448,12 +2474,18 @@ export class IsometricSpikeScene extends Phaser.Scene {
   ): void {
     const graphics = this.mapGraphics;
     if (!graphics) return;
-    this.drawParcelGeometry(parcel.cells, COLORS.selected, 0.08, 1, 3);
+    this.drawParcelGeometry(
+      parcel.cells,
+      COLORS.selected,
+      0.08,
+      1,
+      this.selectionStroke(3),
+    );
     // El frente es un borde hacia la calle, no una colección de nodos GIS. Dibujar los segmentos
     // exteriores comunica la relación parcelaria sin falsear la geometría de las celdas.
     const frontageCells = parcel.roadFrontages.flatMap((frontage) => frontage.cells);
     const frontageKeys = new Set(frontageCells.map((cell) => `${cell.x}:${cell.y}`));
-    graphics.lineStyle(6, COLORS.selected, 1);
+    graphics.lineStyle(this.selectionStroke(4.5), COLORS.selected, 1);
     for (const edge of parcelBoundaryEdges(parcel.cells)) {
       const neighbour = {
         x: edge.cell.x + (edge.side === "e" ? 1 : edge.side === "w" ? -1 : 0),
@@ -2475,7 +2507,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
         COLORS.selected,
         selected ? 0.06 : 0,
         selected ? 0.8 : 0.55,
-        2,
+        this.selectionStroke(2),
       );
   }
 
@@ -2506,6 +2538,10 @@ export class IsometricSpikeScene extends Phaser.Scene {
       const line = gridEdgeToScreenLine(edge, this.layout);
       graphics.lineBetween(line.from.x, line.from.y, line.to.x, line.to.y);
     }
+  }
+
+  private selectionStroke(screenPixels: number): number {
+    return selectionStrokeWidth(screenPixels, this.cameras.main.zoom);
   }
 
   /**
@@ -3473,6 +3509,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
     camera.scrollY += before.y - after.y;
     // Apply bounds now; the next render must not introduce a delayed clamp/jump.
     camera.preRender();
+    this.drawOverlay();
     this.debugText?.setText(this.debugLabel());
   }
 
@@ -3864,6 +3901,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
         camera.setZoom(next.zoom);
         camera.setScroll(next.scrollX, next.scrollY);
         camera.preRender();
+        this.drawOverlay();
       },
       getCamera: () => ({
         zoom: camera.zoom,

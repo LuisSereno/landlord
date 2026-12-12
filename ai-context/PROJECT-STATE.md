@@ -37,6 +37,11 @@ de contorno dependiente del zoom, vacíos dominantes que dependen del estado de 
 entre huella/celda y escala/pivote del sprite. Sólo el primer hallazgo pasa a implementación en V14.07;
 no se aprueba el proxy 3D ni un rediseño global de iluminación. Ver `06-visual-audit.md`.
 
+V14.07 añade ancho de contorno inversamente proporcional al zoom y repinta al cambiar cámara. En
+Chromium, la misma parcela/celda capturada a 0,5×/1×/2×/2,5× antes/después muestra grosor más
+constante; 60 tests focalizados, typecheck, build y smoke World3D pasan. No se modifican geometría,
+semántica ni colores. Ver `07-overlays-and-selection.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

@@ -76,6 +76,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V.14 World3D QA](execution/phase-4/wp4-15-v14/04-world3d-lab.md) — prototipo 3D optativo en Art Lab, controles, fallback WebGL y lifecycle smoke.
 - [WP4.15-V.14 visor de edificio](execution/phase-4/wp4-15-v14/05-world3d-integration.md) — visor experimental desde inspectores, ligado a huella/plantas/estado de la proyección.
 - [WP4.15-V.14 auditoría visual](execution/phase-4/wp4-15-v14/06-visual-audit.md) — evidencia por distrito/zoom/iluminación, comparación con World3D y tres prioridades.
+- [WP4.15-V.14 selección y overlays](execution/phase-4/wp4-15-v14/07-overlays-and-selection.md) — comparación antes/después del grosor de selección en los cuatro zooms.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

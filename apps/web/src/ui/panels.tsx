@@ -927,12 +927,24 @@ function BuildingPanel({
                 </div>
               </dl>
               {production ? (
-                <p className="muted">
-                  Ciclo {production.cycleProgress}/{production.cycleLength} · próximo +
-                  {production.nextCycleOutputAmount} · coste {production.operatingCost} u. ·
-                  condición {production.conditionPercent} % · ampliación {production.upgradePercent}{" "}
-                  %
-                </p>
+                <>
+                  <p className="muted">
+                    Ciclo {production.cycleProgress}/{production.cycleLength} · próximo +
+                    {production.nextCycleOutputAmount} · coste {production.operatingCost} u. ·
+                    condición {production.conditionPercent} % · ampliación{" "}
+                    {production.upgradePercent} % ·{" "}
+                    {production.paused ? "producción detenida" : "producción en marcha"}
+                  </p>
+                  {owned ? (
+                    <button
+                      onClick={() => actions.setProductionPaused(building.id, !production.paused)}
+                      type="button"
+                    >
+                      <UiIcon name="production" />{" "}
+                      {production.paused ? "Reanudar producción" : "Detener producción"}
+                    </button>
+                  ) : null}
+                </>
               ) : null}
               {option && !building.upgraded ? (
                 <button

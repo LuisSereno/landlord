@@ -65,6 +65,7 @@ export type GameActions = {
   proposePolicy: (policyId: string) => void;
   lobbyPolicy: (policyId: string, influence: number) => void;
   releaseCrew: (crewId: string) => void;
+  setProductionPaused: (buildingId: string, paused: boolean) => void;
   withdrawPolicy: (policyId: string) => void;
   submitPublicBid: (contractId: string, amount: number) => void;
   commissionIntelligence: (

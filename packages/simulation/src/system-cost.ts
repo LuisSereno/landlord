@@ -417,6 +417,7 @@ export function createScaledCity(seedValue: number, options: ScaledCityOptions):
       conditionPercent: 100,
       upgradePercent: 100,
       remainder: 0,
+      paused: false,
     };
     state.phase2.facilities.set(facilityId, facility);
     building.productionFacilityId = facilityId;

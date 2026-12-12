@@ -125,6 +125,7 @@ describe("simulation view projection", () => {
       conditionPercent: 100,
       upgradePercent: 100,
       remainder: 0,
+      paused: false,
     });
 
     const financials = createViewProjection(state, true).economy!.financials;

@@ -421,6 +421,12 @@ export type ProductionFacility = {
   conditionPercent: number;
   upgradePercent: number;
   remainder: number;
+  /**
+   * WP-6c (decisión del 2026-12-12): la producción arranca sola pero puede detenerse. En `true` el
+   * ciclo no avanza y no se cobra el coste operativo; es aditivo y los guardados antiguos cargan con
+   * producción en marcha.
+   */
+  paused: boolean;
 };
 
 export const buildingFormSchema = z.enum([
@@ -1185,6 +1191,7 @@ export const productionFacilitySchema = z.object({
   conditionPercent: z.number().int().min(0).max(100).default(100),
   upgradePercent: z.number().int().positive().default(100),
   remainder: z.number().int().min(0).max(999_999).default(0),
+  paused: z.boolean().default(false),
 });
 export const buildingSchema = z.object({
   id: buildingIdSchema,
@@ -1661,6 +1668,10 @@ export type ReleaseCrew = DomainCommandBase & {
   type: "ReleaseCrew";
   payload: { crewId: CrewId };
 };
+export type SetProductionPaused = DomainCommandBase & {
+  type: "SetProductionPaused";
+  payload: { buildingId: BuildingId; paused: boolean };
+};
 export type AssignMaintenance = DomainCommandBase & {
   type: "AssignMaintenance";
   payload: { buildingId: BuildingId };
@@ -1750,6 +1761,7 @@ export type ProductCommand =
   | RepairBuilding
   | AssignCrewToWorkOrder
   | ReleaseCrew
+  | SetProductionPaused
   | AssignMaintenance
   | OrderEnforcerAction
   | ClearRuin
@@ -1836,6 +1848,10 @@ export const repairBuildingSchema = commandSchema(
   z.object({ buildingId: buildingIdSchema }),
 );
 export const releaseCrewSchema = commandSchema("ReleaseCrew", z.object({ crewId: crewIdSchema }));
+export const setProductionPausedSchema = commandSchema(
+  "SetProductionPaused",
+  z.object({ buildingId: buildingIdSchema, paused: z.boolean() }),
+);
 export const assignCrewToWorkOrderSchema = commandSchema(
   "AssignCrewToWorkOrder",
   z.object({ crewId: crewIdSchema, workOrderId: constructionSiteIdSchema }),
@@ -1959,6 +1975,7 @@ export const productCommandSchema = z.discriminatedUnion("type", [
   investInProductionSchema,
   allocateCrewSchema,
   releaseCrewSchema,
+  setProductionPausedSchema,
   repairBuildingSchema,
   assignCrewToWorkOrderSchema,
   assignMaintenanceSchema,

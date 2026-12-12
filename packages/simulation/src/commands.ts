@@ -1208,6 +1208,29 @@ export function dispatchProductCommand(
     });
   }
 
+  if (command.type === "SetProductionPaused") {
+    const building = state.phase2.buildings.get(command.payload.buildingId);
+    if (!building) return { accepted: false, code: "BUILDING_NOT_FOUND" };
+    if (building.ownerOrganizationId !== command.actingAsOrganizationId)
+      return { accepted: false, code: "ACTOR_NOT_AUTHORIZED" };
+    const facility = building.productionFacilityId
+      ? state.phase2.facilities.get(building.productionFacilityId)
+      : undefined;
+    if (!facility) return { accepted: false, code: "FACILITY_NOT_FOUND" };
+    /**
+     * WP-6c (decisión del 2026-12-12): la producción arranca sola al terminar la obra, pero el
+     * jugador necesita poder pararla para no quemar caja en materiales que no va a usar. Detener no
+     * destruye la instalación ni pierde el progreso del ciclo: se retoma donde se dejó.
+     */
+    facility.paused = command.payload.paused;
+    rememberProcessed(state, command.commandId);
+    return productEvent(state, command.commandId, "ProductionPauseChanged", {
+      facilityId: facility.id,
+      buildingId: building.id,
+      paused: facility.paused,
+    });
+  }
+
   if (command.type === "AssignMaintenance") {
     const building = state.phase2.buildings.get(command.payload.buildingId);
     if (!building) return { accepted: false, code: "BUILDING_NOT_FOUND" };

@@ -890,6 +890,7 @@ export function createViewProjection(
                   conditionPercent *
                   facility.upgradePercent;
                 return {
+                  paused: facility.paused,
                   output: facility.output,
                   cycleProgress: facility.cycleProgress,
                   cycleLength: facility.cycleLength,

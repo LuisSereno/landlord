@@ -751,6 +751,11 @@ export function App() {
       runPortfolioRoutine: () => void runPortfolioRoutine(),
       proposePolicy: (policyId) =>
         run(() => client!.proposePolicy(policyId), "Propuesta municipal registrada."),
+      setProductionPaused: (buildingId, paused) =>
+        run(
+          () => client!.setProductionPaused(buildingId, paused),
+          paused ? "Producción detenida." : "Producción reanudada.",
+        ),
       releaseCrew: (crewId) =>
         run(() => client!.releaseCrew(crewId), "Cuadrilla liberada; la obra conserva su avance."),
       lobbyPolicy: (policyId, influence) =>

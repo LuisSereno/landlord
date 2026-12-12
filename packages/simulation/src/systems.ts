@@ -288,7 +288,8 @@ function progressProduction(state: GameState): void {
   for (const facility of [...state.phase2.facilities.values()].sort((a, b) =>
     a.id.localeCompare(b.id),
   )) {
-    if (!facility.operational) continue;
+    // WP-6c: una instalación detenida no avanza el ciclo ni cobra el coste operativo.
+    if (!facility.operational || facility.paused) continue;
     if (facility.kind === "physical" && facility.buildingId) {
       const building = state.phase2.buildings.get(facility.buildingId);
       if (!building || building.state !== "operational" || building.condition <= 0) continue;
@@ -465,6 +466,7 @@ function progressConstruction(state: GameState): void {
           operatingCost: production.operatingCost,
           kind: "physical",
           buildingId,
+          paused: false,
           suitabilityPercent,
           conditionPercent: 100,
           upgradePercent: 100,

@@ -468,6 +468,7 @@ export type ViewProjectionV3 = {
       averageOutputAmount: number;
       nextCycleOutputAmount: number;
       operational: boolean;
+      paused: boolean;
       investmentCost: number;
       operatingCost: number;
       buildingId: BuildingId | null;
@@ -1230,6 +1231,7 @@ export const viewProjectionV3Schema = z.object({
           averageOutputAmount: z.number().nonnegative(),
           nextCycleOutputAmount: z.number().int().nonnegative(),
           operational: z.boolean(),
+          paused: z.boolean().default(false),
           investmentCost: moneySchema,
           operatingCost: moneySchema,
           buildingId: buildingIdSchema.nullable(),

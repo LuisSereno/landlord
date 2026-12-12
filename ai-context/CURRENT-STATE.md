@@ -10,6 +10,15 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - Referencias de arte 1.902/1.902 PASS. El presupuesto sigue FAIL por cuatro PNG mayores de 1 MiB. El entorno expone Intel UHD Graphics acelerada vía Mesa; V15.4 debe verificar el renderer de navegador y medirla.
 - Acta: [V15.0 baseline](../docs/execution/phase-4/wp4-15-v15/00-baseline.md). Siguiente: V15.1A, reproducir y separar capa de UI/proyección/dominio antes de corregir.
 
+### V15.1 — smoke multiparcela (2026-12-12)
+
+- Causa del bloqueo V14 reproducida: el smoke esperaba `Elegir ubicación para 2 solares` antes de iniciar el ensamblado. El contrato de UI ofrece primero `Añadir 1 solar`; el control final aparece tras completar el conjunto. El helper también ocultaba fallos de acuse de compra.
+- `pnpm smoke:vd-ux`: PASS, 27 pasos, 0 errores de página. Confirmó dos compras, selección de los mismos dos IDs únicos, 8 ubicaciones legales sobre la unión de 10 celdas, cancelación y ausencia de tick técnico en el mensaje de éxito. La acería de tres parcelas quedó sin probar en navegador: 0/3 comprables con la caja disponible.
+- 28 tests web focalizados y el caso de simulación `guardar y cargar conserva parcelIds` PASS. Build PASS. No se alteró economía ni estado de dominio.
+- Capturas locales 2/2 y 8 alternativas en `artifacts/qa-playtest/wp4-15-v15/01-multiparcel/`; los goldens trackeados se restauraron.
+- La interpretación de V14.14 que vinculó el timeout de UX a geometría no se confirma para este bloqueo; V14.12 conserva sus fallos de acería independientes. Acta: [V15.1](../docs/execution/phase-4/wp4-15-v15/01-multiparcel-fix.md).
+- Commits `9b43984`, `89e9972`; siguiente: V15.2A sobre los seis tests de simulación fallidos.
+
 ## WP4.15-V.14 — Phaser/World3D
 
 - V14.00 baseline en `docs/execution/phase-4/wp4-15-v14/00-baseline-phaser421.md`: typecheck/build/web pasan; simulación 670/21/21, lint 63/20. Bench headless Chromium 60 s: frame p95 36,4 ms; no certifica GPU.

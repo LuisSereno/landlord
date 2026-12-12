@@ -72,6 +72,15 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   dejan las vacantes intactas, sin crear hogares ni caja. Selección/diagnóstico: 10 pruebas PASS;
   dos pruebas adicionales de memoria/determinismo, lint y typecheck. Ver
   [acta FASE 09](../docs/execution/phase-4/wp-gameplay-stability/09-rival-tenant-selection.md).
+- FASE 10 midió una campaña natural de seed 17 a seis cierres: la vacancia cayó de 100 % en M1
+  a 0 % en M2 y el rival cerró M6 con 2.398 u. y deuda viva 600 u.; no hubo coste de producción
+  recurrente. En un estrés reproducible con 100 % de vacancia, sin tenant legal y suelo ocioso tras
+  dos cierres, antes iniciaba otra obra y caía de 4.000 a 1.000 u. Ahora suspende expansión y vende
+  con `SellParcel` por el 85 % de mercado (una vez/mes), sólo si no hay pareja elegible ni reparación
+  necesaria. El dispatcher conserva el precio real, dos perfiles mantienen edificios/vacantes y no
+  se crean caja ni tenants. Seed 17 normal conserva sus seis cierres; cuatro pruebas, lint y
+  typecheck pasan. Ver
+  [acta FASE 10](../docs/execution/phase-4/wp-gameplay-stability/10-rival-economic-adaptation.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

@@ -15,6 +15,7 @@ import {
 import { credit, debit, dispatchProductCommand } from "./commands";
 import {
   BUILDING_DEFINITIONS,
+  RIVAL_AI_POLICY,
   RIVAL_ORGANIZATION_ID,
   PLAYER_ORGANIZATION_ID,
   GAME_DAY_TICKS,
@@ -1254,6 +1255,52 @@ function rivalTenantAssignment(state: GameState) {
   return null;
 }
 
+function rivalPortfolioMetrics(state: GameState) {
+  const buildings = [...state.phase2.buildings.values()].filter(
+    (building) =>
+      building.ownerOrganizationId === RIVAL_ORGANIZATION_ID &&
+      building.state === "operational" &&
+      BUILDING_DEFINITIONS[building.type].capacity > 0,
+  );
+  const slots = buildings.reduce(
+    (total, building) => total + BUILDING_DEFINITIONS[building.type].capacity,
+    0,
+  );
+  const occupied = buildings.reduce((total, building) => total + building.tenantIds.length, 0);
+  const capitalOutlays = new Set([
+    "parcel_purchase",
+    "property_transfer_tax",
+    "construction_start",
+    "materials_market",
+  ]);
+  const monthStartTick = Math.max(0, state.clock.tick - GAME_MONTH_TICKS);
+  const recurringCosts = state.phase2.transactions
+    .filter(
+      (transaction) =>
+        transaction.organizationId === RIVAL_ORGANIZATION_ID &&
+        transaction.direction === "debit" &&
+        transaction.tick > monthStartTick &&
+        transaction.tick <= state.clock.tick &&
+        !capitalOutlays.has(transaction.cause),
+    )
+    .reduce((total, transaction) => total + transaction.amount, 0);
+  const debt = [...state.phase2.loans.values()]
+    .filter(
+      (loan) =>
+        loan.borrowerOrganizationId === RIVAL_ORGANIZATION_ID &&
+        (loan.status === "active" || loan.status === "delinquent"),
+    )
+    .reduce((total, loan) => total + loan.outstandingPrincipal, 0);
+  return {
+    slots,
+    vacantSlots: slots - occupied,
+    vacancyPercent: slots === 0 ? 0 : (100 * (slots - occupied)) / slots,
+    cash: state.phase2.balances.get(RIVAL_ORGANIZATION_ID) ?? 0,
+    debt,
+    recurringCosts,
+  };
+}
+
 function rivalAction(state: GameState): void {
   if (
     rivalDecisionReadiness(
@@ -1306,6 +1353,28 @@ function rivalAction(state: GameState): void {
     (loan) => loan.status === "defaulted",
   ).length;
   const profile = factionProfileOf(state, RIVAL_ORGANIZATION_ID);
+  const portfolio = rivalPortfolioMetrics(state);
+  const requiresRepair = [...state.phase2.buildings.values()].some(
+    (building) =>
+      building.ownerOrganizationId === RIVAL_ORGANIZATION_ID &&
+      building.state === "operational" &&
+      building.condition <= profile.maintenanceConditionThreshold &&
+      ![...state.phase2.constructionSites.values()].some(
+        (site) => site.repairBuildingId === building.id,
+      ),
+  );
+  const vacancyRecovery =
+    state.clock.tick >= GAME_MONTH_TICKS * RIVAL_AI_POLICY.excessVacancyRecoveryAfterMonths &&
+    portfolio.vacancyPercent >= RIVAL_AI_POLICY.excessVacancyRecoveryPercent &&
+    tenantAssignment === null &&
+    !requiresRepair;
+  const recentRecoverySale = state.phase2.transactions.some(
+    (transaction) =>
+      transaction.organizationId === RIVAL_ORGANIZATION_ID &&
+      transaction.cause === "asset_sale" &&
+      transaction.direction === "credit" &&
+      transaction.tick > state.clock.tick - GAME_MONTH_TICKS,
+  );
   const liquidityReserve = Math.max(
     2500,
     Math.floor((balance * profile.minimumReservePercent) / 100) +
@@ -1378,7 +1447,12 @@ function rivalAction(state: GameState): void {
       },
     });
   }
-  if (ownedParcel && missingResource && totalResources(inventory) + 2 <= inventory.capacity) {
+  if (
+    !vacancyRecovery &&
+    ownedParcel &&
+    missingResource &&
+    totalResources(inventory) + 2 <= inventory.capacity
+  ) {
     candidates.push({
       score: 85,
       action: "buy_materials",
@@ -1428,7 +1502,12 @@ function rivalAction(state: GameState): void {
   const headquartersMissingResource = (["cement", "brick", "steel"] as const).some(
     (resource) => inventory[resource] < headquartersDefinition.resources[resource],
   );
-  if (headquartersSite && !headquartersMissingResource && canSpend(headquartersDefinition.cost)) {
+  if (
+    !vacancyRecovery &&
+    headquartersSite &&
+    !headquartersMissingResource &&
+    canSpend(headquartersDefinition.cost)
+  ) {
     candidates.push({
       score: 83,
       action: "build_headquarters",
@@ -1445,7 +1524,7 @@ function rivalAction(state: GameState): void {
       },
     });
   }
-  if (houseSite && !missingResource) {
+  if (houseSite && !missingResource && !vacancyRecovery) {
     candidates.push({
       score: 80,
       action: "start_construction",
@@ -1464,6 +1543,7 @@ function rivalAction(state: GameState): void {
       )
     : undefined;
   if (
+    !vacancyRecovery &&
     productionSite &&
     productionDefinition &&
     !productionMissingResource &&
@@ -1511,7 +1591,7 @@ function rivalAction(state: GameState): void {
       },
     });
   }
-  if (available && canSpend(available.marketValue)) {
+  if (!vacancyRecovery && available && canSpend(available.marketValue)) {
     candidates.push({
       score: 40,
       action: "buy_parcel",
@@ -1554,7 +1634,7 @@ function rivalAction(state: GameState): void {
         auction.highestBidderOrganizationId === null,
     )
     .sort((left, right) => left.reservePrice - right.reservePrice)[0];
-  if (rivalAuction) {
+  if (!vacancyRecovery && rivalAuction) {
     const bid = Math.max(rivalAuction.reservePrice, rivalAuction.highestBid + 1);
     if (canSpend(bid)) {
       candidates.push({
@@ -1655,15 +1735,29 @@ function rivalAction(state: GameState): void {
     .filter(
       (parcel) =>
         parcel.ownerOrganizationId === RIVAL_ORGANIZATION_ID &&
+        parcel.disposition === "marketable" &&
         buildingsOnParcel(rivalIndex, parcel.id).length === 0 &&
-        activeSiteOnParcel(state, parcel.id) === undefined,
+        activeSiteOnParcel(state, parcel.id) === undefined &&
+        !rivalLoans.some(
+          (loan) =>
+            loan.collateralParcelId === parcel.id &&
+            ["offered", "active", "delinquent"].includes(loan.status),
+        ),
     )
-    .sort((left, right) => left.marketValue - right.marketValue)[0];
-  if (saleCandidate && balance < liquidityReserve) {
+    .sort(
+      (left, right) =>
+        left.marketValue - right.marketValue || left.id.localeCompare(right.id),
+    )[0];
+  if (
+    saleCandidate &&
+    (balance < liquidityReserve || (vacancyRecovery && !recentRecoverySale))
+  ) {
     candidates.push({
-      score: 70,
+      score: vacancyRecovery ? 110 : 70,
       action: "sell_parcel",
-      reason: "Vende un solar vacío para recuperar liquidez sin tocar edificios ocupados.",
+      reason: vacancyRecovery
+        ? `Vacancia ${portfolio.vacancyPercent.toFixed(1)} % sin asignación elegible tras dos cierres; vende suelo ocioso antes de expandir. Caja ${portfolio.cash} u., deuda ${portfolio.debt} u. y costes recientes ${portfolio.recurringCosts} u.`
+        : "Vende un solar vacío para recuperar liquidez sin tocar edificios ocupados.",
       command: {
         ...base,
         commandId: parseCommandId(`ai-rival-${state.clock.tick}-sell`),

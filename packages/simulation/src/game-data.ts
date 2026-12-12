@@ -844,6 +844,9 @@ export const INSOLVENCY_POLICY = {
  */
 export const RIVAL_AI_POLICY = {
   salePricePercent: 85,
+  /** Ante un exceso persistente de vacantes, la IA liquida suelo ocioso y detiene nueva expansión. */
+  excessVacancyRecoveryPercent: 75,
+  excessVacancyRecoveryAfterMonths: 2,
 } as const;
 
 export function calculateLoanPayment(

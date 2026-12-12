@@ -10,6 +10,7 @@ import {
   parseTick,
   type BuildingType,
   type GridCell,
+  type OrganizationId,
   type Parcel,
   type ParcelId,
   type ProductCommand,
@@ -243,6 +244,33 @@ function reshape(parcel: Parcel, cells: GridCell[], frontage?: GridCell[]): void
     frontage === undefined ? [] : [{ roadSegmentId: "synthetic_vd7", cells: frontage }];
 }
 
+/** A 6×5 site split into three strips so a legal 4×3 footprint crosses all parcel groups. */
+function reshapeSteelworksTriplet(parcels: readonly [Parcel, Parcel, Parcel]): void {
+  reshape(parcels[0], rectangle(0, 0, 2, 5), [{ x: 0, y: 0 }]);
+  reshape(parcels[1], rectangle(2, 0, 2, 5), [{ x: 2, y: 0 }]);
+  reshape(parcels[2], rectangle(4, 0, 2, 5), [{ x: 4, y: 0 }]);
+}
+
+function findActionableSteelworksTriplet(
+  state: GameState,
+  ownerOrganizationId: OrganizationId,
+) {
+  const definition = BUILDING_DEFINITIONS.steelworks;
+  for (const parcelIds of enumeratePurchasableDevelopmentSites({ state, definition })) {
+    const parcels = parcelIds.map((id) => state.phase2.parcels.get(id)!);
+    for (const parcel of parcels) parcel.ownerOrganizationId = ownerOrganizationId;
+    const hasPlacement =
+      enumerateDevelopmentPlacementCandidates(state, {
+        parcelIds,
+        buildingType: "steelworks",
+        organizationId: ownerOrganizationId,
+      }).candidates.length > 0;
+    for (const parcel of parcels) parcel.ownerOrganizationId = null;
+    if (hasPlacement) return { parcelIds, parcels };
+  }
+  return undefined;
+}
+
 function buildCompletedCementPlant(seed = 31) {
   const state = freshState(seed);
   const pair = findConnectedParcels(state, BUILDING_DEFINITIONS.cement_plant, 2);
@@ -417,10 +445,8 @@ describe("V.d-7A · solar multi-parcela (A-L)", () => {
     const state = freshState(31);
     const parcels = findParcelsFor(state, BUILDING_DEFINITIONS.steelworks, 3);
     buy(state, parcels);
-    reshape(parcels[0]!, rectangle(0, 0, 4, 4), [{ x: 0, y: 0 }]);
-    reshape(parcels[1]!, rectangle(4, 0, 4, 4));
-    reshape(parcels[2]!, rectangle(8, 0, 4, 4));
     const [first, second, third] = parcels as [Parcel, Parcel, Parcel];
+    reshapeSteelworksTriplet([first, second, third]);
     expect(build(state, [first.id, second.id], "steelworks")).toEqual({
       accepted: false,
       code: "WRONG_PARCEL_COUNT",
@@ -769,9 +795,7 @@ describe("V.d-7A · IA y automatización", () => {
         !parcels.some((owned) => owned.id === parcel.id)
       )
         parcel.ownerOrganizationId = null;
-    reshape(parcels[0]!, rectangle(0, 0, 4, 4), [{ x: 0, y: 0 }]);
-    reshape(parcels[1]!, rectangle(4, 0, 4, 4));
-    reshape(parcels[2]!, rectangle(8, 0, 4, 4));
+    reshapeSteelworksTriplet(parcels as [Parcel, Parcel, Parcel]);
     const seed = [...parcels].sort((left, right) => left.marketValue - right.marketValue)[0]!;
     seed.productionSuitability = { cement: 100, brick: 100, steel: 120 };
     const agent = [...state.agents.values()].find(
@@ -824,12 +848,9 @@ describe("V.d-7A · IA y automatización", () => {
 describe("V.d-7A.1 · acería sobre tejido generado", () => {
   it.each([1, 42, 2026])("acepta una acería en un triplete natural de la seed %s", (seed) => {
     const state = freshState(seed);
-    const natural = enumeratePurchasableDevelopmentSites({
-      state,
-      definition: BUILDING_DEFINITIONS.steelworks,
-    })[0];
+    const natural = findActionableSteelworksTriplet(state, PLAYER_ORGANIZATION_ID);
     expect(natural).toBeDefined();
-    const parcels = natural!.map((id) => state.phase2.parcels.get(id)!);
+    const { parcelIds, parcels } = natural!;
     expect(parcels).toHaveLength(3);
     expect(parcels.every((parcel) => parcel.disposition === "marketable")).toBe(true);
     expect(parcels.every((parcel) => parcel.ownerOrganizationId === null)).toBe(true);
@@ -840,11 +861,11 @@ describe("V.d-7A.1 · acería sobre tejido generado", () => {
     expect(parcels.every((parcel) => parcel.ownerOrganizationId === PLAYER_ORGANIZATION_ID)).toBe(
       true,
     );
-    expect(build(state, natural!, "steelworks", `generated-steel-${String(seed)}`).accepted).toBe(
+    expect(build(state, parcelIds, "steelworks", `generated-steel-${String(seed)}`).accepted).toBe(
       true,
     );
     expect([...state.phase2.constructionSites.values()][0]!.parcelIds).toEqual(
-      canonicalParcelIds(natural!),
+      canonicalParcelIds(parcelIds),
     );
   });
 
@@ -880,18 +901,16 @@ describe("V.d-7A.1 · acería sobre tejido generado", () => {
 
   it("el rival encuentra un triplete natural cuando se le asigna legalmente", () => {
     const state = createInitialState(42);
-    const natural = enumeratePurchasableDevelopmentSites({
-      state,
-      definition: BUILDING_DEFINITIONS.steelworks,
-    })[0]!;
-    for (const parcelId of natural)
+    const natural = findActionableSteelworksTriplet(state, RIVAL_ORGANIZATION_ID)!;
+    const parcelIds = natural.parcelIds;
+    for (const parcelId of parcelIds)
       state.phase2.parcels.get(parcelId)!.ownerOrganizationId = RIVAL_ORGANIZATION_ID;
     const owned = enumerateDevelopmentSites({
       state,
       definition: BUILDING_DEFINITIONS.steelworks,
       ownerOrganizationId: RIVAL_ORGANIZATION_ID,
     })[0];
-    expect(owned).toEqual(natural);
+    expect(owned).toEqual(parcelIds);
     expect(
       findDevelopmentSite({
         state,

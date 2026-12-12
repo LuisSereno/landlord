@@ -210,6 +210,8 @@ describe("V.d.0 resúmenes de ciudad", () => {
     const summaries = JSON.stringify(projection.city);
     expect(summaries).not.toContain("RAZON-PRIVADA-RIVAL");
     expect(summaries).not.toContain("accion-privada-rival");
+    expect(JSON.stringify(projection)).not.toContain("RAZON-PRIVADA-RIVAL");
+    expect(JSON.stringify(projection)).not.toContain("accion-privada-rival");
     for (const forbidden of ["cash", "balance", "strategy", "memory", "reserve"]) {
       expect(summaries.toLowerCase()).not.toContain(`"${forbidden}`);
     }

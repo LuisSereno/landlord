@@ -73,6 +73,11 @@ import { Xoshiro128ss } from "./prng";
 import { buildDistrictObstacleIndex, isAdjacentToCells } from "./district-obstacles";
 import { isWithinDistrictRadius } from "./district-place";
 import { findDeterministicPath } from "./navigation";
+import {
+  diagnoseRivalVacancies,
+  formatRivalVacancyDiagnostics,
+  rivalDecisionReadiness,
+} from "./rival-vacancy-diagnostic";
 
 const INCIDENT_LIMIT = 50;
 const PRODUCTION_SCALE = 1_000_000;
@@ -1220,8 +1225,14 @@ function rivalActionTarget(command: RivalCommand): string {
 }
 
 function rivalAction(state: GameState): void {
-  if (state.clock.tick === 0 || state.clock.tick % GAME_DAY_TICKS !== 0) return;
-  if (state.clock.tick < state.phase2.rivalAi.cooldownUntilTick) return;
+  if (
+    rivalDecisionReadiness(
+      state.clock.tick,
+      state.phase2.rivalAi.cooldownUntilTick,
+      GAME_DAY_TICKS,
+    ) !== "ready"
+  )
+    return;
   const rivalPersonId = "person_00000002" as import("@landlord/shared").PersonId;
   const base = {
     issuedByPersonId: rivalPersonId,
@@ -1741,6 +1752,24 @@ function rivalAction(state: GameState): void {
     }))
     .sort((left, right) => right.utility - left.utility);
   const selected = ordered[0];
+  const vacancyDiagnostics = formatRivalVacancyDiagnostics(
+    diagnoseRivalVacancies(
+      [...state.phase2.buildings.values()]
+        .filter((building) => building.ownerOrganizationId === RIVAL_ORGANIZATION_ID)
+        .map((building) => ({
+          buildingId: building.id,
+          buildingType: building.type,
+          occupiedUnits: building.tenantIds.length,
+          capacity: BUILDING_DEFINITIONS[building.type].capacity,
+          state: building.state,
+        })),
+      [...state.phase2.tenants.values()].map((tenant) => ({
+        tenantId: tenant.id,
+        activeContractBuildingId: tenant.activeContractBuildingId,
+        preferredBuildingType: tenant.preferredBuildingType,
+      })),
+    ),
+  );
   /**
    * La memoria gana sólo si desbanca al candidato que habría elegido la utilidad sola. Contar también el
    * caso en que se queda sin opciones es lo que hace visible el bucle roto.
@@ -1749,7 +1778,7 @@ function rivalAction(state: GameState): void {
     noteCycleSuppressed(state, RIVAL_ORGANIZATION_ID);
   if (!selected) {
     state.phase2.rivalAi.lastAction = "reserve_liquidity";
-    state.phase2.rivalAi.lastReason = "No hay una acción válida que preserve la liquidez mínima.";
+    state.phase2.rivalAi.lastReason = `No hay una acción válida que preserve la liquidez mínima. ${vacancyDiagnostics} No hay decisión de acción este día.`;
     return;
   }
   const result = dispatchProductCommand(state, selected.command);
@@ -1798,7 +1827,7 @@ function rivalAction(state: GameState): void {
     rejectionCode: result.accepted ? null : result.code,
   });
   state.phase2.rivalAi.lastAction = selected.action;
-  state.phase2.rivalAi.lastReason = selected.reason;
+  state.phase2.rivalAi.lastReason = `${selected.reason} ${vacancyDiagnostics}${result.accepted ? "" : " El comando fue rechazado."}`;
   state.phase2.rivalAi.lastFailureCode = result.accepted ? null : result.code;
   if (!result.accepted) {
     state.phase2.rivalAi.memory.lossCount += 1;

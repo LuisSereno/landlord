@@ -57,6 +57,13 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   cambian. Al cargar una campaña terminada vuelve a aparecer el resultado porque su cierre es local
   a la UI y no persistido. 8 pruebas focales, lint y typecheck pasan; no hubo aceptación visual
   humana. Evidencia en [acta FASE 07](../docs/execution/phase-4/wp-gameplay-stability/07-campaign-result.md).
+- FASE 08 reproduce que la selección rival inspecciona sólo la primera vacante por ID: un taller
+  incompatible puede ocultar un hogar libre compatible con una vivienda posterior. El motor añade
+  diagnóstico interno de vacantes (sin oferta, incompatible, compatible, no operativo), elegibilidad
+  diaria/cooldown y rechazo del dispatcher en `lastFailureCode`; la proyección completa no publica
+  el motivo ni la acción rival. La fase no cambia demanda, balance ni algoritmo de selección. 18
+  pruebas de diagnóstico/proyección, 25 de diagnóstico/facciones, lint y typecheck pasan. Ver
+  [acta FASE 08](../docs/execution/phase-4/wp-gameplay-stability/08-rival-vacancy-diagnosis.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

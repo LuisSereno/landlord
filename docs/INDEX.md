@@ -77,6 +77,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - execution/phase-4/wp-gameplay-stability/05-runtime-feedback.md — velocidad observada y estados accesibles de órdenes en cola, aceptadas y rechazadas.
 - execution/phase-4/wp-gameplay-stability/06-canonical-valuation.md — criterio común de patrimonio, desglose financiero/campaña y límites de WIP/liquidación.
 - execution/phase-4/wp-gameplay-stability/07-campaign-result.md — presentación del marcador, continuidad de la partida y estimación de duración sin cambiar los 24 meses.
+- execution/phase-4/wp-gameplay-stability/08-rival-vacancy-diagnosis.md — causas observables de vacancia, filtro diario/cooldown y privacidad del diagnóstico interno.
 - execution/00-modelo-de-ejecucion.md — gobierno, calidad, gates y uso de agentes.
 - execution/01-fase-0-preparacion.md — cierre de definición y preparación del backlog.
 - execution/02-fase-1-gate-1.md — viabilidad técnica y desglose detallado.

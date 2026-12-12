@@ -48,6 +48,12 @@ partida nueva no incluye sprite de fachada junto al equipamiento seleccionado; e
 previo no comparte cámara/build para comparación. Bloqueada una mejora nueva hasta obtener pareja
 controlada del mismo edificio. Ver `08-lighting-environment.md`.
 
+V14.09 revisa rutas de actividad, decoración, calzadas y límites entre proyección/render; 45 pruebas
+focalizadas pasan y 4 quedan omitidas. No se reproduce colisión ni discontinuidad. Se bloquea un
+cambio visual porque la vegetación actual ya viste solares vacíos y elevar densidad sin comparativa
+podría tapar parcelario/selección; la auditoría de escala/pivote sigue pendiente. Ver
+`09-urban-life.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

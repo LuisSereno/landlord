@@ -78,6 +78,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V.14 auditoría visual](execution/phase-4/wp4-15-v14/06-visual-audit.md) — evidencia por distrito/zoom/iluminación, comparación con World3D y tres prioridades.
 - [WP4.15-V.14 selección y overlays](execution/phase-4/wp4-15-v14/07-overlays-and-selection.md) — comparación antes/después del grosor de selección en los cuatro zooms.
 - [WP4.15-V.14 iluminación](execution/phase-4/wp4-15-v14/08-lighting-environment.md) — comparación real Día/Noche; no se cambia iluminación sin pareja de fachada controlada.
+- [WP4.15-V.14 actividad urbana](execution/phase-4/wp4-15-v14/09-urban-life.md) — inspección de rutas, dressing y calzadas; bloqueada una modificación visual sin evidencia comparativa suficiente.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

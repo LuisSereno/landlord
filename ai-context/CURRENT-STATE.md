@@ -15,7 +15,8 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - V14.06 revisa capturas reales 2.5D por distrito, estado, zoom y HUD oculto, además de goldens de campaña desarrollada. Identifica grosor de selección variable con zoom como corrección inmediata; terrenos vacantes y escala huella/sprite requieren decisiones separadas. World3D sigue siendo visor proxy QA. Acta: `docs/execution/phase-4/wp4-15-v14/06-visual-audit.md`.
 - V14.07 normaliza el ancho de contornos seleccionados por zoom; comparación 1440×900 en la misma celda a cuatro escalas, helper probado, 60 tests focalizados, typecheck/build/lint focalizado y smoke World3D pasan. Sin cambio en picking o economía. Acta: `docs/execution/phase-4/wp4-15-v14/07-overlays-and-selection.md`.
 - V14.08 compara día/noche en el mapa real; entorno cambia de forma visible y caja se conserva, pero el equipamiento seleccionado en la nueva partida no muestra una fachada que permita validar luz nocturna. Golden nocturno previo no es pareja controlada. Sin cambio de render; bloqueada mejora de iluminación y se continúa fase independiente. Acta: `docs/execution/phase-4/wp4-15-v14/08-lighting-environment.md`.
-- HEAD de entrada `a5e87b3`, rama `wip/organization-headquarters`; `firebase-debug.log` preservado y fuera de commits. Siguiente: V14.09, revisar actividad urbana y continuidad con sistemas/sprites ya existentes.
+- V14.09 revisa actividad visual y compatibilidad espacial; 45 pruebas pasan y 4 se omiten. No se reproduce colisión ni discontinuidad; no se ajusta densidad de vegetación sin comparación visual controlada. Acta: `docs/execution/phase-4/wp4-15-v14/09-urban-life.md`.
+- Siguiente: V14.10, medir Phaser 4.3/World3D con varias ejecuciones y documentar las limitaciones del entorno headless.
 
 ## Cierre FASE 13 — Gameplay & Runtime Stability Gate
 

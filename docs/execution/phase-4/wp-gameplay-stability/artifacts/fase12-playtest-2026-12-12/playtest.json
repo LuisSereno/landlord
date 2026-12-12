@@ -1,0 +1,701 @@
+{
+  "head": "d528c6201dd310e26e84333f8e694254b2dd9eb0",
+  "startedAt": "2026-12-12T11:30:48.334Z",
+  "scenario": {
+    "seed": 1,
+    "cityProfileId": "ciudad_del_umbral_barrio_v1",
+    "rivalStrategy": "expansionist",
+    "initialCash": 12000
+  },
+  "status": "PASS",
+  "steps": [
+    {
+      "name": "1 · partida seed 1, ciudad ciudad_del_umbral_barrio_v1, rival expansivo iniciada en la UI",
+      "tick": 28,
+      "at": "2026-12-12T11:30:51.312Z"
+    },
+    {
+      "name": "2 · vista de ciudad con 1 distrito(s)",
+      "tick": 60,
+      "at": "2026-12-12T11:30:52.697Z"
+    },
+    {
+      "name": "3 · parcela marketable seleccionada en 1,8",
+      "tick": 92,
+      "at": "2026-12-12T11:30:54.260Z"
+    },
+    {
+      "name": "4 · parcela comprada",
+      "tick": 108,
+      "at": "2026-12-12T11:30:55.515Z"
+    },
+    {
+      "name": "5-6 · permiso obtenido y construcción iniciada en la colocación confirmada",
+      "tick": 194,
+      "at": "2026-12-12T11:30:59.349Z"
+    },
+    {
+      "name": "7 · cuadrilla asignada a la obra",
+      "tick": 212,
+      "at": "2026-12-12T11:31:00.206Z"
+    },
+    {
+      "name": "8 · construcción terminada",
+      "tick": 5330,
+      "at": "2026-12-12T11:31:19.672Z"
+    },
+    {
+      "name": "9 · vivienda ocupada con un tenant compatible desde la UI",
+      "tick": 6322,
+      "at": "2026-12-12T11:31:22.809Z"
+    },
+    {
+      "name": "planta de cemento iniciada desde el catálogo y cuadrilla asignada",
+      "tick": 12834,
+      "at": "2026-12-12T11:31:43.073Z"
+    },
+    {
+      "name": "9a · instalación productiva completada en la partida real",
+      "tick": 19394,
+      "at": "2026-12-12T11:32:04.722Z"
+    },
+    {
+      "name": "9b · finanzas de la organización consultadas desde la UI",
+      "tick": 20098,
+      "at": "2026-12-12T11:32:06.543Z"
+    },
+    {
+      "name": "9c · cartera rival inspeccionada en la vista de ciudad",
+      "tick": 20866,
+      "at": "2026-12-12T11:32:08.820Z"
+    },
+    {
+      "name": "9d · pausa y reanudación verificadas; velocidad UI establecida en 16×",
+      "tick": 22051,
+      "at": "2026-12-12T11:32:19.474Z"
+    },
+    {
+      "name": "10-11 · guardado y cargado desde IndexedDB",
+      "tick": 22567,
+      "at": "2026-12-12T11:32:28.595Z"
+    },
+    {
+      "name": "12 · persistencia verificada (caja, inventario e inmueble en 1,8; reloj reanudado 36 ticks)",
+      "tick": 22567,
+      "at": "2026-12-12T11:32:29.846Z"
+    },
+    {
+      "name": "13-14 · perfil de un distrito; cambio de observación no aplica",
+      "tick": 22567,
+      "at": "2026-12-12T11:32:30.147Z"
+    },
+    {
+      "name": "15-16 · suelo público en 26,26 inspeccionado y bloqueado",
+      "tick": 22567,
+      "at": "2026-12-12T11:32:31.436Z"
+    },
+    {
+      "name": "17-18 · overlay de seguridad aplicado",
+      "tick": 22567,
+      "at": "2026-12-12T11:32:33.676Z"
+    },
+    {
+      "name": "17-18 · overlay de valor del suelo aplicado",
+      "tick": 22567,
+      "at": "2026-12-12T11:32:36.447Z"
+    },
+    {
+      "name": "19 · ordenanza de densidad de corredor inspeccionada",
+      "tick": 22567,
+      "at": "2026-12-12T11:32:38.119Z"
+    },
+    {
+      "name": "20 · resultado visible tras completar la campaña de 24 meses",
+      "tick": 866168,
+      "at": "2026-12-12T12:16:41.216Z"
+    },
+    {
+      "name": "21 · continuar después del marcador deja el HUD interactivo",
+      "tick": 867352,
+      "at": "2026-12-12T12:16:44.955Z"
+    }
+  ],
+  "pageErrors": [],
+  "failedRequests": [],
+  "memorySamples": [],
+  "failure": null,
+  "startupConnectionFailures": 0,
+  "updatedAt": "2026-12-12T12:16:45.958Z",
+  "pauseResume": {
+    "pausedTick": 21667,
+    "resumedTick": 22051,
+    "resumedSpeed": 16
+  },
+  "persistence": {
+    "cash": 1578,
+    "inventory": {
+      "cement": 8,
+      "brick": 3,
+      "steel": 0
+    },
+    "buildingId": "building_00000001",
+    "savedTick": 22531,
+    "pausedTickAfterLoad": 22567,
+    "autoResumeDeltaTicks": 36
+  },
+  "campaign": {
+    "startTick": 22616,
+    "targetTick": 864000,
+    "speed": 16,
+    "heartbeats": [
+      {
+        "at": "2026-12-12T11:33:16.055Z",
+        "elapsedMs": 30571,
+        "tick": 32456,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3833
+      },
+      {
+        "at": "2026-12-12T11:33:50.350Z",
+        "elapsedMs": 64866,
+        "tick": 43496,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3784
+      },
+      {
+        "at": "2026-12-12T11:34:24.596Z",
+        "elapsedMs": 99112,
+        "tick": 54376,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3759
+      },
+      {
+        "at": "2026-12-12T11:34:58.850Z",
+        "elapsedMs": 133366,
+        "tick": 65400,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3682
+      },
+      {
+        "at": "2026-12-12T11:35:33.040Z",
+        "elapsedMs": 167556,
+        "tick": 76312,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3796
+      },
+      {
+        "at": "2026-12-12T11:36:07.250Z",
+        "elapsedMs": 201766,
+        "tick": 87288,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3780
+      },
+      {
+        "at": "2026-12-12T11:36:41.464Z",
+        "elapsedMs": 235980,
+        "tick": 98248,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3748
+      },
+      {
+        "at": "2026-12-12T11:37:15.652Z",
+        "elapsedMs": 270168,
+        "tick": 109128,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3739
+      },
+      {
+        "at": "2026-12-12T11:37:49.851Z",
+        "elapsedMs": 304367,
+        "tick": 120120,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3737
+      },
+      {
+        "at": "2026-12-12T11:38:24.100Z",
+        "elapsedMs": 338616,
+        "tick": 131096,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3716
+      },
+      {
+        "at": "2026-12-12T11:38:58.236Z",
+        "elapsedMs": 372752,
+        "tick": 141960,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 4219
+      },
+      {
+        "at": "2026-12-12T11:39:32.941Z",
+        "elapsedMs": 407457,
+        "tick": 153112,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3732
+      },
+      {
+        "at": "2026-12-12T11:40:07.072Z",
+        "elapsedMs": 441588,
+        "tick": 164040,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3731
+      },
+      {
+        "at": "2026-12-12T11:40:41.188Z",
+        "elapsedMs": 475704,
+        "tick": 174904,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3768
+      },
+      {
+        "at": "2026-12-12T11:41:15.488Z",
+        "elapsedMs": 510004,
+        "tick": 185800,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3758
+      },
+      {
+        "at": "2026-12-12T11:41:49.732Z",
+        "elapsedMs": 544248,
+        "tick": 196824,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3729
+      },
+      {
+        "at": "2026-12-12T11:42:23.918Z",
+        "elapsedMs": 578434,
+        "tick": 207816,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 4371
+      },
+      {
+        "at": "2026-12-12T11:42:58.823Z",
+        "elapsedMs": 613339,
+        "tick": 219000,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3729
+      },
+      {
+        "at": "2026-12-12T11:43:33.094Z",
+        "elapsedMs": 647610,
+        "tick": 229928,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3793
+      },
+      {
+        "at": "2026-12-12T11:44:07.403Z",
+        "elapsedMs": 681919,
+        "tick": 240920,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3740
+      },
+      {
+        "at": "2026-12-12T11:44:41.565Z",
+        "elapsedMs": 716081,
+        "tick": 251816,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 4720
+      },
+      {
+        "at": "2026-12-12T11:45:16.686Z",
+        "elapsedMs": 751202,
+        "tick": 263064,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3717
+      },
+      {
+        "at": "2026-12-12T11:45:51.022Z",
+        "elapsedMs": 785538,
+        "tick": 273976,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3796
+      },
+      {
+        "at": "2026-12-12T11:46:25.226Z",
+        "elapsedMs": 819742,
+        "tick": 285048,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3720
+      },
+      {
+        "at": "2026-12-12T11:46:59.386Z",
+        "elapsedMs": 853902,
+        "tick": 295928,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3745
+      },
+      {
+        "at": "2026-12-12T11:47:33.603Z",
+        "elapsedMs": 888119,
+        "tick": 306856,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 4007
+      },
+      {
+        "at": "2026-12-12T11:48:08.080Z",
+        "elapsedMs": 922596,
+        "tick": 317960,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3664
+      },
+      {
+        "at": "2026-12-12T11:48:42.219Z",
+        "elapsedMs": 956735,
+        "tick": 328824,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3687
+      },
+      {
+        "at": "2026-12-12T11:49:16.314Z",
+        "elapsedMs": 990830,
+        "tick": 339784,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3752
+      },
+      {
+        "at": "2026-12-12T11:49:50.517Z",
+        "elapsedMs": 1025033,
+        "tick": 350664,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3790
+      },
+      {
+        "at": "2026-12-12T11:50:24.733Z",
+        "elapsedMs": 1059249,
+        "tick": 361624,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 4245
+      },
+      {
+        "at": "2026-12-12T11:50:59.422Z",
+        "elapsedMs": 1093938,
+        "tick": 372696,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3924
+      },
+      {
+        "at": "2026-12-12T11:51:33.832Z",
+        "elapsedMs": 1128347,
+        "tick": 383800,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3707
+      },
+      {
+        "at": "2026-12-12T11:52:08.050Z",
+        "elapsedMs": 1162566,
+        "tick": 394744,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 4147
+      },
+      {
+        "at": "2026-12-12T11:52:42.711Z",
+        "elapsedMs": 1197227,
+        "tick": 405832,
+        "heapBytes": 386000000,
+        "uiInteractionMs": 3674
+      },
+      {
+        "at": "2026-12-12T11:53:16.897Z",
+        "elapsedMs": 1231413,
+        "tick": 416776,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 4233
+      },
+      {
+        "at": "2026-12-12T11:53:51.645Z",
+        "elapsedMs": 1266161,
+        "tick": 427896,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3741
+      },
+      {
+        "at": "2026-12-12T11:54:25.824Z",
+        "elapsedMs": 1300340,
+        "tick": 438824,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3679
+      },
+      {
+        "at": "2026-12-12T11:55:00.010Z",
+        "elapsedMs": 1334526,
+        "tick": 449720,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3771
+      },
+      {
+        "at": "2026-12-12T11:55:34.170Z",
+        "elapsedMs": 1368686,
+        "tick": 460632,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3704
+      },
+      {
+        "at": "2026-12-12T11:56:08.355Z",
+        "elapsedMs": 1402871,
+        "tick": 471640,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3875
+      },
+      {
+        "at": "2026-12-12T11:56:42.697Z",
+        "elapsedMs": 1437213,
+        "tick": 482616,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3727
+      },
+      {
+        "at": "2026-12-12T11:57:16.982Z",
+        "elapsedMs": 1471498,
+        "tick": 493544,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3698
+      },
+      {
+        "at": "2026-12-12T11:57:51.092Z",
+        "elapsedMs": 1505608,
+        "tick": 504504,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3747
+      },
+      {
+        "at": "2026-12-12T11:58:25.325Z",
+        "elapsedMs": 1539841,
+        "tick": 515416,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3770
+      },
+      {
+        "at": "2026-12-12T11:58:59.564Z",
+        "elapsedMs": 1574080,
+        "tick": 526376,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3808
+      },
+      {
+        "at": "2026-12-12T11:59:33.787Z",
+        "elapsedMs": 1608303,
+        "tick": 537384,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3652
+      },
+      {
+        "at": "2026-12-12T12:00:07.929Z",
+        "elapsedMs": 1642445,
+        "tick": 548312,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3913
+      },
+      {
+        "at": "2026-12-12T12:00:42.326Z",
+        "elapsedMs": 1676842,
+        "tick": 559256,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3775
+      },
+      {
+        "at": "2026-12-12T12:01:16.480Z",
+        "elapsedMs": 1710996,
+        "tick": 570248,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3752
+      },
+      {
+        "at": "2026-12-12T12:01:50.709Z",
+        "elapsedMs": 1745225,
+        "tick": 581192,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3749
+      },
+      {
+        "at": "2026-12-12T12:02:25.061Z",
+        "elapsedMs": 1779577,
+        "tick": 592120,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3826
+      },
+      {
+        "at": "2026-12-12T12:02:59.354Z",
+        "elapsedMs": 1813870,
+        "tick": 603144,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3752
+      },
+      {
+        "at": "2026-12-12T12:03:33.572Z",
+        "elapsedMs": 1848088,
+        "tick": 614072,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3715
+      },
+      {
+        "at": "2026-12-12T12:04:07.748Z",
+        "elapsedMs": 1882264,
+        "tick": 624984,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3721
+      },
+      {
+        "at": "2026-12-12T12:04:41.849Z",
+        "elapsedMs": 1916365,
+        "tick": 635960,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3703
+      },
+      {
+        "at": "2026-12-12T12:05:16.013Z",
+        "elapsedMs": 1950529,
+        "tick": 646888,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 4309
+      },
+      {
+        "at": "2026-12-12T12:05:50.830Z",
+        "elapsedMs": 1985346,
+        "tick": 657960,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3711
+      },
+      {
+        "at": "2026-12-12T12:06:25.014Z",
+        "elapsedMs": 2019530,
+        "tick": 668920,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3404
+      },
+      {
+        "at": "2026-12-12T12:06:58.905Z",
+        "elapsedMs": 2053421,
+        "tick": 679752,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3673
+      },
+      {
+        "at": "2026-12-12T12:07:33.051Z",
+        "elapsedMs": 2087567,
+        "tick": 690728,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3811
+      },
+      {
+        "at": "2026-12-12T12:08:07.331Z",
+        "elapsedMs": 2121847,
+        "tick": 701640,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3982
+      },
+      {
+        "at": "2026-12-12T12:08:41.704Z",
+        "elapsedMs": 2156220,
+        "tick": 712712,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3722
+      },
+      {
+        "at": "2026-12-12T12:09:15.849Z",
+        "elapsedMs": 2190365,
+        "tick": 723672,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3448
+      },
+      {
+        "at": "2026-12-12T12:09:49.796Z",
+        "elapsedMs": 2224312,
+        "tick": 734456,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3221
+      },
+      {
+        "at": "2026-12-12T12:10:23.478Z",
+        "elapsedMs": 2257994,
+        "tick": 745288,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3705
+      },
+      {
+        "at": "2026-12-12T12:10:57.833Z",
+        "elapsedMs": 2292349,
+        "tick": 756104,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3761
+      },
+      {
+        "at": "2026-12-12T12:11:32.165Z",
+        "elapsedMs": 2326681,
+        "tick": 767176,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3733
+      },
+      {
+        "at": "2026-12-12T12:12:06.311Z",
+        "elapsedMs": 2360827,
+        "tick": 778168,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3726
+      },
+      {
+        "at": "2026-12-12T12:12:40.521Z",
+        "elapsedMs": 2395037,
+        "tick": 789080,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3749
+      },
+      {
+        "at": "2026-12-12T12:13:14.734Z",
+        "elapsedMs": 2429250,
+        "tick": 800008,
+        "heapBytes": 364000000,
+        "uiInteractionMs": 3772
+      },
+      {
+        "at": "2026-12-12T12:13:48.932Z",
+        "elapsedMs": 2463448,
+        "tick": 810952,
+        "heapBytes": 304000000,
+        "uiInteractionMs": 3778
+      },
+      {
+        "at": "2026-12-12T12:14:23.097Z",
+        "elapsedMs": 2497613,
+        "tick": 821944,
+        "heapBytes": 304000000,
+        "uiInteractionMs": 3940
+      },
+      {
+        "at": "2026-12-12T12:14:57.585Z",
+        "elapsedMs": 2532101,
+        "tick": 832888,
+        "heapBytes": 304000000,
+        "uiInteractionMs": 4085
+      },
+      {
+        "at": "2026-12-12T12:15:32.146Z",
+        "elapsedMs": 2566662,
+        "tick": 844056,
+        "heapBytes": 304000000,
+        "uiInteractionMs": 3770
+      },
+      {
+        "at": "2026-12-12T12:16:06.417Z",
+        "elapsedMs": 2600933,
+        "tick": 854952,
+        "heapBytes": 304000000,
+        "uiInteractionMs": 3707
+      },
+      {
+        "at": "2026-12-12T12:16:40.578Z",
+        "elapsedMs": 2635094,
+        "tick": 865960,
+        "heapBytes": 304000000
+      }
+    ],
+    "status": "PASS",
+    "elapsedMs": 2635416,
+    "finalTick": 866168,
+    "resultText": "Fin de la campaña · 24 meses · El rival te ha superado\n\tTu empresa\tRival\nPatrimonio\t14381 u.\t43258 u.\nCaja\t1166 u.\t4489 u.\nParcelas\t3\t31\nEdificios\t2\t2\nUnidades ocupadas\t0\t6\nDeuda\t0 u.\t600 u.\n\nEl marcador compara el patrimonio al cierre del mes 24; la partida sigue abierta si quieres continuar.\n\nSeguir jugando",
+    "finishedAt": "2026-12-12T12:16:41.072Z",
+    "heapRangeBytes": [
+      304000000,
+      386000000
+    ]
+  },
+  "finishedAt": "2026-12-12T12:16:45.958Z"
+}

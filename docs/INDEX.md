@@ -82,6 +82,9 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - execution/phase-4/wp-gameplay-stability/10-rival-economic-adaptation.md — comparación multi-mes y recuperación con `SellParcel` sólo ante vacancia persistente y sin demanda elegible.
 - execution/phase-4/wp-gameplay-stability/11-playable-balance.md — dataset de 96 campañas comparables, variabilidad por seed/ciudad/estrategia, señales de dominancia y límites del proxy de inactividad.
 - execution/phase-4/wp-gameplay-stability/artifacts/fase11-competitiveness-2026-12-12.json — resultados reproducibles con seeds, estrategias, perfiles, métricas e invariantes.
+- execution/phase-4/wp-gameplay-stability/12-browser-playtest.md — partida real controlada por la UI, restauración, 77 comprobaciones de interacción, soak completo y límites humanos.
+- execution/phase-4/wp-gameplay-stability/artifacts/fase12-playtest-2026-12-12/playtest.json — log estructurado de las 22 operaciones, campaña de 24 meses, errores, latencias y memoria Chromium.
+- execution/phase-4/wp-gameplay-stability/artifacts/fase12-playtest-2026-12-12/ — 22 capturas de hitos desde nueva partida hasta marcador y continuación.
 - execution/00-modelo-de-ejecucion.md — gobierno, calidad, gates y uso de agentes.
 - execution/01-fase-0-preparacion.md — cierre de definición y preparación del backlog.
 - execution/02-fase-1-gate-1.md — viabilidad técnica y desglose detallado.

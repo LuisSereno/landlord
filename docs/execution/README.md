@@ -50,6 +50,7 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp-gameplay-stability/09-rival-tenant-selection.md](phase-4/wp-gameplay-stability/09-rival-tenant-selection.md) | FASE 09: emparejamiento legal y determinista de inquilinos y edificios rivales (2026-12-12) |
 | Acta | [phase-4/wp-gameplay-stability/10-rival-economic-adaptation.md](phase-4/wp-gameplay-stability/10-rival-economic-adaptation.md) | FASE 10: liquidación acotada de suelo ocioso bajo vacancia persistente (2026-12-12) |
 | Acta | [phase-4/wp-gameplay-stability/11-playable-balance.md](phase-4/wp-gameplay-stability/11-playable-balance.md) | FASE 11: matriz de 96 campañas, estrategias de jugador y perfiles rivales (2026-12-12) |
+| Acta | [phase-4/wp-gameplay-stability/12-browser-playtest.md](phase-4/wp-gameplay-stability/12-browser-playtest.md) | FASE 12: partida de UI real, save/load, producto, soak y marcador de 24 meses (2026-12-12) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

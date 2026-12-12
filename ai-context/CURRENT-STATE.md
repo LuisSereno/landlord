@@ -89,6 +89,13 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   transacción económica en el último mes, proxy que no demuestra bloqueo de IA. Dataset, hash y
   límites en [acta FASE 11](../docs/execution/phase-4/wp-gameplay-stability/11-playable-balance.md)
   y su JSON reproducible. No se cambiaron parámetros de balance.
+- FASE 12 ejecutó UI real con seed 1, ciudad de un distrito, rival expansivo y 12.000 u.: compra,
+  vivienda, cuadrilla, ocupación, planta de cemento, Finanzas, consulta rival, pausa/velocidad,
+  save/load y consultas de ciudad. Cerró 24 meses a 16× en 43:55; 77 heartbeats respondieron al
+  HUD (mediana 3,75 s), heap Chromium 304–386 MB, cero page errors y cero fallos de red posteriores
+  al arranque. El rival superó al jugador; no se alteró balance. El guardado conservó caja,
+  inventario e inmueble, y el reloj reanudó automáticamente 36 ticks antes de pausar. Evidencia
+  JSON y capturas en [acta FASE 12](../docs/execution/phase-4/wp-gameplay-stability/12-browser-playtest.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

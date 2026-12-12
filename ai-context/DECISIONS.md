@@ -1959,3 +1959,29 @@ minutos) y el heap JS queda plano en 497 MB. Tests nuevos: cadencia en `worker-r
 coalescencia en `client.test.ts` (la entrega de proyección pasa a ser asíncrona en el siguiente
 macrotask). La suite completa conserva los 22 fallos baseline, atribuidos uno a uno contra un worktree
 limpio en HEAD; no hay regresiones.
+
+## D-114 — Decisiones del cierre de playtest: crédito, cuadrillas, producción y fin de partida
+
+Aceptadas por el responsable el 2026-12-12, tras el informe
+`artifacts/qa-playtest/INFORME-QA-landlord-1-barrio.md`. Cuatro reglas nuevas, todas con test de
+regresión y sin tocar el determinismo:
+
+1. **Influencia por puntos (balance):** "Promover con influencia" ya no gasta toda la reserva de golpe.
+   La UI expone 1-3 puntos y `LobbyPolicy`, que ya lo admitía, suma 15 % de apoyo por punto extra;
+   el concejo gobernante sigue pudiendo desviar la votación.
+2. **`ReleaseCrew` (P2-5):** liberar una cuadrilla no puede exigir cancelar la obra entera. El comando
+   desasigna conservando el progreso, deja a los agentes sin tarea y responde `CREW_NOT_ASSIGNED` si
+   no había nada que liberar. La ficha de obra ofrece "Liberar" junto a cada cuadrilla asignada.
+3. **`SetProductionPaused` (P2-10):** la producción de una instalación física sigue arrancando sola al
+   terminar la obra, pero puede detenerse. `ProductionFacility.paused` es aditivo (los snapshots v3
+   anteriores cargan en marcha), detener congela el ciclo y no cobra el coste operativo y reanudar
+   retoma el progreso guardado. El coste medido de una ladrillera activa (~900 u./mes) hacía urgente
+   poder pararla.
+4. **Campaña acotada de 24 meses (P1-4):** `CAMPAIGN_POLICY.lengthMonths` define el cierre. Al superarlo,
+   la proyección publica `campaign.score` con el desglose comparado (patrimonio, caja, parcelas,
+   edificios, ocupación y deuda de ambas organizaciones) y el veredicto (`player | rival | draw`), y la
+   UI muestra la pantalla de resultado con "Seguir jugando": no hay parada dura. **Mientras la campaña
+   dura, el patrimonio del rival no se publica** (información privada; se revela sólo en el cierre).
+
+Véase `packages/simulation/src/release-crew.test.ts`, `production-pause.test.ts` y
+`campaign-close.test.ts`.

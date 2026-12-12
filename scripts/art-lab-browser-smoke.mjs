@@ -1,4 +1,4 @@
-/* global setTimeout, window */
+/* global document, HTMLCanvasElement, setTimeout, window */
 /**
  * Smoke del Art Lab / Asset QA (WP4.15-H.1): comprueba edificios, comparación procedural/Blender,
  * personajes, QA técnico y archivo visual secundario. El perfil denso sigue siendo opt-in y usa una
@@ -134,6 +134,58 @@ try {
   }
   await page.screenshot({ path: "artifacts/art-lab-visual-direction-spike.png", fullPage: true });
 
+  await page.goto(`${baseUrl}/art-lab?static=1&world3d=1`, { waitUntil: "domcontentloaded" });
+  const world3d = page.getByTestId("world3d-lab");
+  await world3d.waitFor();
+  const world3dToggle = page.getByTestId("world3d-toggle");
+  for (let cycle = 0; cycle < 3; cycle += 1) {
+    await world3dToggle.click();
+    await page.locator('[data-testid="world3d-canvas"] canvas').waitFor({ timeout: 15_000 });
+    const metrics = page.getByTestId("world3d-metrics");
+    await metrics.waitFor();
+    await page.waitForFunction(
+      () => Number(document.querySelector('[data-testid="world3d-metrics"]')?.dataset.cameraDistance) > 0,
+    );
+    await page.waitForFunction(
+      () => Number(document.querySelector('[data-testid="world3d-metrics"]')?.textContent?.match(/Draw calls\s*(\d+)/)?.[1]) > 0,
+      undefined,
+      { timeout: 10_000 },
+    );
+    const initialDistance = Number(await metrics.getAttribute("data-camera-distance"));
+    if (!(await metrics.innerText()).includes("WebGL"))
+      throw new Error("World3D no informa un renderer WebGL");
+    if (!(await metrics.innerText()).includes("7 / 2"))
+      throw new Error(`World3D no montó las mallas y luces esperadas: ${await metrics.innerText()}`);
+    await world3d.getByRole("button", { name: "Acercar" }).click();
+    await page.waitForFunction(
+      (previous) =>
+        Number(document.querySelector('[data-testid="world3d-metrics"]')?.dataset.cameraDistance) <
+        previous,
+      initialDistance,
+    );
+    if (cycle === 0) {
+      await page.screenshot({ path: "artifacts/v14-world3d-lab.png" });
+    }
+    await world3dToggle.click();
+    await page.locator('[data-testid="world3d-canvas"] canvas').waitFor({ state: "detached" });
+    const lifecycle = await page.getByTestId("world3d-lifecycle").innerText();
+    const expected = `Mundos creados: ${cycle + 1} · destruidos: ${cycle + 1}`;
+    if (lifecycle !== expected) throw new Error(`Ciclo World3D no liberado: ${lifecycle}`);
+  }
+
+  const noWebglPage = await browser.newPage();
+  await noWebglPage.addInitScript(() => {
+    const originalGetContext = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+      if (type === "webgl" || type === "webgl2" || type === "experimental-webgl") return null;
+      return originalGetContext.call(this, type, ...args);
+    };
+  });
+  await noWebglPage.goto(`${baseUrl}/art-lab?static=1&world3d=1`, { waitUntil: "domcontentloaded" });
+  await noWebglPage.getByTestId("world3d-toggle").click();
+  await noWebglPage.getByTestId("world3d-fallback").waitFor();
+  await noWebglPage.close();
+
   await page.goto(`${baseUrl}/art-lab?density=60&static=1`, { waitUntil: "domcontentloaded" });
   await page.locator('[data-testid="dense-scene"]').waitFor();
   await page.waitForFunction(() => window.__artLabDenseReady === true, undefined, {
@@ -160,6 +212,8 @@ try {
       comparisonStates: blenderStateCount,
       denseSprites: await page.evaluate(() => window.__artLabSprites ?? 0),
       denseFps: await page.evaluate(() => window.__artLabFps ?? 0),
+      world3dCycles: 3,
+      world3dFallback: "passed",
       screenshot: "artifacts/art-lab-visual-direction-spike.png",
     }),
   );

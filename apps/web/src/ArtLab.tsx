@@ -12,6 +12,7 @@ import blenderBundle from "./generated/runtime-assets-blender.json";
 import { animationFrameFor, framesPerDirection } from "./isometric/building-sprites";
 import { mountDenseAssetScene } from "./isometric/DenseAssetScene";
 import { FxLabPanel } from "./fx-lab/FxLabPanel";
+import { World3DLab } from "./art-lab/World3DLab";
 
 const ASSETS = parseRuntimeAssetManifest(runtimeAssets);
 const BLENDER = parseRuntimeAssetManifest(blenderBundle);
@@ -348,6 +349,10 @@ export function ArtLab() {
     const params = new URLSearchParams(window.location.search);
     return params.get("artQa") === "1" || params.has("fx") || params.has("fxPreset");
   }, []);
+  const world3dEnabled = useMemo(() => {
+    if (typeof window === "undefined") return false;
+    return new URLSearchParams(window.location.search).get("world3d") === "1";
+  }, []);
 
   return (
     <main className="art-lab-shell">
@@ -366,6 +371,8 @@ export function ArtLab() {
       </header>
 
       {fxLabEnabled && <FxLabPanel />}
+
+      {world3dEnabled && <World3DLab />}
 
       <RuntimeAssetQa />
 

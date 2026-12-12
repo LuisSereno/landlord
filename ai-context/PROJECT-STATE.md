@@ -20,6 +20,11 @@ V14.03 comparó SDF activado/desactivado con el mismo escenario y cuatro zooms: 
 de píxeles (umbral por canal 12/255), sin artefactos observados. Se deja el default SDF habilitado;
 build y tests web 501/501 pasan (4 omitidos). Ver `03-sdf-compatibility.md`.
 
+V14.04 añade un prototipo Phaser World3D optativo y aislado en `/art-lab?world3d=1`: 7 mallas,
+iluminación ambiental/direccional/puntual, cámara interactiva, métricas aproximadas y fallback sin
+WebGL. Typecheck, build y smoke pasan; tres ciclos abren/cierran sin desbalance de lifecycle. Es
+geometría proxy QA, no promoción a gameplay. Ver `04-world3d-lab.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

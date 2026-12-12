@@ -167,6 +167,102 @@ button:focus-visible {
   margin-top: 36px;
 }
 
+.world3d-lab .art-lab-card {
+  display: grid;
+  gap: 12px;
+}
+
+.world3d-lab-stage-wrap {
+  display: grid;
+  gap: 12px;
+}
+
+.world3d-lab-canvas {
+  width: min(100%, 640px);
+  min-height: 240px;
+  overflow: hidden;
+  border: 1px solid #45566d;
+  border-radius: 8px;
+  background: #263345;
+  touch-action: none;
+}
+
+.world3d-lab-canvas canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.world3d-lab-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.world3d-lab-controls button,
+.world3d-lab > .art-lab-card > button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid #63758e;
+  border-radius: 6px;
+  color: #eef3fa;
+  background: #29394e;
+  cursor: pointer;
+}
+
+.world3d-lab-controls button:disabled {
+  cursor: wait;
+  opacity: 0.55;
+}
+
+.world3d-lab-help {
+  margin: 0;
+  color: #b5c0d2;
+  font-size: 0.8rem;
+}
+
+.world3d-lab-fallback {
+  display: grid;
+  gap: 8px;
+  width: min(100%, 640px);
+  min-height: 160px;
+  align-content: center;
+  padding: 18px;
+  border: 1px dashed #63758e;
+  border-radius: 8px;
+  background: #202c3b;
+}
+
+.world3d-lab-fallback a {
+  color: #a9d2ff;
+}
+
+.world3d-lab-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
+  margin: 0;
+}
+
+.world3d-lab-metrics div {
+  display: grid;
+  gap: 3px;
+  padding: 9px;
+  border-radius: 6px;
+  background: #202c3b;
+}
+
+.world3d-lab-metrics dt {
+  color: #8fa0b8;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.world3d-lab-metrics dd {
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+
 .art-lab-section-header {
   display: flex;
   align-items: end;

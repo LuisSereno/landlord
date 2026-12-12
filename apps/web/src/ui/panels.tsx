@@ -17,6 +17,7 @@ import {
 } from "./asset-status";
 import { BuildCatalog } from "./build-catalog";
 import { BuildingThumbnail } from "./building-thumbnail";
+import { World3DBuildingPreview } from "../art-lab/World3DLab";
 import { IllustratedCharacter } from "./illustrated-assets";
 import {
   repairBlockedReasons,
@@ -626,6 +627,9 @@ function BuildingPanel({
   context: PanelContext;
 }) {
   const { economy, calendar, actions } = context;
+  const world3dPreviewEnabled =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("world3d") === "1";
   const owned = building.ownerOrganizationId === PLAYER;
   /**
    * El estado de la pestaña se declara antes de cualquier retorno: un edificio rival delega en
@@ -699,6 +703,7 @@ function BuildingPanel({
   const load = parcelLoadFor(indexAssetStatus(economy), parcel.id);
   return (
     <>
+      {world3dPreviewEnabled ? <World3DBuildingPreview building={building} /> : null}
       <section className="panel-section entity-head entity-head-text-only">
         <div>
           <p className="entity-title">{buildingDisplayName(building.type)}</p>
@@ -1635,8 +1640,17 @@ function FacilityPanel({
   facility: ProjectedFacility;
   context: PanelContext;
 }) {
+  const world3dPreviewEnabled =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("world3d") === "1";
+  const facilityBuilding = context.economy.buildings.find((building) =>
+    facility.buildingIds.includes(building.id),
+  );
   return (
     <section className="panel-section">
+      {world3dPreviewEnabled && facilityBuilding ? (
+        <World3DBuildingPreview building={facilityBuilding} />
+      ) : null}
       <p className="entity-title">
         <UiIcon name="government" /> {facilityKindLabel(facility.kind)}
       </p>

@@ -25,6 +25,12 @@ iluminación ambiental/direccional/puntual, cámara interactiva, métricas aprox
 WebGL. Typecheck, build y smoke pasan; tres ciclos abren/cierran sin desbalance de lifecycle. Es
 geometría proxy QA, no promoción a gameplay. Ver `04-world3d-lab.md`.
 
+V14.05 integra el visor optativo en inspectores de edificio/equipamiento. La captura selecciona el
+Ayuntamiento proyectado `building_90003003`; la maqueta deriva su bounding footprint y plantas de la
+proyección. Smoke de Chromium pasa con tres ciclos, caja 12 000 u. estable, picking 2.5D recuperado,
+sin errores. Es una caja proxy y no asset aprobado; sólo aparece con `?world3d=1`. Ver
+`05-world3d-integration.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

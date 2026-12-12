@@ -237,6 +237,62 @@ button:focus-visible {
   color: #a9d2ff;
 }
 
+.world3d-building-preview {
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid #465a73;
+  border-radius: 6px;
+  background: #202c3b;
+  color: #eef3fa;
+}
+
+.world3d-building-preview > p {
+  margin: 0;
+  color: #d3deec;
+}
+
+.world3d-building-preview > .eyebrow {
+  color: #a9c5e4;
+}
+
+.world3d-building-preview .world3d-lifecycle {
+  color: #d3deec;
+}
+
+.world3d-building-preview .world3d-lab-metrics dt {
+  color: #aab9cd;
+}
+
+.world3d-building-preview .world3d-lab-metrics dd {
+  color: #f1f5fb;
+}
+
+.world3d-building-preview > button {
+  justify-self: start;
+  min-height: 34px;
+  padding: 5px 10px;
+  border: 1px solid #63758e;
+  border-radius: 6px;
+  color: #eef3fa;
+  background: #29394e;
+  cursor: pointer;
+}
+
+.world3d-building-preview .world3d-lab-stage-wrap {
+  gap: 8px;
+}
+
+.world3d-building-preview .world3d-lab-canvas {
+  width: min(100%, 400px);
+  min-height: 200px;
+}
+
+.world3d-building-preview .world3d-lab-metrics {
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  font-size: 0.75rem;
+}
+
 .world3d-lab-metrics {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

@@ -1,10 +1,17 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Phaser from "phaser";
-import { World3DLabScene, type World3DLabControls, type World3DLabMetrics } from "./World3DLabScene";
+import {
+  World3DLabScene,
+  type World3DLabBuildingInput,
+  type World3DLabControls,
+  type World3DLabMetrics,
+} from "./World3DLabScene";
+import type { ProjectedBuilding } from "../ui/types";
 
 type World3DLabProps = {
   onWorldCreated: () => void;
   onWorldDestroyed: () => void;
+  building?: World3DLabBuildingInput;
 };
 
 function webglProbe(): boolean {
@@ -15,7 +22,7 @@ function webglProbe(): boolean {
   return true;
 }
 
-function World3DLabStage({ onWorldCreated, onWorldDestroyed }: World3DLabProps) {
+function World3DLabStage({ onWorldCreated, onWorldDestroyed, building }: World3DLabProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const controlsRef = useRef<World3DLabControls | null>(null);
   const [unavailable, setUnavailable] = useState(false);
@@ -33,6 +40,7 @@ function World3DLabStage({ onWorldCreated, onWorldDestroyed }: World3DLabProps) 
     let disposed = false;
     let game: Phaser.Game | undefined;
     const scene = new World3DLabScene({
+      ...(building ? { building } : {}),
       onWorldCreated: (controls) => {
         if (disposed) return;
         controlsRef.current = controls;
@@ -70,7 +78,7 @@ function World3DLabStage({ onWorldCreated, onWorldDestroyed }: World3DLabProps) 
       game?.destroy(true);
       if (worldCreated) onWorldDestroyed();
     };
-  }, [onWorldCreated, onWorldDestroyed]);
+  }, [building, onWorldCreated, onWorldDestroyed]);
 
   return (
     <div className="world3d-lab-stage-wrap">
@@ -142,6 +150,50 @@ function World3DLabStage({ onWorldCreated, onWorldDestroyed }: World3DLabProps) 
         </dl>
       )}
     </div>
+  );
+}
+
+export function World3DBuildingPreview({ building }: { building: ProjectedBuilding }) {
+  const [active, setActive] = useState(false);
+  const [created, setCreated] = useState(0);
+  const [destroyed, setDestroyed] = useState(0);
+  const buildingKey = `${building.id}|${building.type}|${building.floors}|${building.state}|${building.footprintCells.map((cell) => `${cell.x},${cell.y}`).join(";")}`;
+  const previewBuilding = useMemo<World3DLabBuildingInput>(
+    () => ({
+      buildingId: building.id,
+      buildingType: building.type,
+      floors: building.floors,
+      footprintCells: building.footprintCells.map(({ x, y }) => ({ x, y })),
+      state: building.state,
+    }),
+    // buildingKey representa los campos públicos que influyen en la maqueta geométrica.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [buildingKey],
+  );
+  const onWorldCreated = useCallback(() => setCreated((value) => value + 1), []);
+  const onWorldDestroyed = useCallback(() => setDestroyed((value) => value + 1), []);
+
+  return (
+    <section
+      className="world3d-building-preview"
+      data-testid="world3d-building-preview"
+      data-building-id={building.id}
+    >
+      <p className="eyebrow">Vista experimental · sólo lectura</p>
+      <p>Maqueta derivada de huella, plantas y estado publicados para este edificio.</p>
+      <button
+        type="button"
+        onClick={() => setActive((value) => !value)}
+        aria-expanded={active}
+        data-testid="world3d-building-toggle"
+      >
+        {active ? "Cerrar visor 3D" : "Abrir visor 3D del edificio"}
+      </button>
+      <p className="world3d-lifecycle" data-testid="world3d-building-lifecycle">
+        Visores creados: {created} · destruidos: {destroyed}
+      </p>
+      {active && <World3DLabStage building={previewBuilding} onWorldCreated={onWorldCreated} onWorldDestroyed={onWorldDestroyed} />}
+    </section>
   );
 }
 

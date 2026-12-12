@@ -96,6 +96,7 @@
     "vd7c:evidence": "node scripts/vd7c-visual-evidence.mjs",
     "vd7c:evidence:followup": "node scripts/vd7c-evidence-followup.mjs",
     "smoke:art-lab": "node scripts/art-lab-browser-smoke.mjs",
+    "smoke:world3d-building": "node scripts/world3d-building-smoke.mjs",
     "smoke:visual-catalog": "node scripts/visual-catalog-browser-smoke.mjs",
     "district:inspect": "DISTRICT_INSPECT=1 vitest run --config vitest.config.ts packages/simulation/src/district-inspect.test.ts --reporter=verbose",
     "game:fixture:update": "ALPHA_FIXTURE_UPDATE=1 vitest run --config vitest.config.ts packages/simulation/src/generate-alpha-fixture.test.ts --reporter=verbose",

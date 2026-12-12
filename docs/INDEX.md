@@ -74,6 +74,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V.14 cámara y picking](execution/phase-4/wp4-15-v14/02-camera-picking-compatibility.md) — interacción de cámara, selección de parcela/edificio y cambio de distritos en runtime.
 - [WP4.15-V.14 SDF](execution/phase-4/wp4-15-v14/03-sdf-compatibility.md) — comparativa con/sin SDF en cuatro zooms; SDF queda activo.
 - [WP4.15-V.14 World3D QA](execution/phase-4/wp4-15-v14/04-world3d-lab.md) — prototipo 3D optativo en Art Lab, controles, fallback WebGL y lifecycle smoke.
+- [WP4.15-V.14 visor de edificio](execution/phase-4/wp4-15-v14/05-world3d-integration.md) — visor experimental desde inspectores, ligado a huella/plantas/estado de la proyección.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

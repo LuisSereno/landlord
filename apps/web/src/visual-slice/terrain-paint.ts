@@ -235,6 +235,7 @@ export type CurbEdge = "n" | "e" | "s" | "w";
 export function paintGround(input: GroundPaintInput): void {
   const { context, layout, bounds, plan, stage, showGrid } = input;
   const mood = readVisualMood();
+  const direction = input.visualDirection ?? readVisualDirection();
   const hw = layout.tileWidth / 2;
   const hh = layout.tileHeight / 2;
   const local = (cell: GridCell): Point => {

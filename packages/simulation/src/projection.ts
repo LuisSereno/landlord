@@ -9,6 +9,7 @@ import {
   type DistrictId,
   type GridCell,
   type ParcelId,
+  type OrganizationValuation,
   type PublicDistrictSummary,
   type UrbanFacility,
   type ViewProjectionV3,
@@ -36,7 +37,6 @@ import {
   GAME_HOUR_TICKS,
   GAME_MONTH_DAYS,
   GAME_MONTH_TICKS,
-  MARKET_PRICES,
   MOVEMENT_TICKS_PER_CELL,
   REPAIR_COST,
   REPAIR_WORK_REQUIRED,
@@ -45,7 +45,6 @@ import {
   effectiveTaxRateBps,
   MUNICIPALITY_ORGANIZATION_ID,
   MAINTENANCE_POLICY,
-  conditionAssetValueMultiplierPercent,
   CAMPAIGN_POLICY,
   INSURANCE_POLICY,
   calculateInsuranceOffer,
@@ -54,6 +53,7 @@ import {
   MUNICIPAL_POLICY_CATALOG,
   deteriorationRiskPercent,
 } from "./game-data";
+import { calculateOrganizationValuation } from "./valuation";
 import { describeEmployment } from "./employment";
 import { AUTOMATION_POLICY, describeAutomation } from "./automation";
 import { describeIntelligence } from "./information";
@@ -115,57 +115,48 @@ function projectedMonthlyPropertyTax(
 
 /**
  * WP-6d · marcador de campaña para las dos organizaciones. Sólo se publica al terminar la campaña:
- * en juego la patrimonio del rival es información privada (antipatrón de arquitectura).
+ * en juego el patrimonio del rival es información privada (antipatrón de arquitectura).
  */
-function organizationScore(state: GameState, organizationId: string) {
+function organizationScore(
+  state: GameState,
+  organizationId: string,
+  valuation: OrganizationValuation,
+) {
   const parcels = [...state.phase2.parcels.values()].filter(
     (parcel) => parcel.ownerOrganizationId === organizationId,
   );
   const buildings = [...state.phase2.buildings.values()].filter(
     (building) => building.ownerOrganizationId === organizationId && building.state !== "ruin",
   );
-  const buildingValue = buildings.reduce(
-    (total, building) =>
-      total +
-      Math.round(
-        (BUILDING_DEFINITIONS[building.type].cost *
-          conditionAssetValueMultiplierPercent(building.condition)) /
-          100,
-      ),
-    0,
-  );
-  const debt = [...state.phase2.loans.values()]
-    .filter(
-      (loan) =>
-        loan.borrowerOrganizationId === organizationId &&
-        ["active", "delinquent", "defaulted"].includes(loan.status),
-    )
-    .reduce((total, loan) => total + loan.outstandingPrincipal, 0);
-  const equity =
-    (state.phase2.balances.get(organizationId as never) ?? 0) +
-    parcels.reduce((total, parcel) => total + parcel.marketValue, 0) +
-    buildingValue -
-    debt;
   return {
-    equity,
-    cash: state.phase2.balances.get(organizationId as never) ?? 0,
+    equity: valuation.equity,
+    valuation,
+    cash: valuation.cash,
     parcels: parcels.length,
     buildings: buildings.length,
     occupiedUnits: buildings.reduce((total, building) => total + building.tenantIds.length, 0),
-    debt,
+    debt: valuation.liabilities,
   };
 }
 
-function describeCampaign(state: GameState) {
+function describeCampaign(state: GameState, playerValuation: OrganizationValuation) {
   const month = Math.floor(state.clock.tick / GAME_MONTH_TICKS) + 1;
   const finished = state.clock.tick >= CAMPAIGN_POLICY.lengthMonths * GAME_MONTH_TICKS;
-  const player = organizationScore(state, PLAYER_ORGANIZATION_ID);
-  const rival = organizationScore(state, RIVAL_ORGANIZATION_ID);
-  const verdict: "player" | "rival" | "draw" | null = !finished
+  const score = finished
+    ? {
+        player: organizationScore(state, PLAYER_ORGANIZATION_ID, playerValuation),
+        rival: organizationScore(
+          state,
+          RIVAL_ORGANIZATION_ID,
+          calculateOrganizationValuation(state, RIVAL_ORGANIZATION_ID),
+        ),
+      }
+    : null;
+  const verdict: "player" | "rival" | "draw" | null = !score
     ? null
-    : player.equity > rival.equity
+    : score.player.equity > score.rival.equity
       ? "player"
-      : player.equity < rival.equity
+      : score.player.equity < score.rival.equity
         ? "rival"
         : "draw";
   return {
@@ -173,15 +164,15 @@ function describeCampaign(state: GameState) {
     currentMonth: month,
     finished,
     verdict,
-    score: finished ? { player, rival } : null,
+    score,
   };
 }
 
 function createFinancialSummary(
   state: GameState,
-  cash: number,
-  playerInventory: { cement: number; brick: number; steel: number },
+  valuation: OrganizationValuation,
 ): NonNullable<NonNullable<ViewProjectionV3["economy"]>["financials"]> {
+  const cash = valuation.cash;
   const periodStartTick = Math.floor(state.clock.tick / GAME_MONTH_TICKS) * GAME_MONTH_TICKS;
   let periodIncome = 0;
   let periodExpenses = 0;
@@ -194,37 +185,7 @@ function createFinancialSummary(
     else periodExpenses += transaction.amount;
   }
 
-  const inventoryValue =
-    playerInventory.cement * MARKET_PRICES.cement +
-    playerInventory.brick * MARKET_PRICES.brick +
-    playerInventory.steel * MARKET_PRICES.steel;
-  const parcelValue = [...state.phase2.parcels.values()]
-    .filter((parcel) => parcel.ownerOrganizationId === PLAYER_ORGANIZATION_ID)
-    .reduce((total, parcel) => total + parcel.marketValue, 0);
-  const buildingValue = [...state.phase2.buildings.values()]
-    .filter(
-      (building) =>
-        building.ownerOrganizationId === PLAYER_ORGANIZATION_ID && building.state !== "ruin",
-    )
-    .reduce(
-      (total, building) =>
-        total +
-        Math.round(
-          (BUILDING_DEFINITIONS[building.type].cost *
-            conditionAssetValueMultiplierPercent(building.condition)) /
-            100,
-        ),
-      0,
-    );
-  const assets = cash + inventoryValue + parcelValue + buildingValue;
-  const liabilities = [...state.phase2.loans.values()]
-    .filter(
-      (loan) =>
-        loan.borrowerOrganizationId === PLAYER_ORGANIZATION_ID &&
-        ["active", "delinquent", "defaulted"].includes(loan.status),
-    )
-    .reduce((total, loan) => total + loan.outstandingPrincipal, 0);
-  const equity = assets - liabilities;
+  const { assets, liabilities, equity } = valuation;
 
   const forecastIncome = [...state.phase2.buildings.values()]
     .filter(
@@ -291,6 +252,7 @@ function createFinancialSummary(
     assets,
     liabilities,
     equity,
+    valuation,
     period: {
       month: Math.floor(state.clock.tick / GAME_MONTH_TICKS) + 1,
       income: periodIncome,
@@ -432,6 +394,7 @@ export function createViewProjection(
       .map((site) => site.id),
   );
   const playerInventory = state.phase2.inventories.get(PLAYER_ORGANIZATION_ID)!;
+  const playerValuation = calculateOrganizationValuation(state, PLAYER_ORGANIZATION_ID);
   const propertyTaxRateBps = currentPropertyTaxRateBps(state);
   const propertyTaxExpense = projectedMonthlyPropertyTax(state, propertyTaxRateBps);
   const maintenanceExpense =
@@ -449,11 +412,7 @@ export function createViewProjection(
             0,
           )
       : 0;
-  const financialSummary = createFinancialSummary(
-    state,
-    state.phase2.balances.get(PLAYER_ORGANIZATION_ID) ?? 0,
-    playerInventory,
-  );
+  const financialSummary = createFinancialSummary(state, playerValuation);
   const organizationBuildings = [...state.phase2.buildings.values()].filter(
     (building) => building.ownerOrganizationId === PLAYER_ORGANIZATION_ID,
   );
@@ -861,7 +820,7 @@ export function createViewProjection(
               }),
             cash: state.phase2.balances.get(PLAYER_ORGANIZATION_ID) ?? 0,
             financials: financialSummary,
-            campaign: describeCampaign(state),
+            campaign: describeCampaign(state, playerValuation),
             organizationOverview,
             alerts,
             banking: {

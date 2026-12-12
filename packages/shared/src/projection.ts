@@ -210,6 +210,27 @@ export type AlertReason =
   | "auction_open"
   | "vacant_unit";
 
+export const organizationValuationSchema = z
+  .object({
+    cash: moneySchema,
+    inventory: moneySchema,
+    land: moneySchema,
+    improvements: moneySchema,
+    assets: moneySchema,
+    liabilities: moneySchema,
+    equity: moneySchema,
+  })
+  .strict();
+export type OrganizationValuation = {
+  cash: number;
+  inventory: number;
+  land: number;
+  improvements: number;
+  assets: number;
+  liabilities: number;
+  equity: number;
+};
+
 export type ViewProjectionV3 = {
   projectionVersion: 3;
   /** Distrito que el renderer dibuja; cambiarlo no toca `GameState` (D-089). */
@@ -381,6 +402,8 @@ export type ViewProjectionV3 = {
       assets: number;
       liabilities: number;
       equity: number;
+      /** Desglose del patrimonio común; opcional por compatibilidad con proyecciones v3 antiguas. */
+      valuation?: OrganizationValuation;
       period: {
         month: number;
         income: number;
@@ -423,6 +446,7 @@ export type ViewProjectionV3 = {
       score: {
         player: {
           equity: number;
+          valuation?: OrganizationValuation;
           cash: number;
           parcels: number;
           buildings: number;
@@ -431,6 +455,7 @@ export type ViewProjectionV3 = {
         };
         rival: {
           equity: number;
+          valuation?: OrganizationValuation;
           cash: number;
           parcels: number;
           buildings: number;
@@ -1160,6 +1185,7 @@ export const viewProjectionV3Schema = z.object({
         assets: moneySchema,
         liabilities: moneySchema,
         equity: moneySchema,
+        valuation: organizationValuationSchema.optional(),
         period: z.object({
           month: z.number().int().positive(),
           income: z.number().int().nonnegative(),
@@ -1200,6 +1226,7 @@ export const viewProjectionV3Schema = z.object({
           .object({
             player: z.object({
               equity: moneySchema,
+              valuation: organizationValuationSchema.optional(),
               cash: moneySchema,
               parcels: z.number().int().nonnegative(),
               buildings: z.number().int().nonnegative(),
@@ -1208,6 +1235,7 @@ export const viewProjectionV3Schema = z.object({
             }),
             rival: z.object({
               equity: moneySchema,
+              valuation: organizationValuationSchema.optional(),
               cash: moneySchema,
               parcels: z.number().int().nonnegative(),
               buildings: z.number().int().nonnegative(),

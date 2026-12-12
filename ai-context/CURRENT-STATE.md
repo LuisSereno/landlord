@@ -43,6 +43,13 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   arranque limpio tras reload. La tasa es una observación temporal de sesión, no estado persistente.
   Pruebas focalizadas: 20/20 PASS. Evidencia y límites en
   [acta FASE 05](../docs/execution/phase-4/wp-gameplay-stability/05-runtime-feedback.md).
+- FASE 06 unifica `financials.equity` y el score de campaña en `calculateOrganizationValuation`:
+  caja + inventario al precio efectivo + suelo a mercado + mejoras completas por condición, menos
+  deuda viva. Las obras abiertas no se revalúan; ruina conserva suelo y pierde valor de mejora. El
+  desglose es aditivo/opcional en la proyección, sin migración de snapshots; rival sólo se calcula
+  al cierre. 23 pruebas focalizadas pasan. Tres diferencias de canonicalización/snapshot siguen
+  como baseline de FASE 00. Detalle en
+  [acta FASE 06](../docs/execution/phase-4/wp-gameplay-stability/06-canonical-valuation.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

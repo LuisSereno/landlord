@@ -90,7 +90,7 @@ export function commandResultMessage(
 ): string {
   if (outcome.type === "RequestFailed") return `Rechazado: ${outcome.message}`;
   if (outcome.type === "RequestSucceeded")
-    return `Aceptado en el tick ${outcome.acceptedAtTick}: ${success}`;
+    return `Aceptado: ${success}`;
   return "Sin confirmar: el motor no devolvió un resultado de ejecución.";
 }
 

@@ -22,7 +22,7 @@ describe("commandFeedbackMessage", () => {
   it("sólo confirma una orden tras la respuesta aceptada del motor", () => {
     expect(
       commandResultMessage({ type: "RequestSucceeded", acceptedAtTick: 24 }, "parcela comprada"),
-    ).toBe("Aceptado en el tick 24: parcela comprada");
+    ).toBe("Aceptado: parcela comprada");
   });
 
   it("identifica un rechazo del motor sin mostrarlo como éxito", () => {

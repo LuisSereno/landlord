@@ -1,4 +1,4 @@
-/* global setTimeout, window, process */
+/* global setTimeout, window */
 /**
  * D-111.2 FASE 4 — evidencia del incendio animado en Phaser 4.2.1.
  *

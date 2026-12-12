@@ -1,4 +1,4 @@
-/* global setTimeout, window, process */
+/* global setTimeout, window, requestAnimationFrame, Event */
 /**
  * D-111 §7 — captura del laboratorio de capacidades de Phaser 4.
  *
@@ -16,7 +16,7 @@
  * relación con el HUD de juego.
  */
 import { createHash } from "node:crypto";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { spawn } from "node:child_process";
 import { chromium } from "@playwright/test";
 

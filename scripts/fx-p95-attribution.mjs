@@ -1,4 +1,4 @@
-/* global setTimeout, window, process */
+/* global setTimeout, window */
 /**
  * D-111.2 FASE 5.3 — atribución del `frameTimeP95Ms` después de los ciclos on/off.
  *

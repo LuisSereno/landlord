@@ -294,7 +294,10 @@ describe("H1-02 · la huella física manda en la capa táctica", () => {
     const state = quietState();
     const parcel = deepParcel(state, 3);
     parcel.ownerOrganizationId = PLAYER_ORGANIZATION_ID;
-    const siteFootprint = [backCell(parcel)];
+    const far = backCell(parcel);
+    const adjacentParcelCell = parcel.cells.find((cell) => manhattan(cell, far) === 1);
+    if (!adjacentParcelCell) throw new Error("La parcela profunda no tiene una segunda celda de huella");
+    const siteFootprint = [far, adjacentParcelCell];
     const siteId = addSite(state, parcel, 1, siteFootprint);
 
     const obstacles = districtObstacles(state, PLAYER_HOME_DISTRICT_ID);
@@ -303,13 +306,13 @@ describe("H1-02 · la huella física manda en la capa táctica", () => {
     const crew = state.phase2.crews.get(parseCrewId("crew_00000001"))!;
     expect(
       dispatchProductCommand(
-        state,
-        command("footprint-crew", "AssignCrewToWorkOrder", {
-          workOrderId: siteId,
-          crewId: crew.id,
-        }),
-      ).accepted,
-    ).toBe(true);
+      state,
+      command("footprint-crew", "AssignCrewToWorkOrder", {
+        workOrderId: siteId,
+        crewId: crew.id,
+      }),
+      ),
+    ).toMatchObject({ accepted: true });
 
     for (const agentId of [crew.supervisorAgentId, ...crew.workerAgentIds]) {
       const member = state.agents.get(agentId)!;

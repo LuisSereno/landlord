@@ -810,6 +810,16 @@ export function calculateTax(base: number, rateBps: number): number {
   return Math.ceil((base * rateBps) / 10_000);
 }
 
+
+/**
+ * WP-6d (decisión del 2026-12-12): la partida es una campaña acotada de `lengthMonths` meses. Al
+ * cerrarla, la proyección publica el marcador comparado con el rival y la UI muestra la pantalla de
+ * resultado; no hay parada dura y el jugador puede seguir jugando.
+ */
+export const CAMPAIGN_POLICY = {
+  lengthMonths: 24,
+} as const;
+
 export const LOAN_POLICY = {
   minimumPrincipal: parseMoney(500),
   maximumPrincipal: parseMoney(8000),

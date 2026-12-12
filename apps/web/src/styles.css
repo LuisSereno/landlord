@@ -3759,3 +3759,36 @@ button:disabled {
     flex-wrap: wrap;
   }
 }
+
+/* ---------------- Resultado de campaña (WP-6d) ---------------- */
+
+.campaign-result {
+  position: fixed;
+  inset: 10% 12%;
+  overflow: auto;
+  padding: 18px 22px;
+  border-radius: var(--ux-radius, 12px);
+  border: 2px solid var(--ux-border-strong);
+  background: #16202e;
+  color: var(--ux-text);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.5);
+  z-index: 60;
+}
+
+.campaign-result table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 12px 0;
+}
+
+.campaign-result th,
+.campaign-result td {
+  padding: 6px 8px;
+  text-align: left;
+  border-bottom: 1px solid var(--ux-border);
+}
+
+:root[data-visual-mood="day"] .campaign-result {
+  background: #fffaf1;
+  color: #394955;
+}

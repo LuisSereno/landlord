@@ -1195,3 +1195,65 @@ function InfluenceLobbyControl({
     </>
   );
 }
+
+/**
+ * WP-6d · pantalla de resultado de la campaña acotada (24 meses). Sólo aparece al cerrar la
+ * campaña y revela el marcador comparado con el rival, que mientras dura es información privada.
+ * No hay parada dura: "Seguir jugando" descarta la pantalla y la partida continúa.
+ */
+export function CampaignResult({
+  economy,
+  onClose,
+}: {
+  economy: Economy;
+  onClose: () => void;
+}) {
+  const campaign = economy.campaign;
+  const score = campaign.score;
+  if (!campaign.finished || !score) return null;
+  const rows = [
+    { label: "Patrimonio", player: score.player.equity, rival: score.rival.equity },
+    { label: "Caja", player: score.player.cash, rival: score.rival.cash },
+    { label: "Parcelas", player: score.player.parcels, rival: score.rival.parcels },
+    { label: "Edificios", player: score.player.buildings, rival: score.rival.buildings },
+    { label: "Unidades ocupadas", player: score.player.occupiedUnits, rival: score.rival.occupiedUnits },
+    { label: "Deuda", player: score.player.debt, rival: score.rival.debt },
+  ];
+  return (
+    <aside aria-label="Resultado de la campaña" className="campaign-result">
+      <h2>
+        Fin de la campaña · {campaign.lengthMonths} meses ·{" "}
+        {campaign.verdict === "player"
+          ? "Has ganado al rival"
+          : campaign.verdict === "rival"
+            ? "El rival te ha superado"
+            : "Empate técnico"}
+      </h2>
+      <table>
+        <thead>
+          <tr>
+            <th />
+            <th>Tu empresa</th>
+            <th>Rival</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.label}>
+              <th>{row.label}</th>
+              <td>{row.player} u.</td>
+              <td>{row.rival} u.</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="muted">
+        El marcador compara el patrimonio al cierre del mes {campaign.lengthMonths}; la partida sigue
+        abierta si quieres continuar.
+      </p>
+      <button className="primary-action" onClick={onClose} type="button">
+        Seguir jugando
+      </button>
+    </aside>
+  );
+}

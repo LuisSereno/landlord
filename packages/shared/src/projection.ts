@@ -411,6 +411,34 @@ export type ViewProjectionV3 = {
       uninsuredBuildings: number;
       buildingsWithMaintenanceBacklog: number;
     };
+    /**
+     * WP-6d · marcador de campaña. El score (incluido el patrimonio del rival) sólo se publica al
+     * terminar la campaña: mientras dura, esa información es privada.
+     */
+    campaign: {
+      lengthMonths: number;
+      currentMonth: number;
+      finished: boolean;
+      verdict: "player" | "rival" | "draw" | null;
+      score: {
+        player: {
+          equity: number;
+          cash: number;
+          parcels: number;
+          buildings: number;
+          occupiedUnits: number;
+          debt: number;
+        };
+        rival: {
+          equity: number;
+          cash: number;
+          parcels: number;
+          buildings: number;
+          occupiedUnits: number;
+          debt: number;
+        };
+      } | null;
+    };
     banking: {
       bankOrganizationId: OrganizationId;
       offers: Array<{
@@ -1163,6 +1191,32 @@ export const viewProjectionV3Schema = z.object({
           buildingsWithMaintenanceBacklog: z.number().int().nonnegative(),
         })
         .optional(),
+      campaign: z.object({
+        lengthMonths: z.number().int().positive(),
+        currentMonth: z.number().int().positive(),
+        finished: z.boolean(),
+        verdict: z.enum(["player", "rival", "draw"]).nullable(),
+        score: z
+          .object({
+            player: z.object({
+              equity: moneySchema,
+              cash: moneySchema,
+              parcels: z.number().int().nonnegative(),
+              buildings: z.number().int().nonnegative(),
+              occupiedUnits: z.number().int().nonnegative(),
+              debt: moneySchema,
+            }),
+            rival: z.object({
+              equity: moneySchema,
+              cash: moneySchema,
+              parcels: z.number().int().nonnegative(),
+              buildings: z.number().int().nonnegative(),
+              occupiedUnits: z.number().int().nonnegative(),
+              debt: moneySchema,
+            }),
+          })
+          .nullable(),
+      }),
       banking: z.object({
         bankOrganizationId: organizationIdSchema,
         offers: z.array(

@@ -46,6 +46,7 @@ import {
   MUNICIPALITY_ORGANIZATION_ID,
   MAINTENANCE_POLICY,
   conditionAssetValueMultiplierPercent,
+  CAMPAIGN_POLICY,
   INSURANCE_POLICY,
   calculateInsuranceOffer,
   LOAN_POLICY,
@@ -110,6 +111,70 @@ function projectedMonthlyPropertyTax(
   return [...state.phase2.parcels.values()]
     .filter((parcel) => parcel.ownerOrganizationId === PLAYER_ORGANIZATION_ID)
     .reduce((total, parcel) => total + calculateTax(parcel.marketValue, rateBps), 0);
+}
+
+/**
+ * WP-6d · marcador de campaña para las dos organizaciones. Sólo se publica al terminar la campaña:
+ * en juego la patrimonio del rival es información privada (antipatrón de arquitectura).
+ */
+function organizationScore(state: GameState, organizationId: string) {
+  const parcels = [...state.phase2.parcels.values()].filter(
+    (parcel) => parcel.ownerOrganizationId === organizationId,
+  );
+  const buildings = [...state.phase2.buildings.values()].filter(
+    (building) => building.ownerOrganizationId === organizationId && building.state !== "ruin",
+  );
+  const buildingValue = buildings.reduce(
+    (total, building) =>
+      total +
+      Math.round(
+        (BUILDING_DEFINITIONS[building.type].cost *
+          conditionAssetValueMultiplierPercent(building.condition)) /
+          100,
+      ),
+    0,
+  );
+  const debt = [...state.phase2.loans.values()]
+    .filter(
+      (loan) =>
+        loan.borrowerOrganizationId === organizationId &&
+        ["active", "delinquent", "defaulted"].includes(loan.status),
+    )
+    .reduce((total, loan) => total + loan.outstandingPrincipal, 0);
+  const equity =
+    (state.phase2.balances.get(organizationId as never) ?? 0) +
+    parcels.reduce((total, parcel) => total + parcel.marketValue, 0) +
+    buildingValue -
+    debt;
+  return {
+    equity,
+    cash: state.phase2.balances.get(organizationId as never) ?? 0,
+    parcels: parcels.length,
+    buildings: buildings.length,
+    occupiedUnits: buildings.reduce((total, building) => total + building.tenantIds.length, 0),
+    debt,
+  };
+}
+
+function describeCampaign(state: GameState) {
+  const month = Math.floor(state.clock.tick / GAME_MONTH_TICKS) + 1;
+  const finished = state.clock.tick >= CAMPAIGN_POLICY.lengthMonths * GAME_MONTH_TICKS;
+  const player = organizationScore(state, PLAYER_ORGANIZATION_ID);
+  const rival = organizationScore(state, RIVAL_ORGANIZATION_ID);
+  const verdict: "player" | "rival" | "draw" | null = !finished
+    ? null
+    : player.equity > rival.equity
+      ? "player"
+      : player.equity < rival.equity
+        ? "rival"
+        : "draw";
+  return {
+    lengthMonths: CAMPAIGN_POLICY.lengthMonths,
+    currentMonth: month,
+    finished,
+    verdict,
+    score: finished ? { player, rival } : null,
+  };
 }
 
 function createFinancialSummary(
@@ -796,6 +861,7 @@ export function createViewProjection(
               }),
             cash: state.phase2.balances.get(PLAYER_ORGANIZATION_ID) ?? 0,
             financials: financialSummary,
+            campaign: describeCampaign(state),
             organizationOverview,
             alerts,
             banking: {

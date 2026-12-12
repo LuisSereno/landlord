@@ -38,7 +38,7 @@ import { useGameSession } from "./session/use-game-session";
 import { StartMenu } from "./ui/start-menu";
 import { ContextPanel } from "./ui/panels";
 import type { PanelSection, PanelSectionRequest } from "./ui/world-indicators";
-import { HubPanel } from "./ui/hubs";
+import { CampaignResult, HubPanel } from "./ui/hubs";
 import {
   DebugPanel,
   GameHud,
@@ -134,6 +134,7 @@ export function App() {
     });
   }, [economy]);
   const [selectionTarget, setSelectionTarget] = useState<SpatialSelection | null>(null);
+  const [campaignDismissed, setCampaignDismissed] = useState(false);
   /** V.d-UX.S · sección pedida por un badge del mapa, con token monotónico por click. */
   const [sectionRequest, setSectionRequest] = useState<PanelSectionRequest | undefined>(undefined);
   const sectionToken = useRef(0);
@@ -1074,6 +1075,9 @@ export function App() {
           />
         ) : null}
         {hub && hubProps ? <HubPanel hub={hub} {...hubProps} /> : null}
+        {!campaignDismissed && hubProps ? (
+          <CampaignResult economy={hubProps.economy} onClose={() => setCampaignDismissed(true)} />
+        ) : null}
         {!hub && selection && hubProps ? (
           <ContextPanel
             context={{

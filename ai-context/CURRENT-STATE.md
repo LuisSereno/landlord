@@ -50,6 +50,13 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   al cierre. 23 pruebas focalizadas pasan. Tres diferencias de canonicalización/snapshot siguen
   como baseline de FASE 00. Detalle en
   [acta FASE 06](../docs/execution/phase-4/wp-gameplay-stability/06-canonical-valuation.md).
+- FASE 07 confirma que el marcador se revela sólo al tick 864.000 (fin del mes 24), usa la
+  valoración canónica y permite continuar sin parar la simulación. La UI separa importes de
+  recuentos; la prueba cubre victoria, derrota, empate y cierre de pantalla. Según el ritmo medido
+  en FASE 04, el cierre tarda ~12 h a 1×, 3 h a 4×, 90 min a 8× o 45 min a 16×; los 24 meses no
+  cambian. Al cargar una campaña terminada vuelve a aparecer el resultado porque su cierre es local
+  a la UI y no persistido. 8 pruebas focales, lint y typecheck pasan; no hubo aceptación visual
+  humana. Evidencia en [acta FASE 07](../docs/execution/phase-4/wp-gameplay-stability/07-campaign-result.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

@@ -1212,12 +1212,20 @@ export function CampaignResult({
   const score = campaign.score;
   if (!campaign.finished || !score) return null;
   const rows = [
-    { label: "Patrimonio", player: score.player.equity, rival: score.rival.equity },
-    { label: "Caja", player: score.player.cash, rival: score.rival.cash },
-    { label: "Parcelas", player: score.player.parcels, rival: score.rival.parcels },
-    { label: "Edificios", player: score.player.buildings, rival: score.rival.buildings },
-    { label: "Unidades ocupadas", player: score.player.occupiedUnits, rival: score.rival.occupiedUnits },
-    { label: "Deuda", player: score.player.debt, rival: score.rival.debt },
+    {
+      label: "Patrimonio",
+      player: formatMoney(score.player.equity),
+      rival: formatMoney(score.rival.equity),
+    },
+    { label: "Caja", player: formatMoney(score.player.cash), rival: formatMoney(score.rival.cash) },
+    { label: "Parcelas", player: `${score.player.parcels}`, rival: `${score.rival.parcels}` },
+    { label: "Edificios", player: `${score.player.buildings}`, rival: `${score.rival.buildings}` },
+    {
+      label: "Unidades ocupadas",
+      player: `${score.player.occupiedUnits}`,
+      rival: `${score.rival.occupiedUnits}`,
+    },
+    { label: "Deuda", player: formatMoney(score.player.debt), rival: formatMoney(score.rival.debt) },
   ];
   return (
     <aside aria-label="Resultado de la campaña" className="campaign-result">
@@ -1241,8 +1249,8 @@ export function CampaignResult({
           {rows.map((row) => (
             <tr key={row.label}>
               <th>{row.label}</th>
-              <td>{row.player} u.</td>
-              <td>{row.rival} u.</td>
+            <td>{row.player}</td>
+            <td>{row.rival}</td>
             </tr>
           ))}
         </tbody>

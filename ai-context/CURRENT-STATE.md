@@ -64,6 +64,14 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   el motivo ni la acción rival. La fase no cambia demanda, balance ni algoritmo de selección. 18
   pruebas de diagnóstico/proyección, 25 de diagnóstico/facciones, lint y typecheck pasan. Ver
   [acta FASE 08](../docs/execution/phase-4/wp-gameplay-stability/08-rival-vacancy-diagnosis.md).
+- FASE 09 sustituye la búsqueda en la primera vacante por parejas legales edificio/tenant ordenadas
+  por ID. Comprueba operativo, capacidad, contrato libre, preferencia, distrito y presupuesto al
+  `askingRentFor` vigente; `AssignTenant` sigue pasando por el dispatcher. La prueba ocupa la segunda
+  vivienda cuando el primer taller es incompatible y reproduce el resultado para mapas invertidos
+  y perfiles conservador/expansionista. Presupuesto/distrito insuficientes o demanda incompatible
+  dejan las vacantes intactas, sin crear hogares ni caja. Selección/diagnóstico: 10 pruebas PASS;
+  dos pruebas adicionales de memoria/determinismo, lint y typecheck. Ver
+  [acta FASE 09](../docs/execution/phase-4/wp-gameplay-stability/09-rival-tenant-selection.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

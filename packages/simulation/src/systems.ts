@@ -1224,6 +1224,36 @@ function rivalActionTarget(command: RivalCommand): string {
   return "*";
 }
 
+/**
+ * Selects the first legally assignable tenant/building pair in canonical ID order. Eligibility
+ * mirrors AssignTenant so an obviously invalid proposal does not consume an AI turn.
+ */
+function rivalTenantAssignment(state: GameState) {
+  const buildings = [...state.phase2.buildings.values()]
+    .filter(
+      (building) =>
+        building.ownerOrganizationId === RIVAL_ORGANIZATION_ID &&
+        building.state === "operational" &&
+        building.tenantIds.length < BUILDING_DEFINITIONS[building.type].capacity,
+    )
+    .sort((left, right) => left.id.localeCompare(right.id));
+  const tenants = [...state.phase2.tenants.values()]
+    .filter((tenant) => tenant.activeContractBuildingId === null)
+    .sort((left, right) => left.id.localeCompare(right.id));
+
+  for (const building of buildings) {
+    const rent = askingRentFor(state, building);
+    const tenant = tenants.find(
+      (candidate) =>
+        candidate.preferredBuildingType === building.type &&
+        (candidate.marketDistrictId === null || candidate.marketDistrictId === building.districtId) &&
+        candidate.budget >= rent,
+    );
+    if (tenant) return { building, tenant, rent };
+  }
+  return null;
+}
+
 function rivalAction(state: GameState): void {
   if (
     rivalDecisionReadiness(
@@ -1238,22 +1268,7 @@ function rivalAction(state: GameState): void {
     issuedByPersonId: rivalPersonId,
     actingAsOrganizationId: RIVAL_ORGANIZATION_ID,
   };
-  const vacantBuilding = [...state.phase2.buildings.values()]
-    .filter(
-      (building) =>
-        building.ownerOrganizationId === RIVAL_ORGANIZATION_ID &&
-        building.tenantIds.length < BUILDING_DEFINITIONS[building.type].capacity,
-    )
-    .sort((a, b) => a.id.localeCompare(b.id))[0];
-  const compatibleTenant = vacantBuilding
-    ? [...state.phase2.tenants.values()]
-        .filter(
-          (tenant) =>
-            tenant.activeContractBuildingId === null &&
-            tenant.preferredBuildingType === vacantBuilding.type,
-        )
-        .sort((a, b) => a.id.localeCompare(b.id))[0]
-    : undefined;
+  const tenantAssignment = rivalTenantAssignment(state);
   /**
    * La IA sólo opera donde tiene agentes: una cuadrilla no puede trabajar en otro distrito hasta que
    * exista un traslado explícito (D-088). Sin este filtro el rival compraba suelo inalcanzable,
@@ -1347,16 +1362,19 @@ function rivalAction(state: GameState): void {
     reason: string;
     command: Exclude<import("@landlord/shared").ProductCommand, { type: "PlaceTestStructure" }>;
   }> = [];
-  if (vacantBuilding && compatibleTenant) {
+  if (tenantAssignment) {
     candidates.push({
       score: 100,
       action: "assign_tenant",
-      reason: "Hay una unidad compatible vacante.",
+      reason: `Hay una unidad compatible vacante; renta ${tenantAssignment.rent} u. y se respeta el distrito.`,
       command: {
         ...base,
         commandId: parseCommandId(`ai-rival-${state.clock.tick}-tenant`),
         type: "AssignTenant",
-        payload: { buildingId: vacantBuilding.id, tenantId: compatibleTenant.id },
+        payload: {
+          buildingId: tenantAssignment.building.id,
+          tenantId: tenantAssignment.tenant.id,
+        },
       },
     });
   }

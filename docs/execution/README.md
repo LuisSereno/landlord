@@ -47,6 +47,7 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp-gameplay-stability/06-canonical-valuation.md](phase-4/wp-gameplay-stability/06-canonical-valuation.md) | FASE 06: política de patrimonio común para finanzas y campaña (2026-12-12) |
 | Acta | [phase-4/wp-gameplay-stability/07-campaign-result.md](phase-4/wp-gameplay-stability/07-campaign-result.md) | FASE 07: presentación del marcador, continuación y duración estimada (2026-12-12) |
 | Acta | [phase-4/wp-gameplay-stability/08-rival-vacancy-diagnosis.md](phase-4/wp-gameplay-stability/08-rival-vacancy-diagnosis.md) | FASE 08: causas deterministas de vacancia y límite de la selección actual (2026-12-12) |
+| Acta | [phase-4/wp-gameplay-stability/09-rival-tenant-selection.md](phase-4/wp-gameplay-stability/09-rival-tenant-selection.md) | FASE 09: emparejamiento legal y determinista de inquilinos y edificios rivales (2026-12-12) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

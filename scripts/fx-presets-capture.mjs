@@ -1,4 +1,4 @@
-/* global setTimeout, window, process */
+/* global setTimeout, window, Event */
 /**
  * D-111.2 FASE 5 — evidencia de los presets, del balance de exposición y del desmontaje.
  *
@@ -132,6 +132,7 @@ async function waitForReady(options = {}) {
       `waitForReady(${JSON.stringify(options)}): ${error.name} ` +
         `(ready=${value?.ready}, preset=${value?.preset}, fx=${value?.effects}, ` +
         `objs=${value?.sceneObjects}, sinSprite=${JSON.stringify(value?.missingPlacements)})`,
+      { cause: error },
     );
   }
   return probe();

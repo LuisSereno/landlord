@@ -1,4 +1,4 @@
-/* global process */
+/* global window, requestAnimationFrame, Event */
 /**
  * D-111 §9.8 — smoke de la escena QA de Phaser (`/art-lab?artQa=1`).
  *

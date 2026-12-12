@@ -1,11 +1,14 @@
 /* global clearInterval, document, navigator, performance, requestAnimationFrame, setInterval, setTimeout, window, PerformanceObserver */
 
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { chromium, firefox } from "@playwright/test";
 
 const durationMs = Number(process.env.BROWSER_BENCHMARK_MS ?? 600_000);
 const warmupMs = Number(process.env.BROWSER_BENCHMARK_WARMUP_MS ?? 50_000);
 const world3dEnabled = process.env.BROWSER_BENCHMARK_WORLD3D === "1";
+const headless = process.env.BROWSER_BENCHMARK_HEADFUL !== "1";
+const closeWorld3dBeforeMeasure = process.env.BROWSER_BENCHMARK_CLOSE_WORLD3D === "1";
 const port = 4173;
 const externalServerUrl = process.env.BROWSER_SERVER_URL;
 const server = externalServerUrl
@@ -34,14 +37,55 @@ async function waitForServer(page) {
   throw new Error("Web benchmark server did not start");
 }
 
+function browserTreeMemoryKb(pid) {
+  if (!pid || process.platform !== "linux") return null;
+  try {
+    const processes = execFileSync("ps", ["-e", "-o", "pid=", "-o", "ppid=", "-o", "rss="], {
+      encoding: "utf8",
+    })
+      .trim()
+      .split("\n")
+      .map((line) => line.trim().split(/\s+/).map(Number))
+      .filter((entry) => entry.length === 3 && entry.every(Number.isFinite))
+      .map(([processId, parentId, rss]) => ({ processId, parentId, rss }));
+    const descendants = new Set([pid]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      for (const entry of processes) {
+        if (descendants.has(entry.parentId) && !descendants.has(entry.processId)) {
+          descendants.add(entry.processId);
+          changed = true;
+        }
+      }
+    }
+    const tree = processes.filter((entry) => descendants.has(entry.processId));
+    const pssKb = tree.reduce((total, entry) => {
+      try {
+        const summary = readFileSync(`/proc/${entry.processId}/smaps_rollup`, "utf8");
+        const pss = Number(summary.match(/^Pss:\s+(\d+) kB$/m)?.[1] ?? 0);
+        return total + pss;
+      } catch {
+        return total;
+      }
+    }, 0);
+    return { rssKb: tree.reduce((total, entry) => total + entry.rss, 0), pssKb };
+  } catch {
+    return null;
+  }
+}
+
 async function measure(browserName, launcher) {
-  const browser = await launcher.launch({
-    headless: true,
+  const browserServer = await launcher.launchServer({
+    headless,
     ...(process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE && browserName === "chromium"
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE }
       : {}),
   });
+  const browser = await launcher.connect(browserServer.wsEndpoint());
   const page = await browser.newPage();
+  const browserProcess = browserServer.process();
+  const processMemoryKb = { afterLaunch: browserTreeMemoryKb(browserProcess?.pid) };
   const pageErrors = [];
   const world3dLifecycle = [];
   page.on("pageerror", (error) => pageErrors.push(String(error)));
@@ -79,7 +123,24 @@ async function measure(browserName, launcher) {
     await toggle.click();
     await canvas.waitFor({ timeout: 15_000 });
     await waitForWorld();
+    if (closeWorld3dBeforeMeasure) {
+      await toggle.click();
+      await canvas.waitFor({ state: "detached", timeout: 15_000 });
+      world3dLifecycle.push({ state: "closed-before-measure" });
+    }
   }
+  const rendererProbe = await page.evaluate(() => {
+    const canvas = document.createElement("canvas");
+    const gl = canvas.getContext("webgl2") ?? canvas.getContext("webgl");
+    const extension = gl?.getExtension("WEBGL_debug_renderer_info");
+    return {
+      webgl: gl !== null,
+      vendor: extension ? gl.getParameter(extension.UNMASKED_VENDOR_WEBGL) : null,
+      renderer: extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : null,
+      version: gl?.getParameter(gl.VERSION) ?? null,
+    };
+  });
+  processMemoryKb.afterLifecycle = browserTreeMemoryKb(browserProcess?.pid);
   const result = await page.evaluate(
     async ({ duration, warmup }) => {
       const benchmark = window.__landlordBenchmark;
@@ -188,8 +249,21 @@ async function measure(browserName, launcher) {
     },
     { duration: durationMs, warmup: warmupMs },
   );
+  processMemoryKb.afterMeasure = browserTreeMemoryKb(browserProcess?.pid);
   await browser.close();
-  console.log(JSON.stringify({ browserName, world3dEnabled, world3dLifecycle, pageErrors, ...result }));
+  await browserServer.close();
+  console.log(
+    JSON.stringify({
+      browserName,
+      headless,
+      rendererProbe,
+      processMemoryKb,
+      world3dEnabled,
+      world3dLifecycle,
+      pageErrors,
+      ...result,
+    }),
+  );
 }
 
 try {

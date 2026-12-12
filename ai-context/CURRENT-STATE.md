@@ -375,3 +375,14 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - No integrar ni empujar sin revisión humana. `develop` se empujó el 2026-11-18 por orden explícita del
   responsable; `main` no se ha tocado.
 - No introducir nuevas features, tráfico simulado, backend o nuevas perspectivas durante este gate.
+
+## WP4.15-V.14 — Estado hasta V14.12 (2026-12-12)
+
+- Phaser 4.3.0 está instalado. World3D sigue como laboratorio e inspector experimental optativo;
+  el mapa de juego mantiene el render 2.5D. El grosor de selección ahora compensa el zoom.
+- En V14.12 se pasó de 670/21/21 a 684/7/21 en la suite integral (PASS/FAIL/omitidos). Se
+  verificaron además 60 seeds de sedes en aislamiento, con timeout ampliado. Seis fallos históricos
+  de geometría, digests y huella de acería mantienen la simulación en FAIL; véase el acta
+  [V14.12](../docs/execution/phase-4/wp4-15-v14/12-simulation-remediation.md).
+- La valoración campaña/finanzas existente ya comparte política; la validación final de Phaser,
+  navegador, rendimiento y gate de promoción se documenta en las actas V14.13–V14.14.

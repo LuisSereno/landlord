@@ -639,3 +639,15 @@ No rellenar estos huecos de forma irreversible sin una decisión explícita, un 
 - No se añade ADR: FASE 13 consolida evidencia y no altera contratos de arquitectura. D-113/D-114 y
   la regla económica de FASE 10 conservan su alcance; ver acta
   `docs/execution/phase-4/wp-gameplay-stability/13-gate-decision.md`.
+
+## WP4.15-V.14 — deuda de simulación confirmada (2026-12-12)
+
+- La repetición de V14.12 obtuvo 684 PASS, 7 FAIL y 21 omitidos, frente a 670/21/21 iniciales.
+  Catorce fallos se atribuyeron y corrigieron; el test de 60 seeds de sedes pasa aislado con límite
+  de 180 s. La suite integral no se repitió con ese límite nuevo.
+- Siguen abiertos seis casos: conteo de componentes en `mercado_del_norte/1`, diez digests de
+  `tick-conservation`, 21 celdas no conciliadas en `urban-fabric`, y tres pruebas de acería que
+  reciben `NO_BUILDABLE_ENVELOPE` o no producen el site esperado. No regenerar hashes ni relajar
+  contratos hasta localizar la causa y actualizar su evidencia.
+- La suite de simulación permanece **FAIL** para el gate de promoción. Detalle y comandos en
+  `docs/execution/phase-4/wp4-15-v14/12-simulation-remediation.md`.

@@ -9,6 +9,18 @@ import {
 } from "@landlord/shared";
 
 import { appendDiagnostic, type DiagnosticEntry } from "../diagnostics";
+
+declare global {
+  interface Window {
+    /** QA-only counters injected by gameplay-stability-browser.mjs; never persisted. */
+    __landlordStabilityQa?: {
+      receivedAtByTick: Record<string, number>;
+      appliedProjectionCount: number;
+      appliedLatencyMs: number[];
+      lastAppliedTick: number | null;
+    };
+  }
+}
 import { SnapshotPersistenceError, createIndexedDbPersistence } from "../persistence/indexed-db";
 import { SimulationWorkerClient, type ClientDiagnostic } from "../worker/client";
 import { playFeedback } from "../audio/feedback";
@@ -55,10 +67,7 @@ function responseMessage(response: WorkerResponse, success: string): string {
  * P1-3 (playtest 2026-12-11): con el reloj en pausa el Worker no resuelve el comando hasta el
  * siguiente tick, así que el jugador necesita saber YA que su orden quedó en cola y no perdida.
  */
-export function commandFeedbackMessage(
-  runState: "paused" | "running",
-  success: string,
-): string {
+export function commandFeedbackMessage(runState: "paused" | "running", success: string): string {
   if (runState === "running") return success;
   return `${success} En cola: se aplicará al reanudar la simulación.`;
 }
@@ -108,12 +117,28 @@ export function useGameSession(): GameSession {
   }, []);
 
   useEffect(() => {
+    const stabilityQaEnabled =
+      new URLSearchParams(window.location.search).get("stabilityQa") === "1";
     const worker = new Worker(new URL("../worker/simulation.worker.ts", import.meta.url), {
       type: "module",
     });
     const workerClient = new SimulationWorkerClient(
       worker,
-      (nextProjection) => setProjection(nextProjection),
+      (nextProjection) => {
+        const qa = window.__landlordStabilityQa;
+        if (stabilityQaEnabled && qa) {
+          const tick = Number(nextProjection.tick);
+          const receivedAt = qa.receivedAtByTick[String(tick)];
+          qa.appliedProjectionCount += 1;
+          qa.lastAppliedTick = tick;
+          if (receivedAt !== undefined) {
+            qa.appliedLatencyMs.push(performance.now() - receivedAt);
+            if (qa.appliedLatencyMs.length > 1000) qa.appliedLatencyMs.shift();
+            delete qa.receivedAtByTick[String(tick)];
+          }
+        }
+        setProjection(nextProjection);
+      },
       (error) => setMessage(error),
       recordDiagnostic,
     );

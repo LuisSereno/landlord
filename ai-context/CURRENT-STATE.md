@@ -20,6 +20,11 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - Los otros 21 fallos de FASE 00 siguen abiertos e individualizados en la matriz; no se alteraron
   fixtures ni digests. Evidencia en
   [acta FASE 01](../docs/execution/phase-4/wp-gameplay-stability/01-baseline-failures.md).
+- FASE 02 instrumenta la partida jugable en Chromium con una seed fija y compra de parcela. En una
+  verificación de 6 s, el ritmo observado fue 19,86/79,20/157,66 ticks/s a 1×/4×/8×; en 4× y 8×
+  hubo coalescencia de proyecciones, ya drenada tras pausar. No se midió soak ni interacción HUD
+  durante la ventana. Instrumento, límites y procedimiento en
+  [acta FASE 02](../docs/execution/phase-4/wp-gameplay-stability/02-browser-observability.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

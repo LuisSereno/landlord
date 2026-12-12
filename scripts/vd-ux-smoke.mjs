@@ -504,8 +504,7 @@ try {
       await page
         .getByText(/Parcela comprada/)
         .first()
-        .waitFor({ timeout: 20000 })
-        .catch(() => {});
+        .waitFor({ timeout: 20000 });
       bought.push(id);
     }
     return bought;
@@ -540,11 +539,15 @@ try {
       return false;
     }
     await projectCard.click();
-    const begin = page.getByRole("button", {
-      name: new RegExp(`Elegir ubicación para ${required} solares`),
+    // El catálogo inicia el ensamblado; la colocación se habilita cuando ya se añadieron todos
+    // los solares. No buscar el botón final en este estado inicial.
+    const beginAssembly = page.getByRole("button", {
+      name: new RegExp(`Añadir ${required - 1} solar${required === 2 ? "" : "es"}`),
     });
-    await begin.waitFor({ timeout: 10000 });
-    await begin.click();
+    await beginAssembly.waitFor({ timeout: 10000 });
+    if (!(await beginAssembly.isEnabled()))
+      fail(`ensamblado ${required} parcelas`, "la disponibilidad no habilitó iniciar el proyecto");
+    await beginAssembly.click();
     await page.getByText("Proyecto en preparación").waitFor({ timeout: 10000 });
     await page.getByText(`1/${required} parcelas`).first().waitFor({ timeout: 10000 });
     if (required === 2) await shot("14-cement-assembly-1-of-2.jpg");
@@ -553,8 +556,8 @@ try {
         await page.evaluate((parcelId) => window.__landlordUiTest.parcelCellById(parcelId), id),
       );
       const add = page.getByRole("button", { name: "Añadir este solar" });
-      await add.waitFor({ timeout: 8000 }).catch(() => {});
-      if ((await add.count()) === 0) {
+      await add.waitFor({ timeout: 8000 });
+      if (!(await add.isEnabled())) {
         step(`${required} parcelas · la parcela comprada no resultó elegible para el proyecto`);
         return false;
       }
@@ -562,17 +565,18 @@ try {
       await page
         .getByText(`${Math.min(2 + bought.indexOf(id), required)}/${required} parcelas`)
         .first()
-        .waitFor({ timeout: 8000 })
-        .catch(() => {});
+        .waitFor({ timeout: 8000 });
     }
     await page.getByText(`${required}/${required} parcelas`).first().waitFor({ timeout: 10000 });
     if (required === 2) await shot("19-cement-assembly-2-of-2.jpg");
-    const place = page.getByRole("button", {
-      name: new RegExp(`Elegir ubicación para ${required}`),
+    const beginPlacement = page.getByRole("button", {
+      name: new RegExp(`Elegir ubicación para ${required} solares`),
     });
-    await place.waitFor({ timeout: 10000 });
+    await beginPlacement.waitFor({ timeout: 10000 });
+    if (!(await beginPlacement.isEnabled()))
+      fail(`ensamblado ${required} parcelas`, "la unión no quedó lista para elegir ubicación");
     const sitesBefore = await page.evaluate(() => window.__landlordUiTest.constructionSiteCount());
-    await place.click();
+    await beginPlacement.click();
     await page
       .waitForFunction(
         () => (window.__landlordPlacementTest?.() ?? { candidates: 0 }).candidates > 0,
@@ -586,6 +590,15 @@ try {
         fail(
           `colocación ${required} parcelas`,
           "la ficha no abarca el conjunto exacto del proyecto",
+        );
+      const expectedParcelIds = [...bought].sort();
+      if (
+        new Set(probe.parcelIds).size !== required ||
+        JSON.stringify([...probe.parcelIds].sort()) !== JSON.stringify(expectedParcelIds)
+      )
+        fail(
+          `colocación ${required} parcelas`,
+          "la candidata no conserva exactamente los solares comprados y ensamblados",
         );
       const union = await page.evaluate(
         (ids) =>

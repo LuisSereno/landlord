@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* global setTimeout, window */
+/* global setTimeout, window, URLSearchParams */
 /**
  * D-111.3-T FASE 4 — evidencias Phaser completas (Art Lab QA, NO partida jugable).
  *

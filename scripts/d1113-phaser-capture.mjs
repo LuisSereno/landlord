@@ -1,4 +1,4 @@
-/* global setTimeout, window */
+/* global setTimeout, window, URLSearchParams */
 /**
  * D-111.3 FASE 7 — integración en Phaser de las correcciones.
  *

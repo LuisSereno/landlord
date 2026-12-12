@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global structuredClone */
 /**
  * Construye el perfil de estilo del Building Composer (V.f.2, §10 y §11).
  *

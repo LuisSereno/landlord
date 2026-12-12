@@ -8,7 +8,8 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - Los smokes Art Lab/core-loop y el golden de Art Lab fallan por discrepancias de UI/captura anteriores al upgrade. Capturas locales de gameplay/zoom, pero no todas tienen HEAD de origen verificable ni cubren estados separados; la baseline visual queda parcial.
 - V14.01 fijó Phaser `4.3.0` en package y lockfile. Typecheck, tests web (501/4 omitidos), build y arranque WebGL pasan. Bundle principal crece 6,0 % (7,8 % gzip); revisar esa regresión en V14.10. Acta: `docs/execution/phase-4/wp4-15-v14/01-upgrade-phaser430.md`.
 - V14.02 verifica en runtime pan, zoom anclado, cuatro escalas, selección de parcela y ficha de Ayuntamiento; 55 tests focalizados pasan. Falta picking de agentes/espacios públicos y límites de cámara; las capturas V14.00 del Vite preexistente no valen como golden. Acta: `docs/execution/phase-4/wp4-15-v14/02-camera-picking-compatibility.md`.
-- HEAD de entrada `a5e87b3`, rama `wip/organization-headquarters`; `firebase-debug.log` preservado y fuera de commits. Siguiente: V14.03, comprobar Graphics/SDF con comparativa controlada.
+- V14.03 compara render con/sin SDF en cuatro zooms; la diferencia es <0,1 %, sin artefactos, con 501 tests web y build PASS. SDF queda activo por defecto. Acta: `docs/execution/phase-4/wp4-15-v14/03-sdf-compatibility.md`.
+- HEAD de entrada `a5e87b3`, rama `wip/organization-headquarters`; `firebase-debug.log` preservado y fuera de commits. Siguiente: V14.04, laboratorio World3D dentro de Art Lab.
 
 ## Cierre FASE 13 — Gameplay & Runtime Stability Gate
 

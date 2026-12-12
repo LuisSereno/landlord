@@ -16,6 +16,10 @@ ficha del Ayuntamiento e intercambio entre distritos cívico/residencial/industr
 focalizadas pasan. El runtime no presentó excepciones. Las capturas iniciales tomadas desde un
 servidor Vite antiguo quedan marcadas como exploratorias, no como baseline. Ver `02-camera-picking-compatibility.md`.
 
+V14.03 comparó SDF activado/desactivado con el mismo escenario y cuatro zooms: <0.1 % de diferencia
+de píxeles (umbral por canal 12/255), sin artefactos observados. Se deja el default SDF habilitado;
+build y tests web 501/501 pasan (4 omitidos). Ver `03-sdf-compatibility.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

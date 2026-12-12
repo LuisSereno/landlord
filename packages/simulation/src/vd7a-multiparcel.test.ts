@@ -818,6 +818,9 @@ describe("V.d-7A · IA y automatización", () => {
   it("sin la tercera parcela el rival elige un proyecto válido de dos parcelas", () => {
     const { state, parcels } = rivalIndustrialTriple();
     parcels[2]!.ownerOrganizationId = null;
+    /** El par restante necesita admitir una huella legal de dos solares tras los retranqueos. */
+    reshape(parcels[0]!, rectangle(0, 0, 5, 5), rectangle(0, 0, 5, 1));
+    reshape(parcels[1]!, rectangle(5, 0, 5, 5), rectangle(5, 0, 5, 1));
     advanceProductSystems(state);
     expect(state.phase2.rivalAi.lastAction).toBe("build_production");
     const site = [...state.phase2.constructionSites.values()][0]!;

@@ -23,8 +23,16 @@ Tras ajustar las dos invariantes de tejido, la ejecución focalizada de `road-to
 
 La prueba focal de `tick-conservation.test.ts` tardó 20.01 s y confirmó los diez desajustes. Las cuatro carreras `scenario` conservaron exactamente su digest al retirar temporalmente la normalización canónica de flags de agente; los seis escenarios `city` cambiaron a otros valores. Se restauró la implementación canónica vigente. Ese control demuestra que la normalización no basta para atribuir el conjunto completo de diferencias.
 
-En `vd7a-multiparcel.test.ts`, dos ejecuciones focales pasaron el caso L, el rival, y las tres seeds naturales (cinco casos en total). La terna generada se filtra mediante `enumerateDevelopmentPlacementCandidates`; el comando sigue validando y construyendo con el mismo conjunto canónico.
+En `vd7a-multiparcel.test.ts`, dos ejecuciones focales pasaron el caso L, el rival de tres parcelas y las tres seeds naturales (cinco casos en total). La terna generada se filtra mediante `enumerateDevelopmentPlacementCandidates`; el comando sigue validando y construyendo con el mismo conjunto canónico.
+
+## Suite completa y corrección del fixture rival
+
+La ejecución completa de `pnpm --filter @landlord/simulation test` duró 703,90 s y terminó con 2 archivos fallidos, 79 aprobados y 12 omitidos; 689 pruebas pasaron y 21 fueron omitidas (712 totales). Fallaron el digest (una aserción con diez diferencias) y el escenario «sin la tercera parcela el rival elige un proyecto válido de dos parcelas».
+
+La segunda falla se reprodujo aisladamente. El test conservaba dos franjas de 2×5 celdas, que daban un site catastral de 4×5 pero ninguno de los footprints de dos parcelas cabía después de aplicar retranqueos (`NO_BUILDABLE_ENVELOPE`). La IA encontraba el site y despachaba la construcción, pero el motor la rechazaba. Se corrigió sólo la geometría sintética de ese caso: dos parcelas contiguas de 5×5 con frente, suficientes para un footprint legal. Sin cambiar expectativas ni lógica de producción, `vd7a-multiparcel.test.ts` completo pasa: 33/33 pruebas.
+
+El gate de la suite completa permanece **FAIL** por los diez digests sin atribución suficiente. La ejecución integral ocurrió antes de la corrección aislada del fixture; las 33 pruebas de multiparcela se reejecutaron después y pasaron. No se repitió la suite de ~12 minutos, pues el cambio posterior sólo toca ese fixture y su archivo focal quedó verde.
 
 ## Siguiente paso
 
-Resolver la atribución de los diez digests con un control histórico válido antes de decidir si hay un cambio económico o sólo debe conservarse esta deuda de baseline. Después ejecutar el conjunto completo de simulación y contabilizar los skips intencionales y condicionados por entorno.
+Resolver la atribución de los diez digests con un control histórico válido antes de decidir si hay un cambio económico o sólo debe conservarse esta deuda de baseline. Después repetir el conjunto completo de simulación para obtener un resultado integral sobre el estado final.

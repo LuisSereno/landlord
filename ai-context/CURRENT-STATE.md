@@ -440,5 +440,9 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - PSS del árbol Chrome en una medición por modo: 1.083 GB 2.5D, 1.104 GB World3D y 1.090 GB tras
   ciclos/cierre. Lecturas puntuales; no se certifica soak ni VRAM. No se aplicaron optimizaciones
   de producto. Acta: [V15.4](../docs/execution/phase-4/wp4-15-v15/04-gpu-benchmark.md).
-- V15.2 sigue sin PASS por diez digests sin atribución suficiente. V15.5 y V15.6 no se inician hasta
-  resolver las fases bloqueantes y su aceptación.
+- La suite completa de simulación (703,90 s) terminó con 2 archivos fallidos, 79 PASS y 12 omitidos;
+  689 pruebas PASS y 21 omitidas. El test rival de dos parcelas falló por fixture 4×5 sin footprint
+  edificable tras retranqueos (`NO_BUILDABLE_ENVELOPE`); se rehízo ese fixture con dos parcelas 5×5
+  contiguas y frente. El archivo multiparcela completo pasa después: 33/33. La suite integral no se
+  repitió tras ese cambio aislado; permanece FAIL por la aserción de diez digests sin atribución.
+  V15.5/V15.6 no se inician mientras V15.2 siga sin PASS y falte aceptación humana.

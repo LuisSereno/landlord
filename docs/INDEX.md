@@ -87,6 +87,8 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V15 baseline](execution/phase-4/wp4-15-v15/00-baseline.md) — estado reproducible al inicio de V15 y resultados de las suites.
 - [WP4.15-V15 multiparcela](execution/phase-4/wp4-15-v15/01-multiparcel-fix.md) — corrección del smoke de compra/ensamblado y confirmación de IDs multiparcela.
 - [WP4.15-V15 simulación](execution/phase-4/wp4-15-v15/02-simulation-remediation.md) — tejido público, selección legal de acería y deuda de atribución de diez digests.
+- [WP4.15-V15 presupuesto PNG](execution/phase-4/wp4-15-v15/03-binary-budget.md) — inventario, hashes y excepciones D-081 autorizadas; tope de 1 MiB intacto.
+- [WP4.15-V15 benchmark GPU](execution/phase-4/wp4-15-v15/04-gpu-benchmark.md) — nueve mediciones headed en Intel UHD físico, comparación 2.5D/World3D y memoria de proceso.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

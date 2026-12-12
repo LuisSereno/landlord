@@ -9,6 +9,22 @@
   "policy": "D-081, corregida por D-100/D-101 y el cierre de catálogo 2026-11-25: ningún binario nuevo por encima de maxBinaryBytes sin LFS o excepción nombrada. maxBundleBytes limita el runtime servido. Las excepciones cubren spike, evidencia QA permanente, candidatos seleccionados, conceptos y matrices de sede pendientes de revisión humana; no implican aprobación artística ni promoción runtime.",
   "exceptions": [
     {
+      "path": "Ficha de personajes de Landlord.png",
+      "reason": "WP4.15-V15.3, excepción nominal autorizada el 2026-12-12 para fuente gráfica preexistente; 2064918 bytes; SHA-256 6917c1a705aedb63cc675113767e55ebed2af461f077dfd54a32aa99996c00f6."
+    },
+    {
+      "path": "Plantilla de personajes de Landlord.png",
+      "reason": "WP4.15-V15.3, excepción nominal autorizada el 2026-12-12 para fuente user_supplied preexistente; 2127817 bytes; SHA-256 cfe08ae90951a4de9197f50537fce31f8e13b92347975c8b22abfb9e59974155."
+    },
+    {
+      "path": "docs/art/landlord-ui-art-kit-v1/previews/demo-dia-1920x1080.png",
+      "reason": "WP4.15-V15.3, excepción nominal autorizada el 2026-12-12 para evidencia documental preexistente; 1723865 bytes; SHA-256 fd52aad785304a7936a0b1c8600cf14056cf5d128cfbab41b42036e61d4f656d."
+    },
+    {
+      "path": "docs/art/landlord-ui-art-kit-v1/previews/demo-noche-1920x1080.png",
+      "reason": "WP4.15-V15.3, excepción nominal autorizada el 2026-12-12 para evidencia documental preexistente; 1408148 bytes; SHA-256 a02427a7a3f9672a769074ca8812344cd33675c785eb768a5883a52af0fb9d3."
+    },
+    {
       "path": "apps/web/public/assets/art-spike/visual_direction_spike_blue_hour_2026-10-23.png",
       "reason": "Copia servida del master del spike para /art-lab; duplicación a resolver con LFS en Beta."
     },

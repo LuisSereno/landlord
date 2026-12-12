@@ -426,3 +426,19 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - Los cuatro PNG sobre presupuesto, benchmark en GPU física, playtest y aceptación humana continúan
   pendientes. No se habilita la línea de doble renderizador hasta cerrar sus precondiciones.
   Evidencia: [acta V15.2](../docs/execution/phase-4/wp4-15-v15/02-simulation-remediation.md).
+
+## WP4.15-V15 — V15.3/V15.4 (2026-12-12)
+
+- D-081 pasa tras la autorización del usuario para cuatro excepciones nominales, registradas con
+  path, bytes y SHA-256. `maxBinaryBytes` sigue en 1.048.576; `pnpm art:binaries:check` pasa en
+  2.081 archivos. No se reemplazaron fuentes ni se alteró licencia/promoción runtime. Acta:
+  [V15.3](../docs/execution/phase-4/wp4-15-v15/03-binary-budget.md).
+- Benchmark headed Chromium informa ANGLE sobre Intel UHD Graphics CML GT2, Mesa 25.2.8; aceleración
+  física confirmada. Nueve corridas de 30 s: p95 mediano 17,6 ms en 2.5D, 20,7 ms World3D abierto,
+  20,3 ms después de tres ciclos y cierre. Cero errores de página, fallos save/load o divergencias.
+  Un outlier 2.5D de 75,3 ms queda preservado y no se atribuye al renderer.
+- PSS del árbol Chrome en una medición por modo: 1.083 GB 2.5D, 1.104 GB World3D y 1.090 GB tras
+  ciclos/cierre. Lecturas puntuales; no se certifica soak ni VRAM. No se aplicaron optimizaciones
+  de producto. Acta: [V15.4](../docs/execution/phase-4/wp4-15-v15/04-gpu-benchmark.md).
+- V15.2 sigue sin PASS por diez digests sin atribución suficiente. V15.5 y V15.6 no se inician hasta
+  resolver las fases bloqueantes y su aceptación.

@@ -1,6 +1,20 @@
 # Estado vigente para agentes
 
-Actualizado: 2026-12-11. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+
+## Baseline Gameplay Stability (FASE 00, 2026-12-12)
+
+- Rama/HEAD coinciden con `wip/organization-headquarters` / `3ffbc491`. Typecheck, build,
+  tests web (490) y el check de arquitectura pasan. Las 27 pruebas dirigidas D-113/D-114 también
+  pasan; lint reporta 63 errores en 20 archivos.
+- La suite por defecto reproduce 22 fallos de simulation (647 pasan, 20 omitidos), mismo total
+  que D-113. La [matriz nominal y los límites de atribución](../docs/execution/phase-4/wp-gameplay-stability/00-baseline.md)
+  registran la evidencia. Esta coincidencia no cierra las causas raíz.
+- D-113 (cadencia/coalescencia Worker/UI), `ReleaseCrew`, `SetProductionPaused` y cierre de campaña
+  pasan sus pruebas focalizadas. El test completo tardó casi 20 min; benchmark, balance y navegador
+  real siguen separados y sin ejecutar en FASE 00.
+- Siguiente paso: FASE 01, aislar una causa raíz de los fallos históricos y comprobarla en órdenes
+  distintos. No iniciar automáticamente.
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

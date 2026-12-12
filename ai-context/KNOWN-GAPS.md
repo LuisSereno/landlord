@@ -596,3 +596,15 @@ muestras fijas no bastan).
 
 ## Regla
 No rellenar estos huecos de forma irreversible sin una decisión explícita, un spike o datos de playtesting.
+
+## Baseline técnico Gameplay Stability (2026-12-12)
+
+- La suite de simulación en `3ffbc491` reporta 22 tests fallidos, 647 pasados y 20 omitidos en 89
+  archivos. El total coincide con D-113, pero la corrida de FASE 00 no repitió la suite completa ni
+  hizo cotejo nominal contra un worktree limpio; las causas concretas siguen abiertas salvo donde
+  existe atribución histórica directa. La lista completa está en
+  `docs/execution/phase-4/wp-gameplay-stability/00-baseline.md`.
+- `pnpm lint` reporta 63 errores en 20 archivos en este HEAD. La cifra anterior de 51 incidencias de
+  noviembre no es una comparación equivalente.
+- La auditoría no ejecutó gates de balance/benchmark ni smokes de navegador. No declarar estable una
+  partida prolongada o una campaña completa a partir de este baseline.

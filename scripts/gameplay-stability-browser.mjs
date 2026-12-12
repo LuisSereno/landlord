@@ -1,4 +1,4 @@
-/* global PerformanceObserver, TextEncoder, performance, requestAnimationFrame, setTimeout, window */
+/* global PerformanceObserver, TextEncoder, document, performance, requestAnimationFrame, setTimeout, window */
 
 /**
  * Mide la partida jugable real (React + SimulationWorker + Phaser), no el worker sintético de Gate 1.
@@ -23,7 +23,7 @@ const rival = process.env.STABILITY_RIVAL ?? "conservative";
 const speeds = (process.env.STABILITY_SPEEDS ?? "1,4,8")
   .split(",")
   .map(Number)
-  .filter((speed) => [1, 4, 8].includes(speed));
+  .filter((speed) => [1, 4, 8, 16].includes(speed));
 if (speeds.length === 0 || !Number.isInteger(runMs) || runMs <= 0 || sampleMs <= 0)
   throw new Error("Configuración inválida: comprueba velocidades y duraciones STABILITY_*.");
 
@@ -64,6 +64,7 @@ const summary = {
   warmupMs,
   sampleMs,
   speeds,
+  backgroundTabRequested: process.env.STABILITY_BACKGROUND === "1",
   metricsUnavailable: [
     "projection construction duration inside SimulationWorkerRuntime (not exported by protocol)",
     "exact structured-clone transfer time (browser does not expose it)",
@@ -155,11 +156,19 @@ async function startConfiguredGame(page) {
 
 async function setSpeed(page, speed) {
   const button = page.locator(".speed-button");
-  for (let current = 1; current < speed; current = current === 1 ? 2 : current === 2 ? 4 : 8) {
+  const supportedSpeeds = [1, 2, 4, 8, 16];
+  const readCurrentSpeed = async () => {
+    const label = await button.getAttribute("aria-label");
+    return Number(label?.match(/Avance rápido: (\d+)×/)?.[1]);
+  };
+  let current = await readCurrentSpeed();
+  for (let steps = 0; current !== speed && steps < supportedSpeeds.length; steps += 1) {
+    const next = supportedSpeeds[(supportedSpeeds.indexOf(current) + 1) % supportedSpeeds.length];
     await button.click();
-    const next = current === 1 ? 2 : current === 2 ? 4 : 8;
     await page.getByRole("button", { name: new RegExp(`Avance rápido: ${next}×`) }).waitFor();
+    current = await readCurrentSpeed();
   }
+  if (current !== speed) throw new Error(`No se pudo seleccionar la velocidad ${speed}×.`);
 }
 
 function installInstrumentation(context) {
@@ -175,6 +184,8 @@ function installInstrumentation(context) {
       appliedLatencyMs: [],
       projectionValidationMs: [],
       projectionApplyCallbackMs: [],
+      latestSimulationMetricsTick: null,
+      schedulerWindows: [],
       longTasksMs: [],
       frameIntervalsMs: [],
       projectionAppliedSamples: [],
@@ -211,7 +222,10 @@ function installInstrumentation(context) {
                   qa.projectionBytesEvery10th.push(null);
                 }
               }
-            } else if (data?.type === "SimulationMetricsPublished") qa.metricsReceived += 1;
+            } else if (data?.type === "SimulationMetricsPublished") {
+              qa.metricsReceived += 1;
+              qa.latestSimulationMetricsTick = Number(data.payload?.tick);
+            }
             try {
               return listener.call(this, event);
             } finally {
@@ -275,6 +289,13 @@ async function runSpeed(browser, browserCdp, speed) {
     await startConfiguredGame(page);
     await setSpeed(page, speed);
     await page.waitForTimeout(warmupMs);
+    let backgroundPage = null;
+    if (process.env.STABILITY_BACKGROUND === "1") {
+      backgroundPage = await context.newPage();
+      await backgroundPage.goto("about:blank");
+      await backgroundPage.bringToFront();
+      await page.waitForTimeout(500);
+    }
     await page.evaluate(() => {
       const qa = window.__landlordStabilityQa;
       qa.projectionReceived = 0;
@@ -286,17 +307,24 @@ async function runSpeed(browser, browserCdp, speed) {
       qa.appliedLatencyMs.length = 0;
       qa.projectionValidationMs.length = 0;
       qa.projectionApplyCallbackMs.length = 0;
+      qa.schedulerWindows.length = 0;
       qa.longTasksMs.length = 0;
       qa.frameIntervalsMs.length = 0;
     });
     const started = await page.evaluate(() => performance.now());
     const run = {
       speed,
+      backgroundTabRequested: backgroundPage !== null,
       startedAt: new Date().toISOString(),
       intervals: [],
       startTick: await page.evaluate(() =>
-        Number(window.__landlordStabilityQa.lastAppliedTick ?? 0),
+        Number(
+          window.__landlordStabilityQa.latestSimulationMetricsTick ??
+            window.__landlordStabilityQa.lastAppliedTick ??
+            0,
+        ),
       ),
+      tickSource: "SimulationMetricsPublished",
       endTick: null,
       pageErrors: errors,
     };
@@ -313,7 +341,9 @@ async function runSpeed(browser, browserCdp, speed) {
         };
         return {
           at: performance.now(),
-          tick: qa.lastAppliedTick,
+          tick: qa.latestSimulationMetricsTick ?? qa.lastAppliedTick,
+          tickSource:
+            qa.latestSimulationMetricsTick === null ? "projection-fallback" : "worker-metrics",
           appliedProjectionCount: qa.appliedProjectionCount,
           projectionReceived: qa.projectionReceived,
           metricsReceived: qa.metricsReceived,
@@ -322,6 +352,7 @@ async function runSpeed(browser, browserCdp, speed) {
           appliedLatencyMs: take("appliedLatencyMs"),
           projectionValidationMs: take("projectionValidationMs"),
           projectionApplyCallbackMs: take("projectionApplyCallbackMs"),
+          schedulerWindows: take("schedulerWindows"),
           longTasksMs: take("longTasksMs"),
           frameIntervalsMs: take("frameIntervalsMs"),
           jsHeapUsedBytes: performance.memory?.usedJSHeapSize ?? null,
@@ -332,8 +363,10 @@ async function runSpeed(browser, browserCdp, speed) {
       const intervalMs = Math.max(1, sample.at - previousSampleTime);
       run.intervals.push({
         recordedAt: new Date().toISOString(),
+        visible: await page.evaluate(() => document.visibilityState === "visible"),
         elapsedSeconds: Number(elapsedSeconds.toFixed(3)),
         tick,
+        tickSource: sample.tickSource,
         ticksPerSecond: Number((((tick - previousTick) / intervalMs) * 1000).toFixed(2)),
         projectionReceivedTotal: sample.projectionReceived,
         projectionAppliedTotal: sample.appliedProjectionCount,
@@ -341,6 +374,7 @@ async function runSpeed(browser, browserCdp, speed) {
         projectionHandlerMsP95: percentile(sample.handlerMs, 0.95),
         projectionValidationMsP95: percentile(sample.projectionValidationMs, 0.95),
         projectionApplyCallbackMsP95: percentile(sample.projectionApplyCallbackMs, 0.95),
+        schedulerWindows: sample.schedulerWindows,
         receivedToAppliedMsP95: percentile(sample.appliedLatencyMs, 0.95),
         sampledProjectionJsonBytes: sample.projectionBytes,
         jsHeapUsedBytes: sample.jsHeapUsedBytes,
@@ -375,11 +409,29 @@ async function runSpeed(browser, browserCdp, speed) {
     run.actualTicksPerSecond = Number(
       (run.totalTicks / Math.max(0.001, run.measuredDurationMs / 1000)).toFixed(2),
     );
+    run.nominalTicksPerSecond = (speed * 1000) / 50;
+    run.effectivePercentOfNominal = Number(
+      ((run.actualTicksPerSecond / run.nominalTicksPerSecond) * 100).toFixed(2),
+    );
     run.projectionsReceived = drained.projectionReceivedTotal;
     run.projectionsApplied = drained.projectionAppliedTotal;
     run.unappliedProjectionCount = drained.unappliedProjectionCount;
     run.unmatchedProjectionTicks = drained.unmatchedProjectionTicks;
     run.longTaskCount = run.intervals.reduce((sum, item) => sum + item.longTasks.length, 0);
+    const schedulerWindows = run.intervals.flatMap((item) => item.schedulerWindows);
+    run.schedulerSampleCount = schedulerWindows.reduce((sum, item) => sum + item.sampleCount, 0);
+    run.schedulerDelayP95Ms = percentile(
+      schedulerWindows.map((item) => item.schedulerDelayMs.p95),
+      0.95,
+    );
+    run.schedulerDelayMaxMs = schedulerWindows.length
+      ? Math.max(...schedulerWindows.map((item) => item.schedulerDelayMs.max))
+      : null;
+    run.workerCallbackWorkP95Ms = percentile(
+      schedulerWindows.map((item) => item.callbackWorkMs.p95),
+      0.95,
+    );
+    run.callbacksLateOver1Ms = schedulerWindows.reduce((sum, item) => sum + item.lateIntervals, 0);
     run.pageErrors = errors;
     summary.runs.push(run);
     summary.pageErrors.push(...errors.map((message) => ({ speed, message })));
@@ -409,6 +461,9 @@ try {
         JSON.stringify({
           speed,
           ticksPerSecond: run.actualTicksPerSecond,
+          nominalTicksPerSecond: run.nominalTicksPerSecond,
+          schedulerDelayP95Ms: run.schedulerDelayP95Ms,
+          workerCallbackWorkP95Ms: run.workerCallbackWorkP95Ms,
           projectionsReceived: run.projectionsReceived,
           projectionsApplied: run.projectionsApplied,
           pageErrors: run.pageErrors.length,

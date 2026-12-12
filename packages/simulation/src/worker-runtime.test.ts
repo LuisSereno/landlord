@@ -52,6 +52,33 @@ describe("simulation Worker runtime", () => {
     expect(countProjections(runtime.advanceTicks(1))).toBe(1);
   });
 
+  it("preserves every logical tick and canonical state across 1x, 4x, 8x and 16x batches", async () => {
+    const { canonicalizeState } = await import("./runner");
+    for (const speed of [1, 4, 8, 16] as const) {
+      const batched = new SimulationWorkerRuntime();
+      const singleStep = new SimulationWorkerRuntime();
+      batched.handle(initialize);
+      singleStep.handle(initialize);
+      for (const runtime of [batched, singleStep])
+        runtime.handle({
+          protocolVersion: 3,
+          requestId: "request-run",
+          type: "SetRunState",
+          payload: { state: "running", speed },
+        });
+
+      for (let batch = 0; batch < 5; batch += 1) {
+        batched.advanceTicks(speed);
+        for (let tick = 0; tick < speed; tick += 1) singleStep.advanceTicks(1);
+      }
+
+      expect(batched.getState()?.clock.tick).toBe(speed * 5);
+      expect(canonicalizeState(batched.getState()!)).toBe(
+        canonicalizeState(singleStep.getState()!),
+      );
+    }
+  });
+
   it("queues commands between ticks and correlates the result at the next tick", () => {
     const runtime = new SimulationWorkerRuntime();
     runtime.handle(initialize);

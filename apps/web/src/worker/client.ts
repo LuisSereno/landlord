@@ -63,6 +63,55 @@ export type ProjectionDeliveryMetrics = {
   deliveryCallbackMs: number;
 };
 
+export type WorkerSchedulerMetrics = {
+  tick: number;
+  requestedSpeed: number;
+  sampleCount: number;
+  schedulerDelayMs: { p50: number; p95: number; max: number };
+  callbackWorkMs: { p50: number; p95: number; max: number };
+  lateIntervals: number;
+};
+
+function parseWorkerSchedulerMetrics(raw: unknown): WorkerSchedulerMetrics | null {
+  if (!raw || typeof raw !== "object" || !("type" in raw) || raw.type !== "WorkerSchedulerMetrics")
+    return null;
+  if (!("payload" in raw) || !raw.payload || typeof raw.payload !== "object") return null;
+  const payload = raw.payload as Record<string, unknown>;
+  const distribution = (value: unknown) => {
+    if (!value || typeof value !== "object") return null;
+    const fields = value as Record<string, unknown>;
+    const { p50, p95, max } = fields;
+    if ([p50, p95, max].every((field) => typeof field === "number" && Number.isFinite(field)))
+      return { p50: p50 as number, p95: p95 as number, max: max as number };
+    return null;
+  };
+  const schedulerDelayMs = distribution(payload.schedulerDelayMs);
+  const callbackWorkMs = distribution(payload.callbackWorkMs);
+  if (
+    typeof payload.tick !== "number" ||
+    !Number.isSafeInteger(payload.tick) ||
+    typeof payload.requestedSpeed !== "number" ||
+    ![1, 2, 4, 8, 16].includes(payload.requestedSpeed) ||
+    typeof payload.sampleCount !== "number" ||
+    !Number.isSafeInteger(payload.sampleCount) ||
+    payload.sampleCount <= 0 ||
+    typeof payload.lateIntervals !== "number" ||
+    !Number.isSafeInteger(payload.lateIntervals) ||
+    payload.lateIntervals < 0 ||
+    !schedulerDelayMs ||
+    !callbackWorkMs
+  )
+    return null;
+  return {
+    tick: payload.tick,
+    requestedSpeed: payload.requestedSpeed,
+    sampleCount: payload.sampleCount,
+    schedulerDelayMs,
+    callbackWorkMs,
+    lateIntervals: payload.lateIntervals,
+  };
+}
+
 export class SimulationWorkerClient {
   private nextRequestNumber = 1;
   private nextCommandNumber = 1;
@@ -80,6 +129,7 @@ export class SimulationWorkerClient {
     private readonly onTransportError: (message: string) => void,
     private readonly onDiagnostic: (diagnostic: ClientDiagnostic) => void = () => undefined,
     private readonly onProjectionMetrics?: (metrics: ProjectionDeliveryMetrics) => void,
+    private readonly onSchedulerMetrics?: (metrics: WorkerSchedulerMetrics) => void,
   ) {
     this.port.addEventListener("message", this.handleMessageBound);
   }
@@ -646,6 +696,15 @@ export class SimulationWorkerClient {
 
   private handleMessage(rawResponse: unknown): void {
     if (this.disposed) return;
+    const schedulerMetrics = parseWorkerSchedulerMetrics(rawResponse);
+    if (schedulerMetrics) {
+      try {
+        this.onSchedulerMetrics?.(schedulerMetrics);
+      } catch {
+        // QA telemetry must not affect the gameplay protocol or session state.
+      }
+      return;
+    }
     const parsed = workerResponseSchema.safeParse(rawResponse);
     if (!parsed.success) {
       const message = "El Worker devolvió un mensaje inválido.";

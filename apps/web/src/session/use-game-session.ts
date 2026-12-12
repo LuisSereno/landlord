@@ -19,12 +19,18 @@ declare global {
       appliedLatencyMs: number[];
       projectionValidationMs: number[];
       projectionApplyCallbackMs: number[];
+      schedulerWindows: WorkerSchedulerMetrics[];
+      latestSimulationMetricsTick: number | null;
       lastAppliedTick: number | null;
     };
   }
 }
 import { SnapshotPersistenceError, createIndexedDbPersistence } from "../persistence/indexed-db";
-import { SimulationWorkerClient, type ClientDiagnostic } from "../worker/client";
+import {
+  SimulationWorkerClient,
+  type ClientDiagnostic,
+  type WorkerSchedulerMetrics,
+} from "../worker/client";
 import { playFeedback } from "../audio/feedback";
 
 /**
@@ -122,6 +128,7 @@ export function useGameSession(): GameSession {
     const stabilityQaEnabled =
       new URLSearchParams(window.location.search).get("stabilityQa") === "1";
     const worker = new Worker(new URL("../worker/simulation.worker.ts", import.meta.url), {
+      ...(stabilityQaEnabled ? { name: "landlord-stability-qa" } : {}),
       type: "module",
     });
     const workerClient = new SimulationWorkerClient(
@@ -149,6 +156,12 @@ export function useGameSession(): GameSession {
             if (!qa) return;
             qa.projectionValidationMs.push(metrics.validationMs);
             qa.projectionApplyCallbackMs.push(metrics.deliveryCallbackMs);
+          }
+        : undefined,
+      stabilityQaEnabled
+        ? (metrics) => {
+            const qa = window.__landlordStabilityQa;
+            if (qa) qa.schedulerWindows.push(metrics);
           }
         : undefined,
     );

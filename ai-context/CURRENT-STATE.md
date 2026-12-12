@@ -31,6 +31,12 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   de destruir el cliente. No se añadió contrapresión de protocolo. Suites Worker/client: 21/21 en
   ambos órdenes. Evidencia y límites en
   [acta FASE 03](../docs/execution/phase-4/wp-gameplay-stability/03-worker-backpressure.md).
+- FASE 04 comparó ventanas activas de 30 s en Chromium headless: 19,94/79,81/159,29/318,01 ticks/s
+  para 1×/4×/8×/16× (99,38–99,76 % nominal). La prueba de runtime conserva ticks y estado canónico
+  al comparar tandas con avances de un tick; el p95 de trabajo del callback llega a 57,6 ms en 16×.
+  La visibilidad oculta no se logró reproducir y queda abierta; no se atribuye al juego ninguna
+  afirmación de throttling de fondo. Evidencia en
+  [acta FASE 04](../docs/execution/phase-4/wp-gameplay-stability/04-effective-speed.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

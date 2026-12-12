@@ -2,6 +2,15 @@
 
 Fecha de consolidación: 2026-10-29.
 
+## WP4.15-V.14 — estado 2026-12-12
+
+V14.00 midió la baseline de Phaser 4.2.1; el informe documenta deudas preexistentes y límites de
+captura en `docs/execution/phase-4/wp4-15-v14/00-baseline-phaser421.md`. V14.01 actualizó
+`@landlord/web` a Phaser 4.3.0 exacto; typecheck, 501 pruebas web (4 omitidas), build y un arranque
+WebGL en Chromium headless pasan. El chunk principal aumentó de 3,055.12 a 3,239.61 kB (gzip
+732.83 a 790.03 kB). No se tocó simulación. Sigue pendiente verificar la paridad de picking/cámara,
+las formas SDF y los restantes estados visuales. Ver `01-upgrade-phaser430.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

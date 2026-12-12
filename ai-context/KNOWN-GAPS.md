@@ -15,12 +15,16 @@
 - backend framework.
 
 Resuelto para Gate 1 el 2026-10-20:
-- Phaser 4.2.1 confirmado con condiciones de revisión en D-050;
+- Phaser confirmado como render 2.5D; D-050 conserva la elección de Gate 1 y su historial de 4.2.1;
 - PRNG interno `xoshiro128ss-v1` en D-048;
 - snapshot y protocolo Worker v1 en D-051;
 - entidades convencionales normalizadas, no ECS, en D-049;
 - Vitest/Playwright y toolchain exacto en D-046;
 - Zod en fronteras en D-049.
+
+WP4.15-V.14 (2026-12-12): Phaser 4.3.0 está instalado. Paridad visual/picking, coste del bundle,
+SDF, World3D, GPU representativa y smokes de captura con selectores actuales siguen pendientes;
+ver actas V14.00–V14.01.
 
 Pathfinding sigue abierto para producto; Gate 1 sólo compromete A* cardinal determinista del benchmark. Backend permanece fuera de alcance.
 

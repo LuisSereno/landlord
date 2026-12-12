@@ -195,6 +195,12 @@ Zod valida Worker, snapshots, datos y configuración. El dominio usa tipos expl�
 Estado: decidido el 2026-10-20.
 Phaser 4.2.1 se usa para el spike isométrico y React para HUD/paneles. Sólo se reabre ante fallos medidos de picking, performance, memoria, compatibilidad o dependencia de internals. Ver `docs/engineering/adr/D-050-phaser-gate-1.md`.
 
+**Actualización V14.01 (2026-12-12):** el pin histórico de Gate 1 no cambia; la aplicación web usa
+Phaser 4.3.0 exacto bajo el alcance de WP4.15-V.14. Arranque WebGL, typecheck, build y tests web
+verificados. D-050 conserva el límite de que React gobierna paneles y la simulación sigue autoritativa.
+La paridad gráfica y el impacto de bundle se siguen evaluando; evidencia en
+`docs/execution/phase-4/wp4-15-v14/01-upgrade-phaser430.md`.
+
 ## D-051 — Protocolo Worker y snapshot v1
 Estado: decidido el 2026-10-20.
 Protocolo y snapshot versionados en `1`, request ID separado de command ID, comandos aplicados al inicio del siguiente tick, rechazos atómicos y representación canónica. El único comando técnico inicial es `PlaceTestStructure`. Ver `docs/engineering/adr/D-051-contratos-gate-1.md`.

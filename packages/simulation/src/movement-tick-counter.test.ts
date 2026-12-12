@@ -42,6 +42,8 @@ function crewOnTheMove() {
     workOrderId: site?.id ?? parseConstructionSiteId("site_00000001"),
   };
   agent.state = "moving";
+  agent.atBase = false;
+  agent.returningToBase = false;
   const origin = { ...agent.cell };
   const route = Array.from({ length: 6 }, (_, index) => ({ x: origin.x + index + 1, y: origin.y }));
   agent.path = route.map((cell) => ({ ...cell }));

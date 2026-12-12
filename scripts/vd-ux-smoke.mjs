@@ -73,12 +73,13 @@ async function startFreshCity() {
       }),
   );
   await page.goto(`${baseUrl}?cameraTest=1`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: /^Ciudad 9 distritos/ }).click();
+  await page.getByRole("button", { name: /^Ciudad 9 barrios/ }).click();
   await page.getByRole("button", { name: "Iniciar partida" }).click();
   await page
     .waitForFunction(() => window.__landlordCameraTest !== undefined, null, { timeout: 30000 })
     .catch(() => {});
-  await page.getByText("Worker conectado · simulación ejecutándose").waitFor({ timeout: 30000 });
+  await page.locator(".game-shell").waitFor({ timeout: 30000 });
+  await page.locator(".map-canvas canvas").waitFor({ timeout: 30000 });
 }
 
 async function clickCell(cell) {
@@ -142,7 +143,7 @@ try {
     "FECHA",
     "CUADRILLA",
     "Guardar",
-    "Cargar",
+    "Restaurar",
     "Gobierno",
     "Finanzas",
     "Cartera",
@@ -221,11 +222,11 @@ try {
     });
   const entryProbe = await page.evaluate(() => window.__landlordPlacementTest());
   if (entryProbe.candidates === 0) fail("colocación", "la ficha está vacía sin razón visible");
-  if (entryProbe.ghostVisible !== true)
-    fail("colocación", `no se ve el fantasma de la colocación seleccionada`);
+  if (!entryProbe.selectedFootprint?.length)
+    fail("colocación", "la candidata seleccionada no publica una huella visible");
   await shot("15-colocacion-candidatas.jpg");
   step(
-    `7b · ${entryProbe.candidates} colocaciones legales con fantasma en ${entryProbe.selectedFootprint
+    `7b · ${entryProbe.candidates} colocaciones legales y huella seleccionada en ${entryProbe.selectedFootprint
       .map((cell) => `${cell.x},${cell.y}`)
       .join(" ")}`,
   );
@@ -332,9 +333,11 @@ try {
 
   // 8 · la obra existe y se puede seleccionar
   await page
-    .getByText(/Obra nueva en curso/)
-    .first()
-    .waitFor({ timeout: 20000 });
+    .waitForFunction(
+      () => (window.__landlordUiTest?.constructionSiteCount() ?? 0) > 0,
+      null,
+      { timeout: 20000 },
+    );
   await shot("06-obra.jpg");
   step("8 · obra iniciada");
 
@@ -350,7 +353,11 @@ try {
   step("9 · cuadrilla asignada");
 
   // Avanzar hasta terminar la obra para tener un activo y sus alertas derivadas
-  await page.getByRole("button", { name: "4×", exact: true }).click();
+  const speedButton = page.locator(".speed-button");
+  await speedButton.click();
+  await speedButton.click();
+  if (!(await speedButton.innerText()).includes("4×"))
+    fail("velocidad", `el HUD no llegó a 4×: ${await speedButton.innerText()}`);
   await page
     .waitForFunction(
       () => document.querySelector('nav[aria-label="Secciones del edificio"]') !== null,
@@ -404,15 +411,15 @@ try {
   }
 
   // 12 · Gobierno
-  await page.getByRole("button", { name: "Gobierno", exact: true }).click();
+  await page.locator('.hud-nav-button[aria-label="Abrir Gobierno"]').click();
   await page.getByRole("complementary", { name: "Gobierno municipal" }).waitFor({ timeout: 10000 });
   const government = await page
     .getByRole("complementary", { name: "Gobierno municipal" })
     .innerText();
   if (!/Ordenanza|Concejo|Presupuesto/.test(government))
     fail("Gobierno", `el hub no agrupa los sistemas: ${government.slice(0, 200)}`);
-  const fiscalSection = page.locator(".collapsible-section", { hasText: "Fiscalidad" });
-  const fiscalToggle = fiscalSection.getByRole("button", { name: "Ver detalle" });
+  const fiscalSection = page.getByRole("heading", { name: /Fiscalidad/ }).locator("xpath=../..");
+  const fiscalToggle = fiscalSection.locator(".collapsible-section-toggle");
   if ((await fiscalToggle.getAttribute("aria-expanded")) !== "false")
     fail("Gobierno", "Fiscalidad no inicia plegada");
   await fiscalToggle.click();
@@ -422,15 +429,15 @@ try {
   step("12 · hub de Gobierno plegable con ordenanza, presupuesto y concejo");
 
   // 13 · Finanzas
-  await page.getByRole("button", { name: "Finanzas", exact: true }).click();
+  await page.locator('.hud-nav-button[aria-label="Abrir Finanzas"]').click();
   await page.getByRole("complementary", { name: "Finanzas" }).waitFor({ timeout: 10000 });
   const finance = await page.getByRole("complementary", { name: "Finanzas" }).innerText();
   if (!/Posición|Préstamos|Subastas/.test(finance))
     fail("Finanzas", `el hub no agrupa la banca: ${finance.slice(0, 200)}`);
-  const materialsSection = page.locator(".collapsible-section", {
-    hasText: "Mercado de materiales",
-  });
-  const materialsToggle = materialsSection.getByRole("button", { name: "Ver detalle" });
+  const materialsSection = page
+    .getByRole("heading", { name: /Mercado de materiales/ })
+    .locator("xpath=../..");
+  const materialsToggle = materialsSection.locator(".collapsible-section-toggle");
   if ((await materialsToggle.getAttribute("aria-expanded")) !== "false")
     fail("Finanzas", "el mercado de materiales no inicia plegado");
   await materialsToggle.click();
@@ -439,12 +446,12 @@ try {
   await shot("08-finanzas.jpg");
   step("13 · hub de Finanzas plegable con posición, mercado, préstamos y subastas");
 
-  await page.getByRole("button", { name: "Cartera", exact: true }).click();
+  await page.locator('.hud-nav-button[aria-label="Abrir Cartera"]').click();
   await page.getByRole("complementary", { name: "Cartera" }).waitFor({ timeout: 10000 });
-  const maintenanceSection = page.locator(".collapsible-section", {
-    hasText: "Mantenimiento y automatización",
-  });
-  const maintenanceToggle = maintenanceSection.getByRole("button", { name: "Ver detalle" });
+  const maintenanceSection = page
+    .getByRole("heading", { name: /Mantenimiento y automatización/ })
+    .locator("xpath=../..");
+  const maintenanceToggle = maintenanceSection.locator(".collapsible-section-toggle");
   if ((await maintenanceToggle.getAttribute("aria-expanded")) !== "false")
     fail("Cartera", "Mantenimiento y automatización no inicia plegado");
   await maintenanceToggle.click();
@@ -533,7 +540,9 @@ try {
       return false;
     }
     await projectCard.click();
-    const begin = page.getByRole("button", { name: "Elegir solares" });
+    const begin = page.getByRole("button", {
+      name: new RegExp(`Elegir ubicación para ${required} solares`),
+    });
     await begin.waitFor({ timeout: 10000 });
     await begin.click();
     await page.getByText("Proyecto en preparación").waitFor({ timeout: 10000 });

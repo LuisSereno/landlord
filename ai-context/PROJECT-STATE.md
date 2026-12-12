@@ -4,6 +4,15 @@ Fecha de consolidación: 2026-10-29.
 
 ## WP4.15-V.14 — estado 2026-12-12
 
+V14.14 concluye con **CONDITIONAL GO para continuar desarrollo y NO GO para release/promoción**. Phaser
+4.3, el mapa 2.5D funcional y el laboratorio World3D optativo pasan la comprobación técnica. El smoke
+principal de navegador termina 15 pasos sin errores; la suite web pasa 506 (4 omitidas), shared 81,
+lint, arquitectura y typecheck pasan. El benchmark Chromium p95 registra 39,9 ms apagado y 73,1 ms
+encendido; es headless y no certifica GPU. Permanecen siete fallos de simulación conocidos, el smoke
+de colocación multiparcela bloqueado, aceptación visual humana pendiente y cuatro PNG existentes que
+exceden el presupuesto. World3D no se promueve al mapa principal. Ver
+`docs/execution/phase-4/wp4-15-v14/14-final-gate.md`.
+
 V14.00 midió la baseline de Phaser 4.2.1; el informe documenta deudas preexistentes y límites de
 captura en `docs/execution/phase-4/wp4-15-v14/00-baseline-phaser421.md`. V14.01 actualizó
 `@landlord/web` a Phaser 4.3.0 exacto; typecheck, 501 pruebas web (4 omitidas), build y un arranque

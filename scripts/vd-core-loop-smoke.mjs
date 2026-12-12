@@ -136,12 +136,13 @@ async function startFreshCity() {
       }),
   );
   await page.goto(`${baseUrl}?cameraTest=1`, { waitUntil: "domcontentloaded" });
-  await page.getByRole("button", { name: /^Ciudad 9 distritos/ }).click();
+  await page.getByRole("button", { name: /^Ciudad 9 barrios/ }).click();
   await page.getByRole("button", { name: "Iniciar partida" }).click();
   await page
     .waitForFunction(() => window.__landlordCameraTest !== undefined, null, { timeout: 30000 })
     .catch(() => {});
-  await page.getByText("Worker conectado · simulación ejecutándose").waitFor({ timeout: 30000 });
+  await page.locator(".game-shell").waitFor({ timeout: 30000 });
+  await page.locator(".map-canvas canvas").waitFor({ timeout: 30000 });
 }
 
 try {
@@ -220,7 +221,8 @@ try {
     await new Promise((resolve) => setTimeout(resolve, 1500));
   }
   panel = await inspectorText();
-  if (!/en curso/.test(panel))
+  const siteCount = await page.evaluate(() => window.__landlordUiTest?.constructionSiteCount() ?? 0);
+  if (siteCount < 1 || !/Obra nueva/.test(panel))
     fail("iniciar construcción", `la obra no aparece en el inspector: ${panel.slice(0, 220)}`);
   if (/\b(approved|consumed)\b/.test(panel))
     fail("permiso", `el inspector filtra el enum del permiso: ${panel.slice(0, 220)}`);
@@ -241,10 +243,17 @@ try {
     .first()
     .waitFor({ timeout: 20000 })
     .catch(() => fail("asignar cuadrilla", "la asignación no se confirmó"));
+  panel = await inspectorText();
+  if (!/\d+ días de trabajo restante/.test(panel) || !/1 cuadrilla/.test(panel))
+    fail("asignar cuadrilla", `el inspector no refleja equipo y progreso: ${panel.slice(0, 220)}`);
   step("7 · cuadrilla asignada a la obra");
 
   // 8 · avanzar hasta completar
-  await page.getByRole("button", { name: "4×", exact: true }).click();
+  const speedButton = page.locator(".speed-button");
+  await speedButton.click();
+  await speedButton.click();
+  if (!(await speedButton.innerText()).includes("4×"))
+    fail("velocidad", `el HUD no llegó a 4×: ${await speedButton.innerText()}`);
   await page
     .waitForFunction(
       () => document.querySelector('nav[aria-label="Secciones del edificio"]') !== null,
@@ -281,15 +290,12 @@ try {
 
   // 10 y 11 · guardar y cargar
   const cashBeforeSave = cashOf(await page.locator("main").innerText());
-  await page.getByRole("button", { name: "Guardar" }).click();
-  await page.getByText("Snapshot guardado en IndexedDB").waitFor({ timeout: 20000 });
+  await page.getByRole("button", { name: "Guardar local" }).click();
+  await page.getByText("Partida guardada en este navegador").waitFor({ timeout: 20000 });
   await page.reload({ waitUntil: "domcontentloaded" });
-  await page.getByText("Worker conectado · simulación ejecutándose").waitFor({ timeout: 30000 });
-  await page.getByRole("button", { name: "Cargar" }).click();
-  await page
-    .getByText(/Snapshot cargado/)
-    .first()
-    .waitFor({ timeout: 30000 });
+  await page.getByRole("button", { name: "Continuar", exact: true }).first().click();
+  await page.locator(".game-shell").waitFor({ timeout: 30000 });
+  await page.locator(".map-canvas canvas").waitFor({ timeout: 30000 });
   step("10-11 · guardado y cargado desde IndexedDB");
 
   // 12 · persistencia
@@ -383,7 +389,7 @@ try {
   }
 
   // 19 · ordenanza de densidad desde el hub de Gobierno
-  await page.getByRole("button", { name: "Gobierno" }).click();
+  await page.locator('.hud-nav-button[aria-label="Abrir Gobierno"]').click();
   await page.getByLabel("Gobierno municipal").waitFor({ timeout: 20000 });
   const politicsBody = await page.locator("main").innerText();
   if (!/Gobierna /i.test(politicsBody)) fail("ordenanza de densidad", "el concejo no se renderizó");

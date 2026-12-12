@@ -376,13 +376,19 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   responsable; `main` no se ha tocado.
 - No introducir nuevas features, tráfico simulado, backend o nuevas perspectivas durante este gate.
 
-## WP4.15-V.14 — Estado hasta V14.12 (2026-12-12)
+## WP4.15-V.14 — Cierre V14.14 (2026-12-12)
 
 - Phaser 4.3.0 está instalado. World3D sigue como laboratorio e inspector experimental optativo;
   el mapa de juego mantiene el render 2.5D. El grosor de selección ahora compensa el zoom.
-- En V14.12 se pasó de 670/21/21 a 684/7/21 en la suite integral (PASS/FAIL/omitidos). Se
-  verificaron además 60 seeds de sedes en aislamiento, con timeout ampliado. Seis fallos históricos
-  de geometría, digests y huella de acería mantienen la simulación en FAIL; véase el acta
-  [V14.12](../docs/execution/phase-4/wp4-15-v14/12-simulation-remediation.md).
-- La valoración campaña/finanzas existente ya comparte política; la validación final de Phaser,
-  navegador, rendimiento y gate de promoción se documenta en las actas V14.13–V14.14.
+- La suite web queda en 506 PASS/4 omitidas; shared 81 PASS; lint, typecheck, arquitectura y build
+  pasan. El smoke del bucle de juego completa 15 pasos sin errores de página. El smoke UX avanza
+  hasta la colocación multiparcela, donde la UI no ofrece acción para dos solares.
+- V14.12 pasó de 670/21/21 a 684/7/21 (PASS/FAIL/omitidos); el test de 60 seeds pasa aislado con
+  timeout ampliado, pero la suite completa no se repitió con ese límite. La simulación sigue FAIL.
+  Ver [remediación](../docs/execution/phase-4/wp4-15-v14/12-simulation-remediation.md).
+- Benchmark headless de 60 s: Chromium p95 39,9 ms sin World3D y 73,1 ms con él; Firefox p95 20/21
+  ms. Ninguna métrica acredita por sí sola el rendimiento en GPU física. Tres ciclos de World3D
+  no muestran aumento de heap en las muestras disponibles.
+- Decisión: CONDITIONAL GO sólo para continuar desarrollo; NO GO para release/promoción. World3D
+  permanece optativo, la aceptación visual humana está pendiente y el gate binario falla por cuatro
+  PNG versionados sobre 1 MiB. Acta: [V14.14](../docs/execution/phase-4/wp4-15-v14/14-final-gate.md).

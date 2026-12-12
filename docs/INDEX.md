@@ -83,6 +83,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V.14 lint](execution/phase-4/wp4-15-v14/11-lint-remediation.md) — 50 errores de fuentes versionadas corregidos; identifica 13 errores en scripts locales ignorados que quedan fuera de alcance.
 - [WP4.15-V.14 simulación](execution/phase-4/wp4-15-v14/12-simulation-remediation.md) — 14 fallos corregidos por causa raíz; conserva seis casos de geometría/digests/acería y registra el timeout de 60 seeds.
 - [WP4.15-V.14 valoración](execution/phase-4/wp4-15-v14/13-campaign-valuation.md) — vuelve a verificar la política compartida finanzas/campaña, snapshot y privacidad rival (23 tests).
+- [WP4.15-V.14 gate final](execution/phase-4/wp4-15-v14/14-final-gate.md) — matriz Phaser/World3D/2.5D, smoke, lint, simulación y benchmarks headless; CONDITIONAL GO para desarrollo, NO GO para release/promoción.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

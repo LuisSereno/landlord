@@ -651,3 +651,19 @@ No rellenar estos huecos de forma irreversible sin una decisión explícita, un 
   contratos hasta localizar la causa y actualizar su evidencia.
 - La suite de simulación permanece **FAIL** para el gate de promoción. Detalle y comandos en
   `docs/execution/phase-4/wp4-15-v14/12-simulation-remediation.md`.
+
+## WP4.15-V.14 — bloqueos al cierre V14.14 (2026-12-12)
+
+- La suite integral de simulación conserva 7 FAIL y 21 omitidos (684 PASS). Aunque el test de 60
+  seeds pasa aislado después de ampliar timeout a 180 s, no se repitió toda la suite con ese límite.
+- `pnpm smoke:vd-ux` no puede continuar la composición de dos solares: la UI no publica una acción
+  de colocación para el candidato. Los tres escenarios sintéticos de acería también reciben
+  `NO_BUILDABLE_ENVELOPE` o no producen el site esperado; revisar junto con V14.12.
+- Captura/picking de agentes y suelo público, límites de cámara y revisión visual humana de 2.5D
+  siguen pendientes. Los benchmarks Chromium/Firefox son headless; no sustituyen una GPU objetivo.
+- `pnpm art:binaries:check` falla con cuatro PNG ya versionados sobre 1 MiB: dos fichas de personaje
+  (2.064.918 y 2.127.817 bytes) y demos UI día/noche (1.723.865 y 1.408.148 bytes). Runtime refs
+  pasa con 1.902/1.902 archivos.
+- Decisión de gate: **CONDITIONAL GO para desarrollo; NO GO para release/promoción**. No promover
+  World3D desde el visor/laboratorio optativo.
+- Evidencia completa: `docs/execution/phase-4/wp4-15-v14/14-final-gate.md`.

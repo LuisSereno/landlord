@@ -196,15 +196,7 @@ function GovernmentHub({ economy, calendar, actions, projection }: HubProps) {
           </p>
         ) : null}
         <div className="button-row">
-          <button
-            disabled={economy.ordinance.status !== "proposed" || economy.influence < 1}
-            onClick={() =>
-              actions.lobbyPolicy(economy.ordinance.id, Math.min(2, economy.influence))
-            }
-            type="button"
-          >
-            <UiIcon name="influence" /> Promover con influencia
-          </button>
+          <InfluenceLobbyControl economy={economy} actions={actions} />
           <button
             disabled={economy.ordinance.status !== "proposed"}
             onClick={() => actions.withdrawPolicy(economy.ordinance.id)}
@@ -1161,5 +1153,45 @@ function LoanRequestForm({ economy, actions }: { economy: Economy; actions: Game
         </button>
       </div>
     </div>
+  );
+}
+
+/**
+ * Balance (decisión del 2026-12-12): un clic ya no gasta toda la influencia de golpe. El jugador elige
+ * cuántos puntos gastar (1-3) y `LobbyPolicy` suma 15 % de apoyo por punto extra; el concejo puede
+ * desviar el resultado, así que la cifra sigue siendo una estimación.
+ */
+function InfluenceLobbyControl({
+  economy,
+  actions,
+}: {
+  economy: Economy;
+  actions: GameActions;
+}) {
+  const [spend, setSpend] = useState(1);
+  const clamped = Math.min(Math.max(spend, 1), 3);
+  return (
+    <>
+      <label className="field-row">
+        Influencia a gastar
+        <select onChange={(event) => setSpend(Number(event.target.value))} value={clamped}>
+          {[1, 2, 3].map((amount) => (
+            <option disabled={amount > economy.influence} key={amount} value={amount}>
+              {amount} {amount === 1 ? "punto" : "puntos"}
+            </option>
+          ))}
+        </select>
+      </label>
+      <button
+        disabled={economy.ordinance.status !== "proposed" || economy.influence < 1}
+        onClick={() => actions.lobbyPolicy(economy.ordinance.id, clamped)}
+        type="button"
+      >
+        <UiIcon name="influence" /> Promover con {clamped} {clamped === 1 ? "punto" : "puntos"}
+      </button>
+      <p className="muted">
+        Cada punto extra suma 15 % de apoyo; el concejo gobernante puede empujar o frenar la votación.
+      </p>
+    </>
   );
 }

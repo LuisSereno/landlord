@@ -2,6 +2,14 @@
 
 Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
+## WP4.15-V15 — V15.0 baseline (2026-12-12)
+
+- Baseline local: rama `wip/organization-headquarters`, HEAD `d44d3b50877dad1cdb87453e74e4d2900695c744`; `firebase-debug.log` ya estaba modificado y se preservó. Phaser 4.3.0 está fijado.
+- Lint, arquitectura, typecheck, build, shared (81) y web (506; 4 omitidas) pasan. Simulación integral reproduce 685 PASS, 6 FAIL, 21 omitidas. Los fallos son mercado_del_norte/1, diez digests de tick-conservation en una aserción, urban-fabric y tres casos steelworks; no se tocaron reglas ni goldens.
+- `smoke:vd-ux` pasa el flujo individual hasta colocación/cancelación/confirmación y se bloquea esperando `Elegir ubicación para 2 solares` en `scripts/vd-ux-smoke.mjs:546`. Capturas nuevas están en `artifacts/qa-playtest/wp4-15-v15/00-baseline/`; los goldens trackeados se restauraron.
+- Referencias de arte 1.902/1.902 PASS. El presupuesto sigue FAIL por cuatro PNG mayores de 1 MiB. El entorno expone Intel UHD Graphics acelerada vía Mesa; V15.4 debe verificar el renderer de navegador y medirla.
+- Acta: [V15.0 baseline](../docs/execution/phase-4/wp4-15-v15/00-baseline.md). Siguiente: V15.1A, reproducir y separar capa de UI/proyección/dominio antes de corregir.
+
 ## WP4.15-V.14 — Phaser/World3D
 
 - V14.00 baseline en `docs/execution/phase-4/wp4-15-v14/00-baseline-phaser421.md`: typecheck/build/web pasan; simulación 670/21/21, lint 63/20. Bench headless Chromium 60 s: frame p95 36,4 ms; no certifica GPU.

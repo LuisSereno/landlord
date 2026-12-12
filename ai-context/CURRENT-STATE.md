@@ -17,7 +17,8 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - V14.08 compara día/noche en el mapa real; entorno cambia de forma visible y caja se conserva, pero el equipamiento seleccionado en la nueva partida no muestra una fachada que permita validar luz nocturna. Golden nocturno previo no es pareja controlada. Sin cambio de render; bloqueada mejora de iluminación y se continúa fase independiente. Acta: `docs/execution/phase-4/wp4-15-v14/08-lighting-environment.md`.
 - V14.09 revisa actividad visual y compatibilidad espacial; 45 pruebas pasan y 4 se omiten. No se reproduce colisión ni discontinuidad; no se ajusta densidad de vegetación sin comparación visual controlada. Acta: `docs/execution/phase-4/wp4-15-v14/09-urban-life.md`.
 - V14.10 mide tres ejecuciones headless por modo: p95 mediano 40,0 ms con World3D apagado y 70,3 ms encendido; heap usado 199/212 MB. Frente a la medición única 4.2.1 (36,4 ms) el modo apagado queda +9,9 %. No se optimiza sin GPU representativa; el laboratorio sigue QA optativo. Acta: `docs/execution/phase-4/wp4-15-v14/10-render-performance.md`.
-- Siguiente: V14.11, corregir deuda global de lint por grupos de causa/regla.
+- V14.11 corrige 50 errores en 16 fuentes versionadas, en seis commits; `pnpm lint` y arquitectura pasan. Los 13 errores restantes pertenecen a cuatro archivos de sesión local ignorados por Git, preservados intactos y excluidos de ESLint; la deuda completa queda parcial. Acta: `docs/execution/phase-4/wp4-15-v14/11-lint-remediation.md`.
+- Siguiente: V14.12, reproducir los fallos de simulación y corregir causas raíz por grupos.
 
 ## Cierre FASE 13 — Gameplay & Runtime Stability Gate
 

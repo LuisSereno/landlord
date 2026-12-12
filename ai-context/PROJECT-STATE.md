@@ -61,6 +61,11 @@ divergencias de continuación o fallos de save/load. Chromium sólo expone WebKi
 GPU; no se cambia calidad/cadencia. World3D queda QA optativo y la medición para hardware objetivo
 pendiente. Ver `10-render-performance.md`.
 
+V14.11 corrige los 50 errores ESLint de 16 archivos versionados en seis commits pequeños. `pnpm
+lint` y arquitectura pasan. Se excluye del lint distribuido `artifacts/qa-playtest/**`, que está
+ignorado por Git; conserva 13 errores locales en cuatro scripts, intactos. La fase queda parcial y
+no afirma 63/63 reparados. Ver `11-lint-remediation.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

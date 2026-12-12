@@ -80,6 +80,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V.14 iluminación](execution/phase-4/wp4-15-v14/08-lighting-environment.md) — comparación real Día/Noche; no se cambia iluminación sin pareja de fachada controlada.
 - [WP4.15-V.14 actividad urbana](execution/phase-4/wp4-15-v14/09-urban-life.md) — inspección de rutas, dressing y calzadas; bloqueada una modificación visual sin evidencia comparativa suficiente.
 - [WP4.15-V.14 rendimiento](execution/phase-4/wp4-15-v14/10-render-performance.md) — tres mediciones por modo; el coste World3D se limita al renderer headless no representativo.
+- [WP4.15-V.14 lint](execution/phase-4/wp4-15-v14/11-lint-remediation.md) — 50 errores de fuentes versionadas corregidos; identifica 13 errores en scripts locales ignorados que quedan fuera de alcance.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

@@ -29,6 +29,10 @@ históricos de simulación (V14.12), aceptación humana y picking de agentes/esp
 de cámara (V14.02). V14.09 no aplicó un cambio de densidad urbana porque no hay comparativa
 controlada que justifique el tradeoff de legibilidad. Ver actas V14.00–V14.10.
 
+V14.11: `pnpm lint` queda verde para código versionado; siguen 13 errores fuera del repositorio en
+scripts ignorados bajo `artifacts/qa-playtest/`, no modificados ni versionados. No afirmar remediación
+total hasta resolverlos con una decisión explícita de alcance.
+
 Pathfinding sigue abierto para producto; Gate 1 sólo compromete A* cardinal determinista del benchmark. Backend permanece fuera de alcance.
 
 ## Player model / multiperspectiva

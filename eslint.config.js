@@ -16,6 +16,11 @@ export default tseslint.config(
       "**/node_modules/**",
       "**/.cache/**",
       /**
+       * Sesión QA local bajo artifacts/; está ignorada por Git y contiene herramientas ad hoc,
+       * salidas y dependencias del navegador, no fuentes distribuidas del repositorio.
+       */
+      "artifacts/qa-playtest/**",
+      /**
        * Toolchain Python vendorizado de Blender (docutils, urllib3 y sus demos JS): no es código
        * del producto, no se edita a mano y por eso tampoco entra en el lint del repositorio.
        */

@@ -91,7 +91,13 @@ export function canonicalizeState(state: GameState): string {
         `${right.personId}:${right.organizationId}`,
       ),
     ),
-    agents: orderedMapValues(state.agents),
+    // Los flags opcionales ausentes equivalen al valor false usado por SnapshotV3 al restaurar.
+    // Sin normalizarlos, una partida válida cambiaba de digest sólo por guardar/cargar.
+    agents: orderedMapValues(state.agents).map((agent) => ({
+      ...agent,
+      atBase: agent.atBase ?? false,
+      returningToBase: agent.returningToBase ?? false,
+    })),
     structures: orderedMapValues(state.structures),
     processedCommandIds: [...state.processedCommandIds].sort((left, right) =>
       left.localeCompare(right),

@@ -2,6 +2,21 @@
 
 Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
+## Cierre FASE 13 — Gameplay & Runtime Stability Gate
+
+- Recomendación: **CONDITIONAL GO** para seguir desarrollo funcional/gráfico; no para release ni
+  cierre de V.d. El playtest humano sigue pendiente.
+- Typecheck/build, tests web (501), arquitectura, benchmark de simulación y benchmark Chromium
+  acotado pasan; lint mantiene 63 errores/20 archivos. La suite integral se ejecuta completa y su
+  lista final de fallos se compara con FASE 00 en el acta, sin afirmar suite verde.
+- La campaña de FASE 12 completa 24 meses sin error del navegador, pero seed 1 termina con victoria
+  rival. La matriz FASE 11 muestra dominancia de estrategia y producción rival ausente; balance no
+  aceptado.
+- FASE 13 ajusta sólo el nombre/expectativa de un test financiero para reflejar que la IA no vende
+  una parcela con colateral activo; regla FASE 10 sin cambios. No se registra una ADR nueva.
+- Detalle, métricas y pendientes en
+  [acta FASE 13](../docs/execution/phase-4/wp-gameplay-stability/13-gate-decision.md).
+
 ## Baseline Gameplay Stability (FASE 00, 2026-12-12)
 
 - Rama/HEAD coinciden con `wip/organization-headquarters` / `3ffbc491`. Typecheck, build,

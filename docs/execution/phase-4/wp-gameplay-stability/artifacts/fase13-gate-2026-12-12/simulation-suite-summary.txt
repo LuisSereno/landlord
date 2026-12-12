@@ -1,0 +1,27 @@
+ FAIL  packages/simulation/src/canonical-state.test.ts > WP4.11-H estado canónico > es idéntico antes y después de guardar y cargar
+ FAIL  packages/simulation/src/canonical-state.test.ts > WP4.11-H estado canónico > guardar corriendo a 4x y cargar sigue siendo canónicamente idéntico
+ FAIL  packages/simulation/src/canonical-state.test.ts > WP4.11-H estado canónico > el estado restaurado continúa de forma determinista
+ FAIL  packages/simulation/src/h1-footprint-interaction.test.ts > H1-02 · la huella física manda en la capa táctica > una obra activa es obstáculo y su objetivo respeta su huella
+ FAIL  packages/simulation/src/h1-footprint-interaction.test.ts > H1-02 · la huella física manda en la capa táctica > el sabotaje se resuelve junto a la huella: estar junto al ancla ya no basta
+ FAIL  packages/simulation/src/h1-footprint-interaction.test.ts > H1-02 · la huella física manda en la capa táctica > un técnico sólo apaga el fuego si está junto a la huella del edificio
+ FAIL  packages/simulation/src/headquarters.test.ts > organization headquarters > keeps at least one legal, reachable headquarters site in both initial districts across 60 seeds
+ FAIL  packages/simulation/src/market-actionability.test.ts > D-106 · fusión y reclasificación de residuos de mercado > fusiona el residuo con el vecino compatible de mayor borde compartido y reevalúa
+ FAIL  packages/simulation/src/movement-tick-counter.test.ts > V.k.1 · cadencia y fase del contador de movimiento > mueve al agente una sola celda en cada tick vencido y ninguna en los otros
+ FAIL  packages/simulation/src/movement-tick-counter.test.ts > V.k.1 · cadencia y fase del contador de movimiento > publica la fase que el interpolador necesita: 0 al llegar, 0,9 en el último tick del tramo
+ FAIL  packages/simulation/src/movement-tick-counter.test.ts > V.k.1 · cadencia y fase del contador de movimiento > la cadencia publicada en la proyección es la separación real entre dos pasos
+ FAIL  packages/simulation/src/phase2.test.ts > Gate 2 product loop > repairs a deteriorated building through a timed crew assignment
+ FAIL  packages/simulation/src/phase4-integration.test.ts > WP4.11-H integración transversal de Fase 4 > cruza distrito, economía, contratos, reputación, inteligencia y elección con save/load
+ FAIL  packages/simulation/src/reputation.test.ts > WP4.11-H atribución de víctimas y exploit bancario > la atribución pública del sabotaje nace con la ronda de detección
+ FAIL  packages/simulation/src/road-topology.test.ts > WP4.15-V.c.2B authoritative road topology > mantiene los distritos aprobados con frente, sin solapes y una red pública 4-conexa
+ FAIL  packages/simulation/src/tick-conservation.test.ts > WP4.2 conservación del resultado económico > mantiene el digesto de carreras largas al optimizar el coste del tick
+ FAIL  packages/simulation/src/urban-fabric.test.ts > V.d.1 flood-fill blocks > partitions every developable cell into connected blocks separated by roads or obstacles
+ FAIL  packages/simulation/src/vd7a-multiparcel.test.ts > V.d-7A · solar multi-parcela (A-L) > L · la acería sólo se acepta con tres parcelas
+ FAIL  packages/simulation/src/vd7a-multiparcel.test.ts > V.d-7A · IA y automatización > el rival encuentra un site de tres parcelas para la acería
+ FAIL  packages/simulation/src/vd7a-multiparcel.test.ts > V.d-7A.1 · acería sobre tejido generado > acepta una acería en un triplete natural de la seed 2026
+ FAIL  packages/simulation/src/wp2_15.test.ts > WP2.15 tactical spike > applies two 50-point attacks as injury then death
+ Test Files  14 passed (14)
+      Tests  81 passed (81)
+   Duration  1.44s (transform 467ms, setup 0ms, import 2.47s, tests 304ms, environment 2ms)
+ Test Files  13 failed | 68 passed | 12 skipped (93)
+      Tests  21 failed | 670 passed | 21 skipped (712)
+   Duration  671.27s (transform 3.76s, setup 0ms, import 74.69s, tests 2587.25s, environment 19ms)

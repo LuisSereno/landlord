@@ -1679,7 +1679,7 @@ describe("WP3.10 rival financial AI", () => {
     );
   });
 
-  it("liquidates an empty rival parcel deterministically when the reserve is threatened", () => {
+  it("keeps a collateral-locked parcel when the reserve is threatened", () => {
     const createScenario = () => {
       const state = createInitialState(113);
       const parcelId = parseParcelId("parcel_00000001");
@@ -1717,9 +1717,9 @@ describe("WP3.10 rival financial AI", () => {
     const second = createScenario();
     expect(first.phase2.rivalAi).toMatchObject({
       strategyProfile: "conservative",
-      lastAction: "sell_parcel",
-      lastFailureCode: "SELL_COLLATERAL_LOCKED",
-      memory: { defaultCount: 0, lossCount: 1 },
+      lastAction: "reserve_liquidity",
+      lastFailureCode: null,
+      memory: { defaultCount: 0, lossCount: 0 },
     });
     expect(first.phase2.parcels.get(parseParcelId("parcel_00000001"))?.ownerOrganizationId).toBe(
       rival,

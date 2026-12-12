@@ -1137,3 +1137,22 @@ la revisión visual humana y no se promueve ningún sprite al runtime. Inventari
   calibración por frame a 34 px; no precarga los 504 PNG. Las 13 capturas en la ciudad real pasan
   día/noche, seis estados, cuadrillas idle/walk y save/load SnapshotV3; máximos medidos de caché
   71,6 MiB de variantes y 39,8 MiB de personajes. El playtest V.d sigue `PENDING HUMAN PLAYTEST`.
+
+## Cierre de Gameplay & Runtime Stability Gate (FASE 13, 2026-12-12)
+
+- La matriz de balance FASE 11 cubre 96 campañas deterministas de seis meses; la estrategia
+  `delegated_balanced` domina los emparejamientos y el rival no construye producción en esas filas.
+  No se ajustaron reglas económicas. El runner FASE 12 ejecutó UI real, save/load, órdenes,
+  interacción de campaña de 24 meses y 43 min 55 s sin error de página; en seed 1 ganó el rival.
+- En FASE 13: typecheck, build, 59 suites web (501 tests) y arquitectura pasan. Lint conserva 63
+  errores en 20 archivos. La simulación se repitió después de alinear un test antiguo con la regla
+  FASE 10 de no vender suelo con colateral activo; véase el acta FASE 13 para el recuento final y
+  la comparación nominal con FASE 00.
+- Benchmark headless de simulación: 20 repeticiones × 20.000 ticks, media del tick 0,477–0,494 ms
+  y p95 0,739–0,794 ms por repetición. Benchmark Chromium acotado (5 s warmup, 60 s): 2.076
+  frames, p50 28,4 ms, p95 36,8 ms, 0 errores de página, 22 continuaciones sin divergencia y 3/3
+  save/load. Estas medidas son observacionales y no certifican GPU ni 60 FPS.
+- Recomendación FASE 13: **CONDITIONAL GO** para continuar desarrollo funcional y gráfico. No es
+  cierre de release: siguen abiertos el playtest humano V.d, los fallos históricos de simulación,
+  el balance de campañas y la revisión visual humana. No se modificaron reglas de gameplay en la
+  auditoría. Ver `docs/execution/phase-4/wp-gameplay-stability/13-gate-decision.md`.

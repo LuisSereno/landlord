@@ -608,3 +608,23 @@ No rellenar estos huecos de forma irreversible sin una decisión explícita, un 
   noviembre no es una comparación equivalente.
 - La auditoría no ejecutó gates de balance/benchmark ni smokes de navegador. No declarar estable una
   partida prolongada o una campaña completa a partir de este baseline.
+
+## Gameplay & Runtime Stability Gate — pendientes FASE 13 (2026-12-12)
+
+- La suite integral final sigue roja: 21 fallos de simulación que coinciden nominalmente con la
+  baseline restante de FASE 00. Son excepciones abiertas para continuar desarrollo condicional y
+  bloquean declarar estabilidad completa/release. El test S0.5 ya corregido y el caso de venta con
+  colateral pasan; no confundir suite completa no verde con regresión nueva.
+- FASE 11 muestra dominancia de `delegated_balanced`, rival sin instalaciones de producción en la
+  matriz y 50/96 estados finales clasificados como inactividad económica. Requiere ajuste y nueva
+  evaluación de balance antes de afirmar competitividad.
+- FASE 12 acredita una sesión de seed 1 y un barrio hasta 24 meses, pero termina con derrota frente
+  al rival (0 ocupaciones propias vs 6 rivales en marcador). Es una señal, no una estimación general.
+- Chromium headless registra p95 de frame 36,8 ms, p95 de tarea larga 319 ms y máximo de 89,1 ms en
+  una muestra de 60 s. El entorno de medición no permite atribuirlo a rendimiento GPU; volver a
+  medir con hardware gráfico representativo antes de fijar un gate de FPS.
+- `PENDING HUMAN PLAYTEST`: revisión humana V.d y aceptación visual siguen sin ejecutarse. El
+  automatismo, capturas y benchmarks no sustituyen ese criterio.
+- No se añade ADR: FASE 13 consolida evidencia y no altera contratos de arquitectura. D-113/D-114 y
+  la regla económica de FASE 10 conservan su alcance; ver acta
+  `docs/execution/phase-4/wp-gameplay-stability/13-gate-decision.md`.

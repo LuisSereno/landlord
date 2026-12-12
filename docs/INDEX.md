@@ -85,6 +85,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - execution/phase-4/wp-gameplay-stability/12-browser-playtest.md — partida real controlada por la UI, restauración, 77 comprobaciones de interacción, soak completo y límites humanos.
 - execution/phase-4/wp-gameplay-stability/artifacts/fase12-playtest-2026-12-12/playtest.json — log estructurado de las 22 operaciones, campaña de 24 meses, errores, latencias y memoria Chromium.
 - execution/phase-4/wp-gameplay-stability/artifacts/fase12-playtest-2026-12-12/ — 22 capturas de hitos desde nueva partida hasta marcador y continuación.
+- execution/phase-4/wp-gameplay-stability/13-gate-decision.md — consolidación FASE 00–12, fallos nominales, benchmark, balance, aceptación humana y recomendación del gate.
 - execution/00-modelo-de-ejecucion.md — gobierno, calidad, gates y uso de agentes.
 - execution/01-fase-0-preparacion.md — cierre de definición y preparación del backlog.
 - execution/02-fase-1-gate-1.md — viabilidad técnica y desglose detallado.

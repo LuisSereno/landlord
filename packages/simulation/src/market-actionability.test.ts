@@ -132,26 +132,38 @@ describe("D-106 · fusión y reclasificación de residuos de mercado", () => {
     expect(parcels.map((parcel) => parcel.disposition)).toEqual(["marketable", "marketable"]);
   });
 
-  it("fusiona el residuo con el vecino compatible de mayor borde compartido y reevalúa", () => {
+  it("fusiona hasta que todos los solares resultantes sean accionables", () => {
     const residual = parcelOf("parcel_00000001", rectangle(2, 0, 3, 1), rectangle(2, 0, 3, 1));
     const minor = parcelOf("parcel_00000002", rectangle(0, 0, 2, 2), rectangle(0, 0, 2, 1));
     const major = parcelOf("parcel_00000003", rectangle(2, 1, 4, 3));
     expect(standaloneActionable(residual)).toBe(false);
     expect(multiActionable(residual, [residual, minor, major])).toBe(false);
+    expect(standaloneActionable(minor)).toBe(false);
+    expect(multiActionable(minor, [residual, minor, major])).toBe(false);
+    const border = (left: Parcel, right: Parcel) => {
+      const cells = new Set(right.cells.map((cell) => `${cell.x}:${cell.y}`));
+      return left.cells.reduce(
+        (count, cell) =>
+          count +
+          Number(cells.has(`${cell.x + 1}:${cell.y}`)) +
+          Number(cells.has(`${cell.x - 1}:${cell.y}`)) +
+          Number(cells.has(`${cell.x}:${cell.y + 1}`)) +
+          Number(cells.has(`${cell.x}:${cell.y - 1}`)),
+        0,
+      );
+    };
+    expect(border(residual, major)).toBeGreaterThan(border(residual, minor));
     const parcels = [residual, minor, major];
     const outcome = enforceMarketableActionability({
       parcels,
       fabricConfig: config,
       avenueSegmentIds: new Set(),
     });
-    expect(outcome).toEqual({ merged: 1, reclassified: 0 });
-    expect(parcels.map((parcel) => parcel.id)).toEqual([
-      parseParcelId("parcel_00000001"),
-      parseParcelId("parcel_00000002"),
-    ]);
+    expect(outcome).toEqual({ merged: 2, reclassified: 0 });
+    expect(parcels.map((parcel) => parcel.id)).toEqual([parseParcelId("parcel_00000001")]);
     const merged = parcels[0]!;
-    expect(merged.cells).toHaveLength(15);
-    expect(merged.roadFrontages[0]!.cells).toHaveLength(3);
+    expect(merged.cells).toHaveLength(19);
+    expect(merged.roadFrontages.reduce((total, frontage) => total + frontage.cells.length, 0)).toBe(5);
     expect(merged.disposition).toBe("marketable");
     expect(standaloneActionable(merged)).toBe(true);
   });

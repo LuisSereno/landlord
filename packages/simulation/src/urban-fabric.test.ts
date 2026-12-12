@@ -160,7 +160,10 @@ describe("V.d.1 flood-fill blocks", () => {
         if (!roads.has(key) && !blocked.has(key) && !publicCells.has(key)) developable.push(key);
       }
     }
-    expect([...blockCells].sort()).toEqual(developable.sort());
+    expect(
+      [...blockCells].filter((key) => !publicCells.has(key)).sort(),
+    ).toEqual(developable.sort());
+    expect([...publicCells].filter((key) => !blockCells.has(key))).toEqual([]);
     for (const block of district.blocks) {
       expect(block.defaultDevelopmentCodeId).toBe(
         DEFAULT_DEVELOPMENT_CODE_BY_ROLE[block.urbanRole],

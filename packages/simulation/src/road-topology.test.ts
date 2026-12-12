@@ -61,9 +61,14 @@ describe("WP4.15-V.c.2B authoritative road topology", () => {
           [...roads].filter((key) => generated.blockedCells.includes(key)),
           `${profileId}/${seed}`,
         ).toEqual([]);
-        expect(componentCount(parcelCells), `${profileId}/${seed} parcelas fragmentadas`).toBe(
-          generated.blocks.length,
+        const reservedCells = new Set(
+          generated.publicSpaces.flatMap((space) => space.cells.map((cell) => cellKey(cell))),
         );
+        const assignedCells = new Set([...parcelCells, ...reservedCells]);
+        expect(
+          componentCount(assignedCells),
+          `${profileId}/${seed} tejido de manzanas fragmentado`,
+        ).toBe(generated.blocks.length);
         for (const parcel of generated.parcels) {
           expect(hasRoadAccess(parcel, roads), `${profileId}/${seed}/${parcel.id}`).toBe(true);
           frontage += 1;

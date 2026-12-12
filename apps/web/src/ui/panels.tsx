@@ -17,7 +17,7 @@ import {
 } from "./asset-status";
 import { BuildCatalog } from "./build-catalog";
 import { BuildingThumbnail } from "./building-thumbnail";
-import { World3DBuildingPreview } from "../art-lab/World3DLab";
+import { World3DBuildingPreview } from "./world3d-building-preview";
 import { IllustratedCharacter } from "./illustrated-assets";
 import {
   repairBlockedReasons,

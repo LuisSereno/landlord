@@ -11,6 +11,11 @@ WebGL en Chromium headless pasan. El chunk principal aumentó de 3,055.12 a 3,23
 732.83 a 790.03 kB). No se tocó simulación. Sigue pendiente verificar la paridad de picking/cámara,
 las formas SDF y los restantes estados visuales. Ver `01-upgrade-phaser430.md`.
 
+V14.02 verificó en el preview 4.3.0 el pan, zoom anclado (error <0.34 px), selección de parcela,
+ficha del Ayuntamiento e intercambio entre distritos cívico/residencial/industrial; 55 pruebas
+focalizadas pasan. El runtime no presentó excepciones. Las capturas iniciales tomadas desde un
+servidor Vite antiguo quedan marcadas como exploratorias, no como baseline. Ver `02-camera-picking-compatibility.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

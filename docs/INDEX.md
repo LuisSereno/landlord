@@ -71,6 +71,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - execution/README.md — entrada al plan maestro ejecutable por fases.
 - [WP4.15-V.14 baseline Phaser 4.2.1](execution/phase-4/wp4-15-v14/00-baseline-phaser421.md) — mediciones de entorno, suites, benchmark de navegador y límites de la evidencia visual previa al upgrade.
 - [WP4.15-V.14 Phaser 4.3.0](execution/phase-4/wp4-15-v14/01-upgrade-phaser430.md) — actualización exacta, compatibilidad oficial y verificación del arranque.
+- [WP4.15-V.14 cámara y picking](execution/phase-4/wp4-15-v14/02-camera-picking-compatibility.md) — interacción de cámara, selección de parcela/edificio y cambio de distritos en runtime.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

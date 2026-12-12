@@ -54,6 +54,8 @@ Se inició una partida de inicio rápido y se guardaron capturas locales ignorad
 
 La captura de gameplay no cubre escenas separadas de centro cívico, industria, edificio seleccionado ni noche; tampoco queda archivado un procedimiento automatizado para esas variantes. La inspección de cuatro zooms sí es visualmente reproducible desde el mismo distrito. No se altera ni promociona ningún golden.
 
+**Nota de trazabilidad añadida en V14.02:** las capturas `v14-baseline-*` se obtuvieron contra un servidor Vite preexistente (puerto 5173) sin identidad de commit verificable. Se conservan como referencia exploratoria, pero no son una baseline certificada de `a5e87b3` ni se comparan como before/after. Las capturas válidas de Phaser 4.3 usan el preview del build fresco y están enumeradas en `02-camera-picking-compatibility.md`.
+
 ## Diagnóstico y límites
 
 No hubo cambio funcional. La baseline numérica de Phaser, suites y navegador queda medida; la evidencia visual pedida por completo no queda cerrada. La evaluación debe repetir los smokes tras actualizar sus selectores y producir las capturas de los distritos y estados restantes. La suite de simulación y lint parten con deuda ya reflejada en el gate anterior.

@@ -12,7 +12,8 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - V14.04.0 actualiza el smoke de Art Lab para reflejar los manifests presentes y cuenta texturas Blender sólo después de crearlas; `pnpm smoke:art-lab` pasa. Commit separado de la implementación World3D.
 - V14.04 implementa un laboratorio World3D optativo dentro de Art Lab. `pnpm typecheck`, `pnpm build` y `pnpm smoke:art-lab` pasan; tres aperturas/cierres y fallback sin WebGL pasan. Geometría proxy QA, no afecta gameplay. Acta: `docs/execution/phase-4/wp4-15-v14/04-world3d-lab.md`.
 - V14.05 conecta el visor optativo a edificios/equipamientos del inspector desde la proyección; Chromium confirma Ayuntamiento `building_90003003`, caja estable, lifecycle 3/3 y picking de mapa tras cerrar. Build, typecheck, lint focalizado, ambos smokes y arquitectura pasan. Captura proxy revisada; sin modelo 3D aprobado. Acta: `docs/execution/phase-4/wp4-15-v14/05-world3d-integration.md`.
-- HEAD de entrada `a5e87b3`, rama `wip/organization-headquarters`; `firebase-debug.log` preservado y fuera de commits. Siguiente: V14.06, auditoría visual integral del render 2.5D.
+- V14.06 revisa capturas reales 2.5D por distrito, estado, zoom y HUD oculto, además de goldens de campaña desarrollada. Identifica grosor de selección variable con zoom como corrección inmediata; terrenos vacantes y escala huella/sprite requieren decisiones separadas. World3D sigue siendo visor proxy QA. Acta: `docs/execution/phase-4/wp4-15-v14/06-visual-audit.md`.
+- HEAD de entrada `a5e87b3`, rama `wip/organization-headquarters`; `firebase-debug.log` preservado y fuera de commits. Siguiente: V14.07, normalizar grosor visual del contorno sin cambiar geometría ni semántica.
 
 ## Cierre FASE 13 — Gameplay & Runtime Stability Gate
 

@@ -31,6 +31,12 @@ proyección. Smoke de Chromium pasa con tres ciclos, caja 12 000 u. estable, pic
 sin errores. Es una caja proxy y no asset aprobado; sólo aparece con `?world3d=1`. Ver
 `05-world3d-integration.md`.
 
+V14.06 auditó capturas 2.5D de tres distritos, selección a cuatro zooms, estado nocturno y HUD oculto,
+contrastando campañas con edificios completados y el prototipo World3D. Las tres prioridades: grosor
+de contorno dependiente del zoom, vacíos dominantes que dependen del estado de campaña, y coherencia
+entre huella/celda y escala/pivote del sprite. Sólo el primer hallazgo pasa a implementación en V14.07;
+no se aprueba el proxy 3D ni un rediseño global de iluminación. Ver `06-visual-audit.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

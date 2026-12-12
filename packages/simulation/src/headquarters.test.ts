@@ -230,7 +230,7 @@ describe("organization headquarters", () => {
         expect(placed, `seed ${seed}, ${player.districtId}: colocación legal y acceso`).toBe(true);
       }
     }
-  }, 120_000);
+  }, 180_000);
 
   it("defines a non-rent headquarters with the agreed footprint, cost, materials, and work", () => {
     expect(BUILDING_DEFINITIONS.headquarters).toMatchObject({

@@ -361,6 +361,8 @@ describe("H1-02 · la huella física manda en la capa táctica", () => {
     enforcer.cooldownUntilTick = parseTick(0);
     /** De pie junto al ancla, sin alcanzar la huella: la orden no puede consumarse. */
     enforcer.cell = { x: parcel.anchorCell.x + 1, y: parcel.anchorCell.y };
+    enforcer.atBase = false;
+    enforcer.returningToBase = false;
     enforcer.target = { ...enforcer.cell };
     enforcer.path = [];
 
@@ -386,6 +388,8 @@ describe("H1-02 · la huella física manda en la capa táctica", () => {
       addBurningIncident(state, buildingId, 35);
       const technician = agentOf("maintenance_technician", state);
       technician.cell = cell(parcel);
+      technician.atBase = false;
+      technician.returningToBase = false;
       technician.target = { ...technician.cell };
       technician.path = [];
       technician.state = "working";

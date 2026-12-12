@@ -70,6 +70,10 @@ describe("WP2.15 tactical spike", () => {
     target.districtId = enforcer.districtId;
     enforcer.cell = { x: 20, y: 20 };
     target.cell = { x: 20, y: 21 };
+    enforcer.atBase = false;
+    enforcer.returningToBase = false;
+    target.atBase = false;
+    target.returningToBase = false;
     const order = () =>
       dispatchProductCommand(
         state,

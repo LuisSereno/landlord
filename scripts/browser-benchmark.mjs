@@ -1,10 +1,11 @@
-/* global clearInterval, navigator, performance, requestAnimationFrame, setInterval, setTimeout, window, PerformanceObserver */
+/* global clearInterval, document, navigator, performance, requestAnimationFrame, setInterval, setTimeout, window, PerformanceObserver */
 
 import { spawn } from "node:child_process";
 import { chromium, firefox } from "@playwright/test";
 
 const durationMs = Number(process.env.BROWSER_BENCHMARK_MS ?? 600_000);
 const warmupMs = Number(process.env.BROWSER_BENCHMARK_WARMUP_MS ?? 50_000);
+const world3dEnabled = process.env.BROWSER_BENCHMARK_WORLD3D === "1";
 const port = 4173;
 const externalServerUrl = process.env.BROWSER_SERVER_URL;
 const server = externalServerUrl
@@ -19,7 +20,7 @@ async function waitForServer(page) {
   for (let attempt = 0; attempt < 100; attempt += 1) {
     try {
       await page.goto(
-        `${externalServerUrl ?? `http://127.0.0.1:${port}`}?benchmark=gate1-reference-v1`,
+        `${externalServerUrl ?? `http://127.0.0.1:${port}`}?benchmark=gate1-reference-v1${world3dEnabled ? "&world3d=1" : ""}`,
         {
           waitUntil: "domcontentloaded",
           timeout: 500,
@@ -42,10 +43,43 @@ async function measure(browserName, launcher) {
   });
   const page = await browser.newPage();
   const pageErrors = [];
+  const world3dLifecycle = [];
   page.on("pageerror", (error) => pageErrors.push(String(error)));
   await waitForServer(page);
   await page.waitForFunction(() => window.__landlordBenchmark !== undefined);
   await page.evaluate(() => window.__landlordBenchmark?.ready);
+  if (world3dEnabled) {
+    const cycles = Math.max(0, Number(process.env.BROWSER_BENCHMARK_WORLD3D_CYCLES ?? 0));
+    const toggle = page.getByTestId("world3d-toggle");
+    const canvas = page.locator('[data-testid="world3d-canvas"] canvas');
+    const waitForWorld = () =>
+      page.waitForFunction(
+        () => Number(document.querySelector('[data-testid="world3d-metrics"]')?.textContent?.match(/Draw calls\s*(\d+)/)?.[1]) > 0,
+        null,
+        { timeout: 15_000 },
+      );
+    for (let cycle = 0; cycle < cycles; cycle += 1) {
+      await toggle.click();
+      await canvas.waitFor({ timeout: 15_000 });
+      await waitForWorld();
+      world3dLifecycle.push({
+        cycle: cycle + 1,
+        state: "open",
+        metrics: await page.getByTestId("world3d-metrics").innerText(),
+        heap: await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null),
+      });
+      await toggle.click();
+      await canvas.waitFor({ state: "detached", timeout: 15_000 });
+      world3dLifecycle.push({
+        cycle: cycle + 1,
+        state: "closed",
+        heap: await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null),
+      });
+    }
+    await toggle.click();
+    await canvas.waitFor({ timeout: 15_000 });
+    await waitForWorld();
+  }
   const result = await page.evaluate(
     async ({ duration, warmup }) => {
       const benchmark = window.__landlordBenchmark;
@@ -138,6 +172,7 @@ async function measure(browserName, launcher) {
         p99: percentile(frames, 0.99),
         max: frames.at(-1) ?? 0,
         worker: metrics,
+        world3dMetrics: document.querySelector('[data-testid="world3d-metrics"]')?.innerText ?? null,
         projectionLatencyP95: benchmark.getProjectionLatencyP95(),
         longTasks: longTasks.length,
         longTaskP95: percentile(longTasks, 0.95),
@@ -154,7 +189,7 @@ async function measure(browserName, launcher) {
     { duration: durationMs, warmup: warmupMs },
   );
   await browser.close();
-  console.log(JSON.stringify({ browserName, pageErrors, ...result }));
+  console.log(JSON.stringify({ browserName, world3dEnabled, world3dLifecycle, pageErrors, ...result }));
 }
 
 try {

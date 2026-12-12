@@ -16,7 +16,8 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
 - V14.07 normaliza el ancho de contornos seleccionados por zoom; comparación 1440×900 en la misma celda a cuatro escalas, helper probado, 60 tests focalizados, typecheck/build/lint focalizado y smoke World3D pasan. Sin cambio en picking o economía. Acta: `docs/execution/phase-4/wp4-15-v14/07-overlays-and-selection.md`.
 - V14.08 compara día/noche en el mapa real; entorno cambia de forma visible y caja se conserva, pero el equipamiento seleccionado en la nueva partida no muestra una fachada que permita validar luz nocturna. Golden nocturno previo no es pareja controlada. Sin cambio de render; bloqueada mejora de iluminación y se continúa fase independiente. Acta: `docs/execution/phase-4/wp4-15-v14/08-lighting-environment.md`.
 - V14.09 revisa actividad visual y compatibilidad espacial; 45 pruebas pasan y 4 se omiten. No se reproduce colisión ni discontinuidad; no se ajusta densidad de vegetación sin comparación visual controlada. Acta: `docs/execution/phase-4/wp4-15-v14/09-urban-life.md`.
-- Siguiente: V14.10, medir Phaser 4.3/World3D con varias ejecuciones y documentar las limitaciones del entorno headless.
+- V14.10 mide tres ejecuciones headless por modo: p95 mediano 40,0 ms con World3D apagado y 70,3 ms encendido; heap usado 199/212 MB. Frente a la medición única 4.2.1 (36,4 ms) el modo apagado queda +9,9 %. No se optimiza sin GPU representativa; el laboratorio sigue QA optativo. Acta: `docs/execution/phase-4/wp4-15-v14/10-render-performance.md`.
+- Siguiente: V14.11, corregir deuda global de lint por grupos de causa/regla.
 
 ## Cierre FASE 13 — Gameplay & Runtime Stability Gate
 

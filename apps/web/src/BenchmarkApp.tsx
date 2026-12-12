@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import type { ViewProjectionV3 } from "@landlord/shared";
 import type { BenchmarkSnapshot } from "@landlord/simulation";
 import { mountIsometricSpike, updateIsometricProjection } from "./isometric/mount";
+import { World3DLab } from "./art-lab/World3DLab";
 
 type BenchmarkMetrics = {
   tick: number;
@@ -52,6 +53,7 @@ declare global {
 }
 
 export function BenchmarkApp() {
+  const includeWorld3d = new URLSearchParams(window.location.search).get("world3d") === "1";
   const container = useRef<HTMLDivElement>(null);
   const game = useRef<ReturnType<typeof mountIsometricSpike> | null>(null);
   const projection = useRef<ViewProjectionV3 | null>(null);
@@ -162,6 +164,7 @@ export function BenchmarkApp() {
       <h1>Landlord · benchmark Gate 1</h1>
       <p>{status}</p>
       <div ref={container} aria-label="Fixture isométrico de benchmark Gate 1" />
+      {includeWorld3d ? <World3DLab /> : null}
     </main>
   );
 }

@@ -54,6 +54,13 @@ cambio visual porque la vegetación actual ya viste solares vacíos y elevar den
 podría tapar parcelario/selección; la auditoría de escala/pivote sigue pendiente. Ver
 `09-urban-life.md`.
 
+V14.10 repite tres veces el benchmark headless con la fixture 2.5D y con el laboratorio World3D:
+p95 medianos 40,0 ms apagado y 70,3 ms activado; heap usado 199 y 212 MB. La comparación única
+Phaser 4.2.1 fue 36,4 ms p95, por lo que Phaser 4.3 apagado queda +9,9 %. Cero errores de página,
+divergencias de continuación o fallos de save/load. Chromium sólo expone WebKit WebGL y no acredita
+GPU; no se cambia calidad/cadencia. World3D queda QA optativo y la medición para hardware objetivo
+pendiente. Ver `10-render-performance.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

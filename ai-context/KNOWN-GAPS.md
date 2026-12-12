@@ -24,9 +24,10 @@ Resuelto para Gate 1 el 2026-10-20:
 
 WP4.15-V.14 (2026-12-12): Phaser 4.3.0, comparativa SDF y los prototipos World3D optativos están
 verificados en su alcance documentado. Sigue pendiente medición comparable de rendimiento/memoria
-(V14.10), lint global (V14.11), 21 fallos históricos de simulación (V14.12), validación de captura
-en GPU representativa y aceptación humana. V14.09 no aplicó un cambio de densidad urbana porque no
-hay comparativa controlada que justifique el tradeoff de legibilidad. Ver actas V14.00–V14.09.
+(V14.10: comparativa headless lista; GPU representativa pendiente), lint global (V14.11), 21 fallos
+históricos de simulación (V14.12), aceptación humana y picking de agentes/espacios públicos/límites
+de cámara (V14.02). V14.09 no aplicó un cambio de densidad urbana porque no hay comparativa
+controlada que justifique el tradeoff de legibilidad. Ver actas V14.00–V14.10.
 
 Pathfinding sigue abierto para producto; Gate 1 sólo compromete A* cardinal determinista del benchmark. Backend permanece fuera de alcance.
 

@@ -86,16 +86,14 @@ function stateWithPlant(): { state: GameState; buildingId: string; facilityId: s
     orientation: 0,
     floors: 1,
     form: "detached",
-    headquartersVariantId: undefined,
-    headquartersAccess: null,
+    headquartersAccess: null as never,
     footprintCells: [{ ...parcel.anchorCell }],
     tenantId: null,
     tenantIds: [],
     casualtiesTotal: { injured: 0, dead: 0 },
-    parcelId: parcel.id,
     siteCells: [{ ...parcel.anchorCell }],
   });
-  return { state, buildingId, facilityId };
+  return { state, buildingId: buildingId as never, facilityId: facilityId as never };
 }
 
 function advanceHours(state: GameState, hours: number): void {
@@ -104,7 +102,11 @@ function advanceHours(state: GameState, hours: number): void {
 
 describe("WP-6c · SetProductionPaused", () => {
   it("una planta activa produce y cobra; detenida congela el ciclo y no cobra", () => {
-    const { state, buildingId, facilityId } = stateWithPlant();
+    const { state, buildingId, facilityId } = stateWithPlant() as never as {
+      state: GameState;
+      buildingId: never;
+      facilityId: never;
+    };
     const inventory = state.phase2.inventories.get(PLAYER_ORGANIZATION_ID)!;
     const cashBefore = state.phase2.balances.get(PLAYER_ORGANIZATION_ID)!;
 

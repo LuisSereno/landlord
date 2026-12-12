@@ -1,4 +1,4 @@
-/* global setTimeout, window */
+/* global setTimeout, window, document, requestAnimationFrame */
 /** Captura reproducible del control/candidata en la misma ciudad, zoom y viewport. */
 import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";

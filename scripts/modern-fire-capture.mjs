@@ -1,4 +1,4 @@
-/* global setTimeout, window */
+/* global setTimeout, window, URLSearchParams */
 /**
  * FINAL-ASSET-QA FASE 4 — demostraciones de incendio sobre arquitectura WP06.
  *

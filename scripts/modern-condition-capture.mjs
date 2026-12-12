@@ -1,4 +1,4 @@
-/* global setTimeout, window */
+/* global setTimeout, window, URLSearchParams */
 /**
  * FINAL-ASSET-QA FASE 5 — los cuatro estados de conservación sobre UNA arquitectura WP06.
  *

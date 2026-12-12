@@ -37,6 +37,12 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   La visibilidad oculta no se logró reproducir y queda abierta; no se atribuye al juego ninguna
   afirmación de throttling de fondo. Evidencia en
   [acta FASE 04](../docs/execution/phase-4/wp-gameplay-stability/04-effective-speed.md).
+- FASE 05 muestra en el HUD la velocidad solicitada y, sólo con desviación sostenida ≥15 %, la
+  tasa observada sobre métricas cada 20 ticks. Órdenes presentan «en cola» hasta `RequestSucceeded`
+  con tick o `RequestFailed`; Chromium comprobó pausa, reanudación, rechazo, guardado/restauración y
+  arranque limpio tras reload. La tasa es una observación temporal de sesión, no estado persistente.
+  Pruebas focalizadas: 20/20 PASS. Evidencia y límites en
+  [acta FASE 05](../docs/execution/phase-4/wp-gameplay-stability/05-runtime-feedback.md).
 
 ## Movimiento ambiental del mapa (2026-12-11)
 

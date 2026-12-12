@@ -43,6 +43,7 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp-gameplay-stability/02-browser-observability.md](phase-4/wp-gameplay-stability/02-browser-observability.md) | FASE 02: instrumentación de partida real y muestreo 1×/4×/8× (2026-12-12) |
 | Acta | [phase-4/wp-gameplay-stability/03-worker-backpressure.md](phase-4/wp-gameplay-stability/03-worker-backpressure.md) | FASE 03: coalescencia acotada, preservación de respuestas y cancelación al destruir el cliente (2026-12-12) |
 | Acta | [phase-4/wp-gameplay-stability/04-effective-speed.md](phase-4/wp-gameplay-stability/04-effective-speed.md) | FASE 04: velocidad efectiva, equivalencia de ticks y demora del scheduler (2026-12-12) |
+| Acta | [phase-4/wp-gameplay-stability/05-runtime-feedback.md](phase-4/wp-gameplay-stability/05-runtime-feedback.md) | FASE 05: velocidad observada y feedback de comandos en ejecución/pausa (2026-12-12) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

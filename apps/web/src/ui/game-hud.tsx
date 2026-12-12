@@ -31,6 +31,50 @@ export function nextSimulationSpeed(speed: SimulationSpeed): SimulationSpeed {
   return SIMULATION_SPEEDS[(SIMULATION_SPEEDS.indexOf(speed) + 1) % SIMULATION_SPEEDS.length]!;
 }
 
+export function effectiveSpeedFeedback(requestedSpeed: SimulationSpeed, effectiveSpeed: number | null) {
+  if (
+    effectiveSpeed === null ||
+    !Number.isFinite(effectiveSpeed) ||
+    Math.abs(effectiveSpeed - requestedSpeed) / requestedSpeed < 0.15
+  )
+    return null;
+  return `Solicitada ${requestedSpeed}× · efectiva ${effectiveSpeed.toFixed(1)}×`;
+}
+
+export function SimulationSpeedControl({
+  speed,
+  effectiveSpeed,
+  onChange,
+  disabled,
+}: {
+  speed: SimulationSpeed;
+  effectiveSpeed: number | null;
+  onChange: (speed: SimulationSpeed) => void;
+  disabled?: boolean;
+}) {
+  const nextSpeed = nextSimulationSpeed(speed);
+  const feedback = effectiveSpeedFeedback(speed, effectiveSpeed);
+  return (
+    <>
+      <button
+        aria-label={`Velocidad solicitada ${speed}×. Pulsar para cambiar a ${nextSpeed}×`}
+        className="speed-button"
+        disabled={disabled}
+        onClick={() => onChange(nextSpeed)}
+        title="Cambiar velocidad de simulación"
+        type="button"
+      >
+        » {speed}×
+      </button>
+      {feedback ? (
+        <span aria-live="polite" className="speed-effective-status" role="status">
+          {feedback}
+        </span>
+      ) : null}
+    </>
+  );
+}
+
 /**
  * V.d-UX · HUD superior compacto (spec §5.2). Sólo estado de consulta frecuente y accesos
  * globales; el detalle vive en el panel contextual o en los hubs. El mapa ocupa el resto.
@@ -218,16 +262,12 @@ export function GameHud({
           >
             <UiIcon name={runState === "running" ? "pause" : "play"} size={16} />
           </button>
-          <button
-            aria-label={`Avance rápido: ${speed}×. Pulsar para cambiar a ${nextSimulationSpeed(speed)}×`}
-            className="speed-button"
+          <SimulationSpeedControl
+            effectiveSpeed={session.effectiveSpeed}
+            onChange={(nextSpeed) => void session.changeSpeed(nextSpeed)}
+            speed={speed}
             disabled={!session.client}
-            onClick={() => void session.changeSpeed(nextSimulationSpeed(speed))}
-            title="Cambiar velocidad de simulación"
-            type="button"
-          >
-            » {speed}×
-          </button>
+          />
           <button
             aria-expanded={notificationsOpen}
             aria-label={`Notificaciones${unread > 0 ? `: ${unread} sin leer` : ""}`}
@@ -295,7 +335,7 @@ export function GameHud({
         </div>
       </header>
       {message ? (
-        <p className="status-strip" role="status">
+        <p aria-live="polite" className="status-strip" role="status">
           {message}
         </p>
       ) : null}

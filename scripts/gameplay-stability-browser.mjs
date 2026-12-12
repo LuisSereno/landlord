@@ -69,6 +69,7 @@ const summary = {
     "projection construction duration inside SimulationWorkerRuntime (not exported by protocol)",
     "exact structured-clone transfer time (browser does not expose it)",
   ],
+  feedbackChecks: [],
   runs: [],
   pageErrors: [],
   failure: null,
@@ -130,6 +131,19 @@ async function startConfiguredGame(page) {
   });
   const parcel = await page.evaluate(() => window.__landlordUiTest.marketableParcelCell());
   if (!parcel) throw new Error("El escenario no encontró parcela comprable con la seed indicada.");
+  await selectParcel(page, parcel);
+  await page.getByRole("button", { name: "Comprar parcela" }).click();
+  await page.getByRole("button", { name: /Velocidad solicitada 1×/ }).waitFor();
+  await page
+    .locator(".status-strip")
+    .getByText(/Aceptado en el tick \d+: Parcela comprada/)
+    .waitFor({ timeout: 15_000 })
+    .catch(async () => {
+      throw new Error(`Compra sin confirmación esperada: ${(await page.locator(".status-strip").innerText().catch(() => "sin status")).slice(0, 400)}`);
+    });
+}
+
+async function selectParcel(page, parcel) {
   await page.evaluate((cell) => window.__landlordCameraTest.centerOnCell(cell), parcel);
   const point = await page.evaluate(
     (cell) => window.__landlordCameraTest.getCellScreenPoint(cell),
@@ -150,8 +164,39 @@ async function startConfiguredGame(page) {
   if (point.x < 0 || point.y < 0 || point.x > bounds.width || point.y > bounds.height)
     throw new Error("La parcela comprable quedó fuera del viewport de gameplay.");
   await page.mouse.click(bounds.x + point.x * bounds.scaleX, bounds.y + point.y * bounds.scaleY);
+}
+
+async function runFeedbackChecks(page) {
+  const checks = [];
+  await page.getByRole("button", { name: "Guardar local" }).click();
+  await page.locator(".status-strip").getByText("Partida guardada en este navegador").waitFor();
+  checks.push("manual-save-confirmed");
+
+  await page.getByRole("button", { name: "Pausar simulación" }).click();
+  await page.getByRole("button", { name: "Continuar simulación" }).waitFor();
+  const parcel = await page.evaluate(() => window.__landlordUiTest.marketableParcelCell());
+  if (!parcel) throw new Error("No hay una segunda parcela comprable para probar la cola pausada.");
+  await selectParcel(page, parcel);
   await page.getByRole("button", { name: "Comprar parcela" }).click();
-  await page.getByText(/Parcela comprada/).waitFor({ timeout: 15_000 });
+  const queuedStatus = page.locator(".status-strip");
+  await queuedStatus.getByText(/En cola:.*reanudar/).waitFor();
+  if ((await queuedStatus.innerText()).includes("Aceptado en el tick"))
+    throw new Error("La orden pausada se anunció como aceptada antes de ejecutarse.");
+  checks.push("paused-command-shown-in-queue");
+  const buyAgain = page.getByRole("button", { name: "Comprar parcela" });
+  if (await buyAgain.isVisible()) await buyAgain.click();
+  await page.getByRole("button", { name: "Continuar simulación" }).click();
+  await page.locator(".status-strip").getByText(/Rechazado:/).waitFor({ timeout: 15_000 });
+  checks.push("resume-resolves-duplicate-as-rejected");
+
+  await page.getByRole("button", { name: "Restaurar" }).click();
+  await page.locator(".status-strip").getByText("Guardado manual restaurado.").waitFor();
+  checks.push("manual-load-confirmed");
+
+  await page.reload({ waitUntil: "domcontentloaded" });
+  await startConfiguredGame(page);
+  checks.push("fresh-session-reinitialized");
+  return checks;
 }
 
 async function setSpeed(page, speed) {
@@ -159,13 +204,13 @@ async function setSpeed(page, speed) {
   const supportedSpeeds = [1, 2, 4, 8, 16];
   const readCurrentSpeed = async () => {
     const label = await button.getAttribute("aria-label");
-    return Number(label?.match(/Avance rápido: (\d+)×/)?.[1]);
+    return Number(label?.match(/Velocidad solicitada (\d+)×/)?.[1]);
   };
   let current = await readCurrentSpeed();
   for (let steps = 0; current !== speed && steps < supportedSpeeds.length; steps += 1) {
     const next = supportedSpeeds[(supportedSpeeds.indexOf(current) + 1) % supportedSpeeds.length];
     await button.click();
-    await page.getByRole("button", { name: new RegExp(`Avance rápido: ${next}×`) }).waitFor();
+    await page.getByRole("button", { name: new RegExp(`Velocidad solicitada ${next}×`) }).waitFor();
     current = await readCurrentSpeed();
   }
   if (current !== speed) throw new Error(`No se pudo seleccionar la velocidad ${speed}×.`);
@@ -287,6 +332,10 @@ async function runSpeed(browser, browserCdp, speed) {
   try {
     await waitForServer(page);
     await startConfiguredGame(page);
+    if (process.env.STABILITY_FEEDBACK_QA === "1") {
+      const feedbackChecks = await runFeedbackChecks(page);
+      summary.feedbackChecks = feedbackChecks;
+    }
     await setSpeed(page, speed);
     await page.waitForTimeout(warmupMs);
     let backgroundPage = null;

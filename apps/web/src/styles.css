@@ -1354,6 +1354,13 @@ button:disabled {
   min-height: 1em;
 }
 
+.speed-effective-status {
+  color: var(--ux-warn);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .game-body {
   position: relative;
   flex: 1;

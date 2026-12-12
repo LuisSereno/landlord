@@ -53,6 +53,7 @@ export type GameSession = {
   economy: NonNullable<ViewProjectionV3["economy"]> | undefined;
   runState: "paused" | "running";
   speed: 1 | 2 | 4 | 8 | 16;
+  effectiveSpeed: number | null;
   message: string;
   diagnostics: DiagnosticEntry[];
   latestMetrics: SimulationMetrics | null;
@@ -76,8 +77,29 @@ function responseMessage(response: WorkerResponse, success: string): string {
  * siguiente tick, así que el jugador necesita saber YA que su orden quedó en cola y no perdida.
  */
 export function commandFeedbackMessage(runState: "paused" | "running", success: string): string {
-  if (runState === "running") return success;
-  return `${success} En cola: se aplicará al reanudar la simulación.`;
+  if (runState === "running") return `En cola: ${success}. Se resolverá en el siguiente tick.`;
+  return `En cola: ${success}. Se aplicará al reanudar la simulación.`;
+}
+
+export function commandResultMessage(
+  outcome:
+    | { type: "RequestFailed"; message: string }
+    | { type: "RequestSucceeded"; acceptedAtTick: number }
+    | { type: "RequestUnconfirmed" },
+  success: string,
+): string {
+  if (outcome.type === "RequestFailed") return `Rechazado: ${outcome.message}`;
+  if (outcome.type === "RequestSucceeded")
+    return `Aceptado en el tick ${outcome.acceptedAtTick}: ${success}`;
+  return "Sin confirmar: el motor no devolvió un resultado de ejecución.";
+}
+
+function commandOutcome(response: WorkerResponse) {
+  if (response.type === "RequestFailed")
+    return { type: response.type, message: response.payload.message } as const;
+  if (response.type === "RequestSucceeded")
+    return { type: response.type, acceptedAtTick: response.payload.acceptedAtTick } as const;
+  return { type: "RequestUnconfirmed" } as const;
 }
 
 export function useGameSession(): GameSession {
@@ -86,9 +108,12 @@ export function useGameSession(): GameSession {
   const [client, setClient] = useState<SimulationWorkerClient | null>(null);
   const [runState, setRunState] = useState<"paused" | "running">("paused");
   const [speed, setSpeed] = useState<1 | 2 | 4 | 8 | 16>(1);
+  const [effectiveSpeed, setEffectiveSpeed] = useState<number | null>(null);
   const [message, setMessage] = useState("");
   const [diagnostics, setDiagnostics] = useState<DiagnosticEntry[]>([]);
   const [latestMetrics, setLatestMetrics] = useState<SimulationMetrics | null>(null);
+  const effectiveSpeedSamples = useRef<{ tick: number; at: number }[]>([]);
+  const effectiveSpeedUpdatedAt = useRef(0);
   const clientRef = useRef<SimulationWorkerClient | null>(null);
   const diagnosticId = useRef(1);
   const autosavedMonth = useRef<number | null>(null);
@@ -97,6 +122,31 @@ export function useGameSession(): GameSession {
   useEffect(() => {
     runStateRef.current = runState;
   }, [runState]);
+
+  useEffect(() => {
+    if (runState !== "running" || !latestMetrics) {
+      effectiveSpeedSamples.current = [];
+      effectiveSpeedUpdatedAt.current = 0;
+      setEffectiveSpeed(null);
+      return;
+    }
+    const now = performance.now();
+    const samples = effectiveSpeedSamples.current;
+    const previous = samples.at(-1);
+    if (previous && latestMetrics.tick <= previous.tick) samples.length = 0;
+    samples.push({ tick: latestMetrics.tick, at: now });
+    while (samples.length > 2 && now - samples[0]!.at > 5000) samples.shift();
+    const first = samples[0];
+    if (first && now - first.at >= 2500) {
+      const observedTicksPerSecond = (latestMetrics.tick - first.tick) / ((now - first.at) / 1000);
+      if (now - effectiveSpeedUpdatedAt.current >= 1000) {
+        effectiveSpeedUpdatedAt.current = now;
+        setEffectiveSpeed(observedTicksPerSecond / 20);
+      }
+    } else {
+      setEffectiveSpeed(null);
+    }
+  }, [latestMetrics, runState, speed]);
 
   const recordDiagnostic = useCallback((diagnostic: ClientDiagnostic) => {
     if (diagnostic.kind === "commandAccepted") void playFeedback("accepted");
@@ -182,6 +232,9 @@ export function useGameSession(): GameSession {
     }) => {
       if (!clientRef.current) return;
       try {
+        effectiveSpeedSamples.current = [];
+        setEffectiveSpeed(null);
+        setLatestMetrics(null);
         const response = await clientRef.current.initialize(config.seed, {
           cityProfileId: config.cityProfileId,
           initialCash: config.initialCash,
@@ -199,6 +252,7 @@ export function useGameSession(): GameSession {
             run.type === "RequestFailed" ? run.payload.message : "No se pudo iniciar el reloj",
           );
         autosavedMonth.current = null;
+        runStateRef.current = "running";
         setRunState("running");
         setStarted(true);
         setMessage("");
@@ -212,6 +266,9 @@ export function useGameSession(): GameSession {
   const loadInitialSnapshot = useCallback(async (snapshot: SnapshotV3) => {
     if (!clientRef.current) return;
     try {
+      effectiveSpeedSamples.current = [];
+      setEffectiveSpeed(null);
+      setLatestMetrics(null);
       const validated = parseSnapshotV3(snapshot);
       const response = await clientRef.current.loadSnapshot(validated);
       if (response.type !== "RequestSucceeded")
@@ -226,6 +283,7 @@ export function useGameSession(): GameSession {
           run.type === "RequestFailed" ? run.payload.message : "No se pudo iniciar el reloj",
         );
       autosavedMonth.current = null;
+      runStateRef.current = "running";
       setRunState("running");
       setStarted(true);
       setMessage("");
@@ -288,11 +346,12 @@ export function useGameSession(): GameSession {
   }, [currentGameDay, currentGameHour, currentGameMonth]);
 
   const send = useCallback(async (action: () => Promise<WorkerResponse>, success: string) => {
-    // Feedback inmediato aunque el reloj esté parado: la confirmación real llegará al reanudar.
-    if (runStateRef.current === "paused") setMessage(commandFeedbackMessage("paused", success));
     try {
-      const response = await action();
-      setMessage(responseMessage(response, success));
+      const responsePromise = action();
+      // La orden ya salió hacia el Worker; la respuesta sólo llegará al ejecutarla en un tick.
+      setMessage(commandFeedbackMessage(runStateRef.current, success));
+      const response = await responsePromise;
+      setMessage(commandResultMessage(commandOutcome(response), success));
       return response;
     } catch (error) {
       setMessage(error instanceof Error ? error.message : "No se pudo enviar la acción");
@@ -304,8 +363,10 @@ export function useGameSession(): GameSession {
     async (cell: { x: number; y: number }) => {
       const districtId = projection?.economy?.district.id;
       if (!cell || !clientRef.current || !districtId) return;
-      const response = await clientRef.current.placeTestStructure(cell, districtId);
-      setMessage(responseMessage(response, "Comando enviado; esperando el tick efectivo."));
+      const responsePromise = clientRef.current.placeTestStructure(cell, districtId);
+      setMessage(commandFeedbackMessage(runStateRef.current, "colocar estructura"));
+      const response = await responsePromise;
+      setMessage(commandResultMessage(commandOutcome(response), "estructura colocada"));
     },
     [projection?.economy?.district.id],
   );
@@ -322,6 +383,7 @@ export function useGameSession(): GameSession {
     const response = await clientRef.current.setRunState(next, speed);
     if (response.type === "RequestFailed") setMessage(response.payload.message);
     else {
+      runStateRef.current = next;
       setRunState(next);
       setMessage(next === "running" ? "Simulación ejecutándose" : "Simulación pausada");
     }
@@ -329,10 +391,13 @@ export function useGameSession(): GameSession {
 
   const changeSpeed = useCallback(
     async (nextSpeed: 1 | 2 | 4 | 8 | 16) => {
-      setSpeed(nextSpeed);
-      if (!clientRef.current || runState !== "running") return;
+      if (!clientRef.current || runState !== "running") {
+        setSpeed(nextSpeed);
+        return;
+      }
       const response = await clientRef.current.setRunState("running", nextSpeed);
-      setMessage(responseMessage(response, `Velocidad ajustada a ${nextSpeed}×.`));
+      if (response.type === "RequestSucceeded") setSpeed(nextSpeed);
+      setMessage(responseMessage(response, `Velocidad solicitada ${nextSpeed}×.`));
     },
     [runState],
   );
@@ -366,10 +431,14 @@ export function useGameSession(): GameSession {
         setMessage("No hay un guardado manual en este navegador");
         return;
       }
+      effectiveSpeedSamples.current = [];
+      setEffectiveSpeed(null);
+      setLatestMetrics(null);
       const response = await clientRef.current.loadSnapshot(snapshot);
       setMessage(responseMessage(response, "Guardado manual restaurado."));
       if (response.type === "RequestSucceeded") {
         await clientRef.current.setRunState("running", speed);
+        runStateRef.current = "running";
         setRunState("running");
       }
     } catch (error) {
@@ -387,6 +456,7 @@ export function useGameSession(): GameSession {
     economy,
     runState,
     speed,
+    effectiveSpeed,
     message,
     diagnostics,
     latestMetrics,

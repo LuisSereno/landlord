@@ -7,6 +7,7 @@ import {
   parsePersonId,
   parseSnapshotV3,
   parseTick,
+  type SnapshotV3,
 } from "@landlord/shared";
 import { dispatchProductCommand } from "./commands";
 import { GAME_HOUR_TICKS, PLAYER_ORGANIZATION_ID } from "./game-data";
@@ -34,48 +35,55 @@ function command(
   } as never;
 }
 
-describe("alpha fixture producer", () => {
-  it("regenerates the fixture from the current simulation producer", () => {
-    const previous = JSON.parse(readFileSync(fixturePath, "utf8")) as {
-      seed: number;
-      world: { city: { generation: { profileId: string } } };
-    };
-    const state = createInitialState(previous.seed, {
-      cityProfileId: parseCityProfileId(previous.world.city.generation.profileId),
-    });
-    const parcel = [...state.phase2.parcels.values()].find(
-      (entry) => entry.disposition === "marketable" && entry.ownerOrganizationId === null,
-    );
-    expect(parcel).toBeDefined();
-    const buyResult = dispatchProductCommand(
-      state,
-      command("alpha-fixture-buy", "BuyParcel", { parcelId: parcel!.id }),
-    );
-    expect(buyResult.accepted).toBe(true);
-    const constructionResult = dispatchProductCommand(
-      state,
-      command("alpha-fixture-build", "StartConstruction", {
-        parcelIds: [parcel!.id],
-        buildingType: "courtyard_home",
-      }),
-    );
-    expect(constructionResult.accepted).toBe(true);
-    const site = [...state.phase2.constructionSites.values()][0];
-    expect(site).toBeDefined();
-    const crewResult = dispatchProductCommand(
-      state,
-      command("alpha-fixture-crew", "AllocateCrew", {
-        constructionSiteId: site!.id,
-        crewCapacity: 1,
-      }),
-    );
-    expect(crewResult.accepted).toBe(true);
-    site!.progress = site!.workRequired;
-    state.clock = { ...state.clock, tick: parseTick(GAME_HOUR_TICKS) };
-    advanceProductSystems(state);
-    for (let tick = 0; tick < targetTick; tick += 1) advanceProductSystems(state);
+/**
+ * Construye el snapshot del smoke del navegador con el productor actual. NO escribe: el golden
+ * versionado sólo se regenera con `pnpm game:fixture:update` (ALPHA_FIXTURE_UPDATE=1).
+ */
+function buildAlphaSnapshot(): SnapshotV3 {
+  const previous = JSON.parse(readFileSync(fixturePath, "utf8")) as {
+    seed: number;
+    world: { city: { generation: { profileId: string } } };
+  };
+  const state = createInitialState(previous.seed, {
+    cityProfileId: parseCityProfileId(previous.world.city.generation.profileId),
+  });
+  const parcel = [...state.phase2.parcels.values()].find(
+    (entry) => entry.disposition === "marketable" && entry.ownerOrganizationId === null,
+  );
+  expect(parcel).toBeDefined();
+  const buyResult = dispatchProductCommand(
+    state,
+    command("alpha-fixture-buy", "BuyParcel", { parcelId: parcel!.id }),
+  );
+  expect(buyResult.accepted).toBe(true);
+  const constructionResult = dispatchProductCommand(
+    state,
+    command("alpha-fixture-build", "StartConstruction", {
+      parcelIds: [parcel!.id],
+      buildingType: "courtyard_home",
+    }),
+  );
+  expect(constructionResult.accepted).toBe(true);
+  const site = [...state.phase2.constructionSites.values()][0];
+  expect(site).toBeDefined();
+  const crewResult = dispatchProductCommand(
+    state,
+    command("alpha-fixture-crew", "AllocateCrew", {
+      constructionSiteId: site!.id,
+      crewCapacity: 1,
+    }),
+  );
+  expect(crewResult.accepted).toBe(true);
+  site!.progress = site!.workRequired;
+  state.clock = { ...state.clock, tick: parseTick(GAME_HOUR_TICKS) };
+  advanceProductSystems(state);
+  for (let tick = 0; tick < targetTick; tick += 1) advanceProductSystems(state);
+  return serializeSnapshot(state);
+}
 
-    const snapshot = serializeSnapshot(state);
+describe("alpha fixture producer", () => {
+  it("produces a fixture with the current simulation producer and validates its invariants", () => {
+    const snapshot = buildAlphaSnapshot();
     const parsed = parseSnapshotV3(snapshot);
     if (!parsed.phase2 || !parsed.phase2.contracts)
       throw new Error("Generated alpha fixture has no phase2 state");
@@ -85,6 +93,22 @@ describe("alpha fixture producer", () => {
     expect(openContracts.length).toBeGreaterThan(0);
     expect(parsed.phase2.buildings.every((building) => building.parcelIds.length > 0)).toBe(true);
     expect(parsed.phase2.constructionSites.every((site) => site.parcelIds.length > 0)).toBe(true);
-    writeFileSync(fixturePath, `${JSON.stringify(snapshot, null, 2)}\n`);
+  });
+
+  /**
+   * Regresión del playtest del 2026-12-11: este test reescribía el golden en cada ejecución y
+   * rompía `game-setup.test.ts` por orden de ejecución (el golden es a la vez artefacto histórico).
+   * Ahora el golden sólo se toca con la regeneración deliberada (`pnpm game:fixture:update`).
+   */
+  it("never touches the versioned golden unless ALPHA_FIXTURE_UPDATE=1 is set", () => {
+    const before = readFileSync(fixturePath, "utf8");
+    const snapshot = buildAlphaSnapshot();
+    const regenerated = `${JSON.stringify(snapshot, null, 2)}\n`;
+    if (process.env.ALPHA_FIXTURE_UPDATE === "1") {
+      writeFileSync(fixturePath, regenerated);
+      expect(readFileSync(fixturePath, "utf8")).toBe(regenerated);
+      return;
+    }
+    expect(readFileSync(fixturePath, "utf8")).toBe(before);
   });
 });

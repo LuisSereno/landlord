@@ -16,11 +16,17 @@ const profiles = [
 ] as const;
 
 describe("configured game start", () => {
+  /**
+   * Compatibilidad hacia atrás con guardados antiguos: el input es un artefacto histórico v5
+   * CONGELADO (`scripts/fixtures/compat/v5-city.snapshot.json`). No se regenera nunca; el golden
+   * vivo del smoke (`alpha-phase4.snapshot.json`) sí puede regenerarse con `pnpm game:fixture:update`
+   * y por eso ya no comparten fichero.
+   */
   it("restores a saved v5 city without regenerating its public parcels", () => {
     const old = parseSnapshotV3(
       JSON.parse(
         readFileSync(
-          new URL("../../../scripts/fixtures/alpha-phase4.snapshot.json", import.meta.url),
+          new URL("../../../scripts/fixtures/compat/v5-city.snapshot.json", import.meta.url),
           "utf8",
         ),
       ),

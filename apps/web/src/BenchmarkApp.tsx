@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import type { ViewProjectionV3 } from "@landlord/shared";
 import type { BenchmarkSnapshot } from "@landlord/simulation";
 import { mountIsometricSpike, updateIsometricProjection } from "./isometric/mount";
-import { World3DLab } from "./art-lab/World3DLab";
+
+const World3DLab = lazy(() =>
+  import("./art-lab/World3DLab").then((module) => ({ default: module.World3DLab })),
+);
 
 type BenchmarkMetrics = {
   tick: number;
@@ -164,7 +167,11 @@ export function BenchmarkApp() {
       <h1>Landlord · benchmark Gate 1</h1>
       <p>{status}</p>
       <div ref={container} aria-label="Fixture isométrico de benchmark Gate 1" />
-      {includeWorld3d ? <World3DLab /> : null}
+      {includeWorld3d ? (
+        <Suspense fallback={null}>
+          <World3DLab />
+        </Suspense>
+      ) : null}
     </main>
   );
 }

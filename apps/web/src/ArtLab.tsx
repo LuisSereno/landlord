@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import {
   BUILDING_ASSET_STATES,
   type BuildingAssetState,
@@ -12,7 +12,10 @@ import blenderBundle from "./generated/runtime-assets-blender.json";
 import { animationFrameFor, framesPerDirection } from "./isometric/building-sprites";
 import { mountDenseAssetScene } from "./isometric/DenseAssetScene";
 import { FxLabPanel } from "./fx-lab/FxLabPanel";
-import { World3DLab } from "./art-lab/World3DLab";
+
+const World3DLab = lazy(() =>
+  import("./art-lab/World3DLab").then((module) => ({ default: module.World3DLab })),
+);
 
 const ASSETS = parseRuntimeAssetManifest(runtimeAssets);
 const BLENDER = parseRuntimeAssetManifest(blenderBundle);
@@ -372,7 +375,11 @@ export function ArtLab() {
 
       {fxLabEnabled && <FxLabPanel />}
 
-      {world3dEnabled && <World3DLab />}
+      {world3dEnabled && (
+        <Suspense fallback={null}>
+          <World3DLab />
+        </Suspense>
+      )}
 
       <RuntimeAssetQa />
 

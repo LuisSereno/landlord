@@ -69,6 +69,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 
 ## Ejecución
 - execution/README.md — entrada al plan maestro ejecutable por fases.
+- [WP4.15-V.14 baseline Phaser 4.2.1](execution/phase-4/wp4-15-v14/00-baseline-phaser421.md) — mediciones de entorno, suites, benchmark de navegador y límites de la evidencia visual previa al upgrade.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

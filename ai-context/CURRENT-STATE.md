@@ -2,6 +2,12 @@
 
 Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
+## WP4.15-V.14 — Phaser/World3D
+
+- V14.00 baseline en `docs/execution/phase-4/wp4-15-v14/00-baseline-phaser421.md`: typecheck/build/web pasan; simulación 670/21/21, lint 63/20. Bench headless Chromium 60 s: frame p95 36,4 ms; no certifica GPU.
+- Los smokes Art Lab/core-loop y el golden de Art Lab fallan por discrepancias de UI/captura anteriores al upgrade; la evidencia de gameplay cubre cuatro zooms, pero falta separar distritos y noche. No hubo cambios funcionales en V14.00.
+- HEAD de entrada `a5e87b3`, rama `wip/organization-headquarters`; `firebase-debug.log` preservado y fuera de commits. Siguiente: V14.01, actualizar sólo Phaser a 4.3.0 y verificar compatibilidad.
+
 ## Cierre FASE 13 — Gameplay & Runtime Stability Gate
 
 - Recomendación: **CONDITIONAL GO** para seguir desarrollo funcional/gráfico; no para release ni

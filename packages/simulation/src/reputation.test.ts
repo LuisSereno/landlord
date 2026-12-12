@@ -475,9 +475,12 @@ describe("WP4.11-H atribución de víctimas y exploit bancario", () => {
       }).accepted,
     ).toBe(true);
     /** Se planta al enforcer junto a la parcela: la caminata ya la valida el spike de WP2.15. */
+    enforcer.districtId = state.phase2.buildings.get(buildingId)!.districtId;
     enforcer.cell = { x: parcel.x, y: parcel.y + 1 };
     enforcer.target = { ...parcel };
     enforcer.path = [];
+    enforcer.atBase = false;
+    enforcer.returningToBase = false;
     state.phase2.crime.policePressure = policePressure;
     for (let tick = 0; tick < 60; tick += 1) advanceProductSystems(state);
     const incident = [...state.phase2.incidents.values()].find(

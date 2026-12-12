@@ -42,6 +42,12 @@ Chromium, la misma parcela/celda capturada a 0,5×/1×/2×/2,5× antes/después 
 constante; 60 tests focalizados, typecheck, build y smoke World3D pasan. No se modifican geometría,
 semántica ni colores. Ver `07-overlays-and-selection.md`.
 
+V14.08 compara día/noche del mapa 2.5D (luminancia mediana del recorte 86,39→33,34; 97,57 % de
+píxeles cambian >5/255) sin errores y con caja estable. No se modifica iluminación: la captura de
+partida nueva no incluye sprite de fachada junto al equipamiento seleccionado; el golden nocturno
+previo no comparte cámara/build para comparación. Bloqueada una mejora nueva hasta obtener pareja
+controlada del mismo edificio. Ver `08-lighting-environment.md`.
+
 ## Repositorio
 - Inicializado.
 - Documentación de producto: sí.

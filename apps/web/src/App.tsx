@@ -751,6 +751,8 @@ export function App() {
       runPortfolioRoutine: () => void runPortfolioRoutine(),
       proposePolicy: (policyId) =>
         run(() => client!.proposePolicy(policyId), "Propuesta municipal registrada."),
+      releaseCrew: (crewId) =>
+        run(() => client!.releaseCrew(crewId), "Cuadrilla liberada; la obra conserva su avance."),
       lobbyPolicy: (policyId, influence) =>
         run(() => client!.lobbyPolicy(policyId, influence), "Propuesta apoyada con influencia."),
       withdrawPolicy: (policyId) =>

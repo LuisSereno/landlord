@@ -349,6 +349,16 @@ export class SimulationWorkerClient {
     });
   }
 
+  public releaseCrew(crewId: string) {
+    return this.submitProductCommand({
+      commandId: this.nextCommandId(),
+      issuedByPersonId: parsePersonId("person_00000001"),
+      actingAsOrganizationId: parseOrganizationId("org_00000001"),
+      type: "ReleaseCrew",
+      payload: { crewId: parseCrewId(crewId) },
+    });
+  }
+
   public assignMaintenance(buildingId: string) {
     return this.submitProductCommand({
       commandId: this.nextCommandId(),

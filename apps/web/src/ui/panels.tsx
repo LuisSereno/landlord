@@ -1514,6 +1514,18 @@ function ConstructionPanel({
                 <li key={crewId}>
                   <UiIcon name="crew" size={14} /> {crewDisplayName(crewId)} ·{" "}
                   {crewRosterSummary(context, site, crewId)}
+                  {owned ? (
+                    <>
+                      {" "}
+                      <button
+                        className="text-action"
+                        onClick={() => actions.releaseCrew(crewId)}
+                        type="button"
+                      >
+                        Liberar
+                      </button>
+                    </>
+                  ) : null}
                 </li>
               ))}
             </ul>

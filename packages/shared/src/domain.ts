@@ -1657,6 +1657,10 @@ export type AssignCrewToWorkOrder = DomainCommandBase & {
   type: "AssignCrewToWorkOrder";
   payload: { crewId: CrewId; workOrderId: ConstructionSiteId };
 };
+export type ReleaseCrew = DomainCommandBase & {
+  type: "ReleaseCrew";
+  payload: { crewId: CrewId };
+};
 export type AssignMaintenance = DomainCommandBase & {
   type: "AssignMaintenance";
   payload: { buildingId: BuildingId };
@@ -1745,6 +1749,7 @@ export type ProductCommand =
   | AllocateCrew
   | RepairBuilding
   | AssignCrewToWorkOrder
+  | ReleaseCrew
   | AssignMaintenance
   | OrderEnforcerAction
   | ClearRuin
@@ -1830,6 +1835,7 @@ export const repairBuildingSchema = commandSchema(
   "RepairBuilding",
   z.object({ buildingId: buildingIdSchema }),
 );
+export const releaseCrewSchema = commandSchema("ReleaseCrew", z.object({ crewId: crewIdSchema }));
 export const assignCrewToWorkOrderSchema = commandSchema(
   "AssignCrewToWorkOrder",
   z.object({ crewId: crewIdSchema, workOrderId: constructionSiteIdSchema }),
@@ -1952,6 +1958,7 @@ export const productCommandSchema = z.discriminatedUnion("type", [
   buyMaterialsSchema,
   investInProductionSchema,
   allocateCrewSchema,
+  releaseCrewSchema,
   repairBuildingSchema,
   assignCrewToWorkOrderSchema,
   assignMaintenanceSchema,

@@ -67,6 +67,7 @@ const errorMessages: Record<ErrorCode, string> = {
   BUILDING_CONDITION_FULL: "El edificio no necesita reparación.",
   CRIME_COOLDOWN: "La ruta ilegal todavía está en periodo de enfriamiento.",
   CREW_NOT_FOUND: "La cuadrilla indicada no existe.",
+  CREW_NOT_ASSIGNED: "La cuadrilla no está asignada a ninguna obra.",
   AGENT_NOT_FOUND: "El agente indicado no existe.",
   INVALID_AGENT_ACTION: "La orden operativa no es válida para ese objetivo.",
   RUIN_REQUIRED: "La operación requiere una ruina.",

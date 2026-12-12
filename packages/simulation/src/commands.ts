@@ -1176,6 +1176,38 @@ export function dispatchProductCommand(
       workOrderId: site.id,
     });
   }
+  if (command.type === "ReleaseCrew") {
+    const crew = state.phase2.crews.get(command.payload.crewId);
+    if (!crew) return { accepted: false, code: "CREW_NOT_FOUND" };
+    if (crew.organizationId !== command.actingAsOrganizationId)
+      return { accepted: false, code: "ACTOR_NOT_AUTHORIZED" };
+    const site = [...state.phase2.constructionSites.values()].find((entry) =>
+      entry.assignedCrewIds.includes(crew.id),
+    );
+    if (!site) return { accepted: false, code: "CREW_NOT_ASSIGNED" };
+    if (site.ownerOrganizationId !== command.actingAsOrganizationId)
+      return { accepted: false, code: "ACTOR_NOT_AUTHORIZED" };
+    /**
+     * Liberar no cancela: el progreso de la obra se conserva y sólo se desasigna esta cuadrilla.
+     * Es el inverso de AssignCrewToWorkOrder y deja a sus agentes sin tarea, como hace el reasignado.
+     */
+    for (const agentId of [crew.supervisorAgentId, ...crew.workerAgentIds]) {
+      const member = state.agents.get(agentId);
+      if (member?.task?.kind === "work_order" && member.task.workOrderId === site.id) {
+        member.task = null;
+        member.path = [];
+        if (member.state !== "dead" && member.state !== "injured") member.state = "idle";
+      }
+    }
+    site.assignedCrewIds = site.assignedCrewIds.filter((id) => id !== crew.id);
+    rememberProcessed(state, command.commandId);
+    return productEvent(state, command.commandId, "CrewReleased", {
+      crewId: crew.id,
+      workOrderId: site.id,
+      preservedProgress: site.progress,
+    });
+  }
+
   if (command.type === "AssignMaintenance") {
     const building = state.phase2.buildings.get(command.payload.buildingId);
     if (!building) return { accepted: false, code: "BUILDING_NOT_FOUND" };

@@ -103,7 +103,6 @@ export class DenseAssetScene extends Phaser.Scene {
         width: image.width,
         height: image.height,
       });
-      blenderTextures += 1;
     }
     for (const source of sources) {
       if (this.textures.exists(source.key)) continue;
@@ -119,6 +118,7 @@ export class DenseAssetScene extends Phaser.Scene {
       if (!texture) continue;
       texture.context.drawImage(element, 0, 0, source.width, source.height);
       texture.refresh();
+      if (source.key.startsWith("blender-")) blenderTextures += 1;
     }
     window.__artLabBlenderTextures = blenderTextures;
     this.spawnSprites();

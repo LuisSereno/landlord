@@ -23,11 +23,11 @@
 | `pnpm --filter @landlord/simulation test` | FAIL: 670 PASS, 21 FAIL, 21 omitidos; mismo recuento nominal que FASE 13 |
 | `pnpm lint` | FAIL: 63 errores en 20 archivos |
 | `pnpm benchmark:browser` con 60 s de medición y 5 s warmup | PASS de ejecución en Chromium y Firefox; métricas abajo |
-| `pnpm smoke:art-lab` | FAIL: el smoke espera 15 tarjetas de edificio; el catálogo visible actual contiene 18 |
+| `pnpm smoke:art-lab` | FAIL en baseline: esperaba 15 tarjetas; el catálogo contiene 17. Reconciliado en la microcorrección V14.04.0; smoke actual pasa |
 | `pnpm art:visual` | FAIL: captura 1440×3130 frente a golden 1440×7828; diff 37.49 %, 1,689,823 píxeles. No se actualizó golden |
 | `pnpm smoke:vd-core-loop` | FAIL: timeout esperando el control antiguo `Ciudad 9 distritos` |
 
-Los tres smokes fallidos indican contratos de automatización que no coinciden con la UI actual; no se atribuyen a Phaser 4.2.1 ni se corrigieron en esta fase. El recuento 18 procede de las tarjetas `data-building` visibles en la captura actual.
+El smoke de Art Lab falló por recuentos fijos antiguos en building/character catalogs, comparación de estados y texturas Blender. V14.04.0 corrigió esas expectativas para derivarlas de los manifests y midió las texturas realmente cargadas. El smoke actual pasa. Las discrepancias del golden de Art Lab y `smoke:vd-core-loop` siguen abiertas; no se atribuyen a Phaser 4.2.1.
 
 ## Benchmark de navegador
 

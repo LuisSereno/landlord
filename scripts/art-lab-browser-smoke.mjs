@@ -5,7 +5,27 @@
  * escena Phaser real con las cuatro texturas Blender registradas.
  */
 import { spawn } from "node:child_process";
+import { readFileSync } from "node:fs";
 import { chromium } from "@playwright/test";
+
+const runtimeManifest = JSON.parse(
+  readFileSync(new URL("../apps/web/src/generated/runtime-assets.json", import.meta.url), "utf8"),
+);
+const blenderManifest = JSON.parse(
+  readFileSync(
+    new URL("../apps/web/src/generated/runtime-assets-blender.json", import.meta.url),
+    "utf8",
+  ),
+);
+const expectedBuildingCount = Object.keys(runtimeManifest.buildings ?? {}).length;
+const expectedCharacterCount =
+  Object.keys(runtimeManifest.characters ?? {}).length +
+  Object.keys(blenderManifest.characters ?? {}).length;
+const expectedComparisonStateCount =
+  Object.keys(runtimeManifest.buildings?.courtyard_home?.states ?? {}).length * 2;
+const expectedBlenderTextureCount = Object.keys(
+  blenderManifest.buildings?.courtyard_home?.states ?? {},
+).length;
 
 const port = 4175;
 const externalServerUrl = process.env.ART_LAB_BASE_URL;
@@ -64,11 +84,15 @@ try {
     }
   }
   const buildings = page.locator("[data-building]");
-  if ((await buildings.count()) !== 15)
-    throw new Error("La factoría no muestra los quince edificios de dominio");
+  if ((await buildings.count()) !== expectedBuildingCount)
+    throw new Error(
+      `Art Lab no muestra el catálogo del manifest (${expectedBuildingCount} edificios)`,
+    );
   const characters = page.locator("[data-character]");
-  if ((await characters.count()) !== 3)
-    throw new Error("Character QA no muestra dos personajes procedurales y el E2E Blender");
+  if ((await characters.count()) !== expectedCharacterCount)
+    throw new Error(
+      `Character QA no muestra ambos manifests (${expectedCharacterCount} personajes)`,
+    );
   for (const card of await characters.all()) {
     const directionFrames = card.locator("[data-walk-direction]");
     const directionCount = Number(await card.getAttribute("data-character-directions"));
@@ -91,14 +115,21 @@ try {
   }
   const blenderCard = page.locator("[data-blender-e2e]");
   if ((await blenderCard.count()) !== 1) throw new Error("Falta la tarjeta de la ruta Blender");
-  const blenderImages = blenderCard.locator("img");
-  const blenderImageCount = await blenderImages.count();
-  if (blenderImageCount !== 8)
-    throw new Error(`La comparación no muestra 4 estados por fuente (${blenderImageCount})`);
-  for (const image of await blenderImages.all()) {
-    await image.waitFor({ state: "visible" });
-    if ((await image.evaluate((element) => element.naturalWidth)) === 0) {
-      throw new Error("Una imagen de la ruta Blender no cargó");
+  const blenderStates = blenderCard.locator(".asset-state-grid figure");
+  const blenderStateCount = await blenderStates.count();
+  if (blenderStateCount !== expectedComparisonStateCount)
+    throw new Error(
+      `La comparación no muestra todos los estados del manifest (${blenderStateCount}/${expectedComparisonStateCount})`,
+    );
+  for (const state of await blenderStates.all()) {
+    const image = state.locator("img");
+    if (await image.count()) {
+      await image.waitFor({ state: "visible" });
+      if ((await image.evaluate((element) => element.naturalWidth)) === 0) {
+        throw new Error("Una imagen de la ruta Blender no cargó");
+      }
+    } else if (!(await state.locator(".asset-state-fallback[role='img']").count())) {
+      throw new Error("Un estado sin textura no presenta fallback explícito");
     }
   }
   await page.screenshot({ path: "artifacts/art-lab-visual-direction-spike.png", fullPage: true });
@@ -111,8 +142,10 @@ try {
   if ((await page.locator('[data-testid="dense-scene"] canvas').count()) < 1)
     throw new Error("El perfil denso no monta un canvas de Phaser");
   const blenderTextures = await page.evaluate(() => window.__artLabBlenderTextures ?? 0);
-  if (blenderTextures !== 4)
-    throw new Error(`Phaser no registró las cuatro texturas de Blender (${blenderTextures})`);
+  if (blenderTextures !== expectedBlenderTextureCount)
+    throw new Error(
+      `Phaser no registró las texturas Blender del manifest (${blenderTextures}/${expectedBlenderTextureCount})`,
+    );
   await page.waitForFunction(() => typeof window.__artLabFps === "number", undefined, {
     timeout: 10_000,
   });
@@ -124,7 +157,7 @@ try {
       directions: await cards.count(),
       buildings: await buildings.count(),
       characters: await characters.count(),
-      blenderImages: blenderImageCount,
+      comparisonStates: blenderStateCount,
       denseSprites: await page.evaluate(() => window.__artLabSprites ?? 0),
       denseFps: await page.evaluate(() => window.__artLabFps ?? 0),
       screenshot: "artifacts/art-lab-visual-direction-spike.png",

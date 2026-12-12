@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
 import { resolveStyleMood } from "./style-mood.mjs";
 
 const repoRoot = new URL("../../", import.meta.url);

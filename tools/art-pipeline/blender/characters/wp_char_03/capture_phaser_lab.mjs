@@ -1,3 +1,4 @@
+/* global window, performance, requestAnimationFrame */
 import { chromium } from "@playwright/test";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, writeFile } from "node:fs/promises";

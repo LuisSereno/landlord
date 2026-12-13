@@ -1,5 +1,7 @@
 import {
   forwardRef,
+  lazy,
+  Suspense,
   useCallback,
   useEffect,
   useImperativeHandle,
@@ -33,6 +35,7 @@ import { BenchmarkApp } from "./BenchmarkApp";
 import { ArtLab } from "./ArtLab";
 import { VisualSlice } from "./VisualSlice";
 import { VisualCatalog } from "./VisualCatalog";
+import type { PilotEntityPick } from "./world3d/World3DDistrictScene";
 import { CityMinimap } from "./CityView";
 import { useGameSession } from "./session/use-game-session";
 import { StartMenu } from "./ui/start-menu";
@@ -87,6 +90,10 @@ import {
 } from "./ui/placement";
 
 const PLAYER = "org_00000001";
+const World3DDistrictPilot = lazy(async () => {
+  const module = await import("./world3d/World3DDistrictPilot");
+  return { default: module.World3DDistrictPilot };
+});
 
 export function RootApp() {
   if (window.location.pathname === "/art-lab") return <ArtLab />;
@@ -142,6 +149,11 @@ export function App() {
   // La vista normal es el punto de partida: las capas semánticas son una decisión explícita
   // del jugador y no deben convertir el mapa base en un plano catastral.
   const [overlay, setOverlay] = useState<MapOverlay>("none");
+  const [viewMode, setViewMode] = useState<"2.5d" | "world3d">("2.5d");
+  const [pilotDistrict, setPilotDistrict] = useState<{ cityId: string; districtId: string } | null>(
+    null,
+  );
+  const [viewFallbackMessage, setViewFallbackMessage] = useState<string | null>(null);
   /**
    * V.d-7C · colocación interactiva. Estado de React y nada más: las candidatas las enumera el motor
    * por petición de sólo lectura, y si el jugador cancela no se ha enviado ningún comando.
@@ -176,6 +188,32 @@ export function App() {
     () => (projection && qaRoads ? applyQaRoadOverride(projection, qaRoads) : projection),
     [projection, qaRoads],
   );
+  const renderedCityId = renderedProjection?.city.id;
+  const observedDistrictId = renderedProjection?.observedDistrictId;
+
+  useEffect(() => {
+    if (!renderedCityId || !observedDistrictId) return;
+    setPilotDistrict((current) =>
+      !current || current.cityId !== renderedCityId
+        ? { cityId: renderedCityId, districtId: observedDistrictId }
+        : current,
+    );
+  }, [observedDistrictId, renderedCityId]);
+
+  useEffect(() => {
+    if (
+      viewMode === "world3d" &&
+      pilotDistrict &&
+      (pilotDistrict.cityId !== renderedProjection?.city.id ||
+        pilotDistrict.districtId !== renderedProjection?.observedDistrictId)
+    )
+      setViewMode("2.5d");
+  }, [
+    pilotDistrict,
+    renderedProjection?.city.id,
+    renderedProjection?.observedDistrictId,
+    viewMode,
+  ]);
 
   useEffect(() => {
     applyVisualMood(visualMood);
@@ -488,6 +526,9 @@ export function App() {
         })) ?? [],
       /** Sondas observacionales de V.d-7C: leen la proyección, no deciden nada por el jugador. */
       cash: () => economy?.cash ?? null,
+      tick: () => projection?.tick ?? null,
+      projectionJson: () => (projection ? JSON.stringify(projection) : null),
+      selectedTarget: () => selectionTarget,
       constructionSiteCount: () =>
         economy?.constructionSites.filter((site) => site.ownerOrganizationId === PLAYER).length ??
         0,
@@ -606,7 +647,7 @@ export function App() {
     return () => {
       delete window.__landlordUiTest;
     };
-  }, [economy, pendingSite, projection]);
+  }, [economy, pendingSite, projection, selectionTarget]);
 
   /** Escape cierra en jerarquía: ayuda → notificaciones → debug → hub/panel. */
   useEffect(() => {
@@ -886,6 +927,7 @@ export function App() {
 
   const selectObservedDistrict = useCallback(
     (districtId: string) => {
+      setViewMode("2.5d");
       void session.selectDistrict(districtId);
       /** Las candidatas de colocación pertenecen al distrito que se estaba observando. */
       cancelPlacement();
@@ -963,6 +1005,34 @@ export function App() {
         }
       : null;
 
+  const pilotAvailable =
+    renderedProjection !== null &&
+    pilotDistrict?.cityId === renderedProjection.city.id &&
+    pilotDistrict.districtId === renderedProjection.observedDistrictId;
+  const selectedEntityId = selectionTarget
+    ? selectionTarget.kind === "building"
+      ? selectionTarget.buildingId
+      : selectionTarget.kind === "construction"
+        ? selectionTarget.siteId
+        : selectionTarget.kind === "parcel"
+          ? selectionTarget.parcelId
+          : null
+    : null;
+  const onWorld3DPick = useCallback((target: PilotEntityPick) => {
+    setSelectionTarget(
+      target.kind === "building"
+        ? { kind: "building", buildingId: target.id }
+        : target.kind === "construction"
+          ? { kind: "construction", siteId: target.id }
+          : { kind: "parcel", parcelId: target.id },
+    );
+    setHub(null);
+  }, []);
+  const handleWorld3DUnavailable = useCallback(() => {
+    setViewMode("2.5d");
+    setViewFallbackMessage("World3D no está disponible; se conserva la partida en la vista 2.5D.");
+  }, []);
+
   if (!session.started) return <StartMenu session={session} />;
 
   return (
@@ -996,47 +1066,88 @@ export function App() {
         }}
       />
       <div className="game-body">
-        <MapViewport
-          onCellPicked={onCellPicked}
-          onEntityPicked={(target) => {
-            setSelectionTarget(
-              target.kind === "building"
-                ? { kind: "building", buildingId: target.id }
-                : { kind: "construction", siteId: target.id },
-            );
-            setHub(null);
-          }}
-          onIndicator={(target) => {
-            setSelectionTarget(
-              target.buildingId
-                ? { kind: "building", buildingId: target.buildingId }
-                : { kind: "parcel", parcelId: target.parcelId },
-            );
-            /**
-             * V.d-UX.S · el badge pide la sección pertinente del panel. El token monotónico hace
-             * que un segundo click sobre el mismo edificio vuelva a aplicarse aunque la sección
-             * no cambie: sin él el efecto del panel no se re-dispararía.
-             */
-            if (target.section) {
-              sectionToken.current += 1;
-              setSectionRequest({ section: target.section, token: sectionToken.current });
+        <div className="view-mode-controls" role="group" aria-label="Vista del barrio">
+          <span>Vista</span>
+          <button
+            type="button"
+            aria-pressed={viewMode === "2.5d"}
+            onClick={() => {
+              setViewFallbackMessage(null);
+              setViewMode("2.5d");
+            }}
+          >
+            2.5D
+          </button>
+          <button
+            type="button"
+            aria-pressed={viewMode === "world3d"}
+            disabled={!pilotAvailable}
+            title={
+              pilotAvailable
+                ? "Vista experimental del barrio piloto"
+                : "Vista disponible en el barrio piloto de esta sesión"
             }
-          }}
-          onPlacementPick={(candidateId) =>
-            setPendingPlacement((current) =>
-              current && !placementSubmitting
-                ? selectPlacementCandidate(current, candidateId)
-                : current,
-            )
-          }
-          visualMood={visualMood}
-          visualDirection={visualDirection}
-          overlay={overlay}
-          projection={renderedProjection}
-          runState={session.runState}
-          speed={session.speed}
-          ref={mapRef}
-        />
+            onClick={() => {
+              setViewFallbackMessage(null);
+              setViewMode("world3d");
+            }}
+          >
+            3D experimental
+          </button>
+          {viewFallbackMessage ? <span role="status">{viewFallbackMessage}</span> : null}
+        </div>
+        {viewMode === "world3d" && pilotAvailable && renderedProjection ? (
+          <Suspense fallback={<p role="status">Cargando vista World3D experimental…</p>}>
+            <World3DDistrictPilot
+              projection={renderedProjection}
+              selectedEntityId={selectedEntityId}
+              onPick={onWorld3DPick}
+              onUnavailable={handleWorld3DUnavailable}
+            />
+          </Suspense>
+        ) : (
+          <MapViewport
+            onCellPicked={onCellPicked}
+            onEntityPicked={(target) => {
+              setSelectionTarget(
+                target.kind === "building"
+                  ? { kind: "building", buildingId: target.id }
+                  : { kind: "construction", siteId: target.id },
+              );
+              setHub(null);
+            }}
+            onIndicator={(target) => {
+              setSelectionTarget(
+                target.buildingId
+                  ? { kind: "building", buildingId: target.buildingId }
+                  : { kind: "parcel", parcelId: target.parcelId },
+              );
+              /**
+               * V.d-UX.S · el badge pide la sección pertinente del panel. El token monotónico hace
+               * que un segundo click sobre el mismo edificio vuelva a aplicarse aunque la sección
+               * no cambie: sin él el efecto del panel no se re-dispararía.
+               */
+              if (target.section) {
+                sectionToken.current += 1;
+                setSectionRequest({ section: target.section, token: sectionToken.current });
+              }
+            }}
+            onPlacementPick={(candidateId) =>
+              setPendingPlacement((current) =>
+                current && !placementSubmitting
+                  ? selectPlacementCandidate(current, candidateId)
+                  : current,
+              )
+            }
+            visualMood={visualMood}
+            visualDirection={visualDirection}
+            overlay={overlay}
+            projection={renderedProjection}
+            runState={session.runState}
+            speed={session.speed}
+            ref={mapRef}
+          />
+        )}
         {renderedProjection ? (
           <CityMinimap
             districts={renderedProjection.city.districts}
@@ -1163,6 +1274,9 @@ declare global {
         crewCapacity: number;
       }>;
       cash: () => number | null;
+      tick: () => number | null;
+      projectionJson: () => string | null;
+      selectedTarget: () => SpatialSelection | null;
       constructionSiteCount: () => number;
       assemblyCandidateCell: () => GridCell | null;
       ownedSiteProgress: () => {

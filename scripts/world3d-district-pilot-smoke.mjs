@@ -191,8 +191,8 @@ try {
     throw new Error("La vista piloto no se habilitó para el barrio observado");
 
   const switchTo3d = async () => {
-    const start = Date.now();
     await recordTransition(page, "before-3d", transitionSamples.length);
+    const start = Date.now();
     await view3d.click();
     await page
       .locator("[data-testid='world3d-district-canvas'] canvas")
@@ -343,8 +343,8 @@ try {
         { cause: error },
       );
     }
-    start = Date.now();
     await recordTransition(page, "before-2.5d", cycle + 1);
+    start = Date.now();
     await button25d.click();
     await page.locator(".map-canvas canvas").waitFor({ timeout: 15_000 });
     switchTimesMs.push(Date.now() - start);

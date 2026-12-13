@@ -11,6 +11,7 @@ const evidenceRoot = resolve(
 );
 const referenceDurationMs = Number(process.env.V16_RENDER_REFERENCE_MS ?? 1_800_000);
 const alternatingDurationMs = Number(process.env.V16_RENDER_ALTERNATING_MS ?? 3_600_000);
+const world3dDurationMs = Number(process.env.V17_RENDER_WORLD3D_MS ?? 0);
 const toggleIntervalMs = Number(process.env.V16_RENDER_TOGGLE_INTERVAL_MS ?? 30_000);
 const sampleIntervalMs = Number(process.env.V16_RENDER_SAMPLE_INTERVAL_MS ?? 60_000);
 const startedAt = new Date().toISOString();
@@ -259,7 +260,7 @@ async function saveRestore(page) {
   };
 }
 
-async function runSession({ name, durationMs, alternating }) {
+async function runSession({ name, durationMs, alternating, continuousWorld3d = false }) {
   const browserServer = await chromium.launchServer({
     headless: false,
     args: ["--js-flags=--expose-gc"],
@@ -284,18 +285,32 @@ async function runSession({ name, durationMs, alternating }) {
     await page.getByRole("button", { name: "Pausar simulación" }).waitFor({ timeout: 10_000 });
     await setSpeed(page, 1);
     await page.evaluate(() => window.__v16RenderSoak?.setView("2.5d"));
-    await page.screenshot({ path: resolve(evidenceRoot, `${name}-start-2-5d.png`) });
+    if (continuousWorld3d) await switchView(page, "world3d");
+    await page.screenshot({
+      path: resolve(evidenceRoot, `${name}-start-${continuousWorld3d ? "world3d" : "2-5d"}.png`),
+    });
     const cityScale = await page.locator(".city-minimap-count").innerText();
     const pilotDistrictName = await page.locator(".city-minimap-current span").innerText();
-    let webgl = null;
+    let webgl = continuousWorld3d
+      ? await page.evaluate(() => {
+          const canvas = document.querySelector("[data-testid='world3d-district-canvas'] canvas");
+          const gl = canvas?.getContext("webgl2") ?? canvas?.getContext("webgl");
+          if (!gl) return null;
+          const extension = gl.getExtension("WEBGL_debug_renderer_info");
+          return {
+            renderer: gl.getParameter(gl.RENDERER),
+            unmaskedRenderer: extension ? gl.getParameter(extension.UNMASKED_RENDERER_WEBGL) : null,
+          };
+        })
+      : null;
 
     const started = Date.now();
     let nextSample = sampleIntervalMs;
     let nextSwitch = alternating ? toggleIntervalMs : Number.POSITIVE_INFINITY;
-    let nextDistrictChange = sampleIntervalMs * 10;
-    let saveAt = Math.floor(durationMs / 2);
+    let nextDistrictChange = continuousWorld3d ? Number.POSITIVE_INFINITY : sampleIntervalMs * 10;
+    let saveAt = continuousWorld3d ? Number.POSITIVE_INFINITY : Math.floor(durationMs / 2);
     let nextSpeedChange = alternating ? Math.floor(durationMs / 2) : Number.POSITIVE_INFINITY;
-    let currentView = "2.5d";
+    let currentView = continuousWorld3d ? "world3d" : "2.5d";
     let currentSpeed = 1;
     while (Date.now() - started < durationMs) {
       const elapsed = Date.now() - started;
@@ -382,7 +397,11 @@ async function runSession({ name, durationMs, alternating }) {
       viewport: { width: 1280, height: 900, deviceScaleFactor: 1 },
       browser: await page.evaluate(() => navigator.userAgent),
       webgl,
-      mode: alternating ? "alternating 2.5D / World3D pilot" : "2.5D reference",
+      mode: continuousWorld3d
+        ? "World3D pilot continuous"
+        : alternating
+          ? "alternating 2.5D / World3D pilot"
+          : "2.5D reference",
       cityScale,
       pilotDistrictName,
       toggleIntervalMs: alternating ? toggleIntervalMs : null,
@@ -422,20 +441,32 @@ async function runSession({ name, durationMs, alternating }) {
 
 try {
   const results = [];
-  results.push(
-    await runSession({
-      name: "reference-30m",
-      durationMs: referenceDurationMs,
-      alternating: false,
-    }),
-  );
-  results.push(
-    await runSession({
-      name: "alternating-60m",
-      durationMs: alternatingDurationMs,
-      alternating: true,
-    }),
-  );
+  if (process.env.V17_RENDER_ONLY_WORLD3D !== "1") {
+    results.push(
+      await runSession({
+        name: "reference-30m",
+        durationMs: referenceDurationMs,
+        alternating: false,
+      }),
+    );
+    results.push(
+      await runSession({
+        name: "alternating-60m",
+        durationMs: alternatingDurationMs,
+        alternating: true,
+      }),
+    );
+  }
+  if (world3dDurationMs > 0) {
+    results.push(
+      await runSession({
+        name: "world3d-continuous",
+        durationMs: world3dDurationMs,
+        alternating: false,
+        continuousWorld3d: true,
+      }),
+    );
+  }
   writeFileSync(
     resolve(evidenceRoot, "soak-summary.json"),
     `${JSON.stringify({ startedAt, results: results.map(({ session, durationRequestedMs, durationObservedMs, switches, pageErrors, failedRequests }) => ({ session, durationRequestedMs, durationObservedMs, switches, pageErrors: pageErrors.length, failedRequests: failedRequests.length })) }, null, 2)}\n`,

@@ -423,7 +423,11 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
 - `tick-conservation.test.ts`: R0 confirma un único archivo/una prueba fallida por diez digests
   deterministas. R1 atribuye dos diferencias no económicas al estado `moving` de regreso a sede
   (D-110, primer commit `54c1b0e`) y el cambio posterior de los diez a la generación v6 (`5a4fb40`);
-  además se localizan resultados rivales económicos en `ed9e3d7`. No se cambian goldens sin revisión.
+  además se localizan resultados rivales económicos en `ed9e3d7`. R2 halló que los 4.300 u. cabían
+  en caja y reserva, pero no había cuadrilla rival en el distrito: las obras no podían avanzar. El
+  controlador ahora sólo inicia mejoras con cuadrilla local libre y la asigna al site; 2 pruebas
+  focales y typecheck pasan. Los diez digests aún difieren; rebaseline no aprobado.
+  No se cambian goldens sin revisión.
   V15.2 sigue **BLOCKED**; véase el acta [02R](../docs/execution/phase-4/wp4-15-v15/02r-digest-reconciliation.md).
 - Los cuatro PNG sobre presupuesto, benchmark en GPU física, playtest y aceptación humana continúan
   pendientes. No se habilita la línea de doble renderizador hasta cerrar sus precondiciones.

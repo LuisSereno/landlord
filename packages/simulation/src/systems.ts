@@ -10,6 +10,7 @@ import {
   type Agent,
   type BuildingId,
   type BuildingType,
+  type DistrictId,
   type IncidentRecord,
 } from "@landlord/shared";
 import { credit, debit, dispatchProductCommand } from "./commands";
@@ -1381,6 +1382,31 @@ function rivalAction(state: GameState): void {
       state.phase2.rivalAi.memory.defaultCount * 500,
   );
   const canSpend = (amount: number) => balance >= amount + liquidityReserve;
+  const availableCrewForDistrict = (districtId: DistrictId) =>
+    [...state.phase2.crews.values()].find((crew) => {
+      if (
+        crew.organizationId !== RIVAL_ORGANIZATION_ID ||
+        [...state.phase2.constructionSites.values()].some((site) =>
+          site.assignedCrewIds.includes(crew.id),
+        )
+      )
+        return false;
+      const members = [crew.supervisorAgentId, ...crew.workerAgentIds].map((id) =>
+        state.agents.get(id),
+      );
+      const supervisor = members[0];
+      return (
+        supervisor !== undefined &&
+        supervisor.state !== "dead" &&
+        supervisor.state !== "injured" &&
+        members
+          .slice(1)
+          .some((member) => member && member.state !== "dead" && member.state !== "injured") &&
+        members.every(
+          (member) => member !== undefined && member.districtId === districtId && !member.travel,
+        )
+      );
+    });
   const ownedCode = ownedParcel ? developmentCodeById(ownedParcel.developmentCodeId) : undefined;
   const buildingType: BuildingType = ownedCode?.allowedUses.includes("industrial")
     ? "workshop"
@@ -1567,6 +1593,7 @@ function rivalAction(state: GameState): void {
         building.ownerOrganizationId === RIVAL_ORGANIZATION_ID &&
         building.productionFacilityId &&
         !building.upgraded &&
+        availableCrewForDistrict(building.districtId) !== undefined &&
         ![...state.phase2.constructionSites.values()].some(
           (site) => site.upgradeBuildingId === building.id,
         ),
@@ -1909,21 +1936,21 @@ function rivalAction(state: GameState): void {
         payload: { loanId: offeredLoan.id },
       });
   }
-  if (result.accepted && selected.command.type === "StartConstruction") {
-    const parcelIds = (selected.command as import("@landlord/shared").StartConstruction).payload
-      .parcelIds;
+  if (
+    result.accepted &&
+    (selected.command.type === "StartConstruction" || selected.command.type === "UpgradeBuilding")
+  ) {
+    const constructionCommand = selected.command;
     const site = [...state.phase2.constructionSites.values()].find(
       (entry) =>
         entry.ownerOrganizationId === RIVAL_ORGANIZATION_ID &&
-        parcelIds.every((parcelId) => entry.parcelIds.includes(parcelId)),
+        (constructionCommand.type === "StartConstruction"
+          ? constructionCommand.payload.parcelIds.every((parcelId) =>
+              entry.parcelIds.includes(parcelId),
+            )
+          : entry.upgradeBuildingId === constructionCommand.payload.buildingId),
     );
-    const crew = [...state.phase2.crews.values()].find(
-      (entry) =>
-        entry.organizationId === RIVAL_ORGANIZATION_ID &&
-        ![...state.phase2.constructionSites.values()].some((work) =>
-          work.assignedCrewIds.includes(entry.id),
-        ),
-    );
+    const crew = site ? availableCrewForDistrict(site.districtId) : undefined;
     if (site && crew)
       dispatchProductCommand(state, {
         ...base,

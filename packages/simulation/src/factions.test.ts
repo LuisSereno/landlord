@@ -499,7 +499,12 @@ describe("WP4.10 campañas headless", () => {
   });
 
   it("una ciudad grande corta sus propios bucles en vez de insistir", () => {
-    const city = createScaledCity(7, { parcelCount: 50, incidentCount: 12 });
+    const rivalDistrictId = createInitialState(7).organizationBases.get(RIVAL)!.districtId;
+    const city = createScaledCity(7, {
+      parcelCount: 50,
+      incidentCount: 12,
+      districtId: rivalDistrictId,
+    });
     for (let tick = 0; tick < 2 * GAME_MONTH_TICKS; tick += 1) advanceProductSystems(city);
 
     // Ninguna acción se golpea contra el mismo muro más de lo que permite la supresión.
@@ -518,6 +523,51 @@ describe("WP4.10 campañas headless", () => {
     // Dos promotoras con decenas de parcelas en la misma trama no pueden seguir sin tocarse.
     expect(Object.keys(city.phase2.factions.stanceByPairId).length).toBeGreaterThan(0);
     expect(stanceFor(city, RIVAL, PLAYER)).toBeLessThan(0);
+  });
+
+  it("asigna una cuadrilla a cada mejora de producción que inicia el rival", () => {
+    const rivalDistrictId = createInitialState(7).organizationBases.get(RIVAL)!.districtId;
+    const city = createScaledCity(7, {
+      parcelCount: 50,
+      incidentCount: 0,
+      districtId: rivalDistrictId,
+    });
+    for (let tick = 0; tick < 1_300; tick += 1) advanceProductSystems(city);
+
+    const upgradeSites = [...city.phase2.constructionSites.values()].filter(
+      (site) => site.ownerOrganizationId === RIVAL && site.upgradeBuildingId !== null,
+    );
+    expect(upgradeSites.length).toBeGreaterThan(0);
+    expect(upgradeSites.every((site) => site.assignedCrewIds.length > 0)).toBe(true);
+  });
+
+  it("no inicia mejoras donde el rival no tiene cuadrilla local", () => {
+    const city = createScaledCity(7, { parcelCount: 50, incidentCount: 12 });
+    const rivalCrewDistricts = new Set(
+      [...city.phase2.crews.values()]
+        .filter((crew) => crew.organizationId === RIVAL)
+        .map((crew) => city.agents.get(crew.supervisorAgentId)?.districtId),
+    );
+    const rivalFactories = [...city.phase2.buildings.values()].filter(
+      (building) => building.ownerOrganizationId === RIVAL && building.productionFacilityId,
+    );
+    expect(rivalFactories.length).toBeGreaterThan(0);
+    expect(rivalFactories.every((building) => !rivalCrewDistricts.has(building.districtId))).toBe(
+      true,
+    );
+    for (let tick = 0; tick < 3_000; tick += 1) advanceProductSystems(city);
+
+    expect(
+      [...city.phase2.constructionSites.values()].some(
+        (site) => site.ownerOrganizationId === RIVAL && site.upgradeBuildingId !== null,
+      ),
+    ).toBe(false);
+    expect(
+      city.phase2.transactions.some(
+        (transaction) =>
+          transaction.organizationId === RIVAL && transaction.cause === "building_upgrade",
+      ),
+    ).toBe(false);
   });
 
   it("el roster de acciones rivales sólo usa acciones con familia conocida", () => {

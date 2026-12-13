@@ -42,7 +42,11 @@ Resolver la atribución de los diez digests con un control histórico válido an
 El control histórico y la atribución ya se completaron: `f7f628e` pasa; el primer fallo aparece en
 `54c1b0e` por el estado `moving` de agentes que regresan a su sede (dos digests, sin cambio
 económico). `5a4fb40` cambia a generación v6 y desplaza los diez hashes. La comparación también
-localizó cambios económicos posteriores en las compras de solares y las mejoras rivales. No se
-actualizaron los valores esperados: falta revisión explícita de los resultados de gameplay y del
-rebaseline. R0 suite completa: 1 archivo/1 prueba fallida por los diez digests. V15.2 sigue
+localizó cambios económicos posteriores en las compras de solares y las mejoras rivales. R2
+verifica que las dos mejoras rivales (4.300 u.) respetan propiedad, caja, reserva e inventario, pero
+quedaban sin cuadrilla ni capacidad mejorada al tick 3000. Se corrigió la selección para exigir una
+cuadrilla local libre y asignarla al site; pasan dos pruebas focales nuevas y typecheck. La prueba
+focal vuelve a fallar en los diez digests (expectativas intactas), con nuevos valores post-fix
+registrados en 02R. No se actualizaron los valores esperados; falta revisión explícita del rebaseline.
+R0 suite completa: 1 archivo/1 prueba fallida por los diez digests. V15.2 sigue
 **BLOCKED**; V15.5/V15.6 no se ejecutaron. Detalle y evidencia: [02R reconciliación](02r-digest-reconciliation.md).

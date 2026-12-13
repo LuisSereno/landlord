@@ -8,11 +8,13 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
   (81/81, 507/511, 694/715). La corrida completa de simulación tardó 655,77 s según Vitest.
 - V16.1A confirma `TransferCrew` en dominio. V16.1B rechaza cuadrillas asignadas, en tarea o
   regresando a sede. V16.1C integra comando Worker, proyección de destino/ETA privada a la organización
-  propia y controles de traslado en Cartera; queda pendiente la E2E de nueve distritos V16.1D.
+  propia y controles de traslado en Cartera. V16.1D pasa en Playwright: inicio de nueve distritos,
+  save/load en tránsito, llegada, compra, obra, asignación y progreso conservado; V16.2 queda pendiente.
 - Actas: [V16.0 baseline](../docs/execution/phase-4/wp4-15-v16/00-baseline.md) y
   [auditoría V16.1A](../docs/execution/phase-4/wp4-15-v16/01a-transfer-audit.md),
   [dominio V16.1B](../docs/execution/phase-4/wp4-15-v16/01b-transfer-domain.md) y
-  [UI V16.1C](../docs/execution/phase-4/wp4-15-v16/01c-transfer-ui.md). Siguiente: V16.1D.
+  [UI V16.1C](../docs/execution/phase-4/wp4-15-v16/01c-transfer-ui.md),
+  [E2E V16.1D](../docs/execution/phase-4/wp4-15-v16/01d-transfer-e2e.md). Siguiente: V16.2A.
 - El árbol ya tenía dos JPG de golden y `firebase-debug.log` modificados; se preservan fuera de los
   commits V16. La rama sigue sin push ni merge. V.d humano y promoción World3D siguen pendientes.
 

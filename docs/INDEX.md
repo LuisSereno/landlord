@@ -100,6 +100,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V16.1A auditoría de traslados](execution/phase-4/wp4-15-v16/01a-transfer-audit.md) — contrato real, brecha UI/Worker/proyección y defecto de disponibilidad que requiere corrección.
 - [WP4.15-V16.1B dominio de traslados](execution/phase-4/wp4-15-v16/01b-transfer-domain.md) — regresión reproducida y validación de disponibilidad antes de mover una cuadrilla.
 - [WP4.15-V16.1C UI de traslados](execution/phase-4/wp4-15-v16/01c-transfer-ui.md) — acción Worker, destinos conectados, privacidad de proyección y estado de viaje; pendiente E2E multidistrito.
+- [WP4.15-V16.1D E2E de traslados](execution/phase-4/wp4-15-v16/01d-transfer-e2e.md) — traslado en nueve distritos, construcción, asignación y save/load con reporte Playwright.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

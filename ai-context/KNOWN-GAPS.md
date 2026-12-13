@@ -4,7 +4,10 @@
 
 - V16.1B corrige disponibilidad de cuadrillas asignadas, en tarea o regresando a sede. V16.1C ya
   integra Worker, destino/ETA en proyección privada de la organización y controles en Cartera.
-- Sigue pendiente la E2E V16.1D de traslado, construcción y save/load en ciudad de nueve distritos.
+- V16.1D pasa: Playwright ejecutó traslado, llegada, compra, construcción, asignación y dos ciclos
+  save/load (durante viaje y obra) en ciudad de nueve distritos. La cobertura repetida de toda la
+  ciudad queda limitada a un distrito conectado y una cuadrilla.
+- Siguen pendientes las operaciones económicas end-to-end V16.2.
 - Evidencia: `docs/execution/phase-4/wp4-15-v16/01a-transfer-audit.md` a `01c-transfer-ui.md`.
 
 ## Producto

@@ -12,9 +12,13 @@ traslado visible para el jugador. V16.1A confirmó que rutas y snapshot ya exist
 proyectar destino/ETA. V16.1B reproduce y corrige el traslado de cuadrillas ocupadas, con 13 pruebas
 focalizadas, typecheck y lint focalizado en verde. V16.1C completa cliente Worker, proyección
 privada de distrito/destinos/ETA y UI en Cartera; sus pruebas focalizadas (31) y typecheck/lint pasan.
-La prueba E2E real de nueve distritos, construcción y save/load sigue pendiente en V16.1D. Actas:
+V16.1D pasó Playwright en seed 7/ciudad de nueve distritos: traslado a distrito conectado, save/load
+en tránsito, llegada, compra, obra, asignación y segundo save/load con progreso 2→4/192 (avance
+automático breve al reanudar). Acta/reporte: `01d-transfer-e2e.md` y
+`artifacts/qa-playtest/wp4-15-v16/01d-transfer-e2e/playtest.json`. Cobertura se limita a una cuadrilla
+y un distrito destino. V16.2 sigue pendiente. Actas:
 `docs/execution/phase-4/wp4-15-v16/00-baseline.md`, `01a-transfer-audit.md`,
-`01b-transfer-domain.md` y `01c-transfer-ui.md`.
+`01b-transfer-domain.md`, `01c-transfer-ui.md` y `01d-transfer-e2e.md`.
 
 ## WP4.15-V.14 — estado 2026-12-12
 

@@ -15,14 +15,14 @@ Los hashes de los originales se comprobaron contra el ZIP y el PNG local. El REA
 
 El guard anterior sólo recorría tres bundles `runtime-assets*.json`; pasaba aunque Vite incluyera los dos WebP públicos. `scripts/check-third-party-license.mjs` ahora inspecciona cada directorio plano de `apps/web/public/assets/ui/` con un manifest, verifica cobertura de archivos, SHA-256, licencia permitida, atribución cuando aplica y evidencia de derechos para `user_supplied`. Detecta los dos casos `not_stated` y termina con código 1. También reveló un hash runtime incorrecto en el manifest de `landlord-sections`; se corrigió contra el archivo físico, sin alterar imagen ni fuente.
 
-`landlord-illustrated/v1/` usa un `provenance.json` propio y estructura anidada; esta modificación no afirma haber auditado toda esa cadena. El alcance del guard y del gate legal sigue separado de cualquier aprobación jurídica.
+`landlord-illustrated/v1/` usa un `provenance.json` propio y estructura anidada. El guard verifica ahora sus 61 rutas y hashes, y detecta que el manifiesto **no declara licencia ni evidencia de derechos de redistribución**. El README del kit lo describe como arte generado para la entrega, pero advierte que deben consultarse las condiciones de uso aplicables; su informe de integración también señala que no trae archivo de licencia separado. Se amplía el bloqueo de derechos a este kit runtime. El alcance del guard y del gate legal sigue separado de cualquier aprobación jurídica.
 
 **Bloqueo adicional de alcance:** `apps/web/public/` contiene 2.078 archivos y ocupa 989 MiB; el build actual `apps/web/dist/` ocupa 1.009 MiB. Vite copió también rutas de evidencia y QA (`dist/assets/evidence/`, `dist/qa-character-scale/`). No está demostrado que todas deban distribuirse ni que todas estén cubiertas por procedencia/licencia. El guard nuevo cierra el hueco concreto de los dos manifiestos UI; una auditoría de todo `dist/` y una decisión de exclusión de material QA siguen pendientes antes de Gate C PASS.
 
 ## Verificación y decisión
 
-- `pnpm art:licenses:check`: **FAIL esperado** con cuatro errores de derechos (licencia y evidencia para cada WebP); los tres bundles generados no arrojan error. El fallo ahora es visible en automatización.
+- `pnpm art:licenses:check`: **FAIL esperado** con seis errores de derechos (licencia y evidencia para cada WebP y para el kit ilustrado); los tres bundles generados y los 61 hashes del kit no arrojan error. El fallo ahora es visible en automatización.
 - `pnpm exec eslint scripts/check-third-party-license.mjs`: PASS antes del ajuste final; repetir al cierre.
 - Hashes de las dos fuentes y de los dos WebP: comprobados; el manifest de secciones se alinea al WebP real.
 
-**Pendiente:** aportar autorización verificable de modificación y redistribución para ambos recursos, con obligaciones de atribución, o aprobar sustitución/exclusión visual. No se eliminan retratos de la UI sin alternativa revisada. Gate C permanece BLOCKED y no se autoriza release.
+**Pendiente:** aportar autorización verificable de modificación y redistribución para ambos atlas y para el kit ilustrado, con obligaciones de atribución, o aprobar sustitución/exclusión visual. No se eliminan retratos de la UI sin alternativa revisada. Gate C permanece BLOCKED y no se autoriza release.

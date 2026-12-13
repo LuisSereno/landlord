@@ -11,10 +11,11 @@
  */
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 
 const GENERATED_DIR = "apps/web/src/generated";
 const PUBLIC_UI_DIR = "apps/web/public/assets/ui";
+const ILLUSTRATED_DIR = join(PUBLIC_UI_DIR, "landlord-illustrated/v1");
 const ALLOWLIST_PATH = "blender_artist/manifests/license-allowlist.json";
 const SOURCES_PATH = "blender_artist/manifests/staging-sources.json";
 
@@ -169,6 +170,45 @@ for (const entry of readdirSync(PUBLIC_UI_DIR, { withFileTypes: true })) {
   }
 }
 console.log(`Public UI licence guard checked ${publicUiManifests} manifest(s).`);
+
+// El kit ilustrado usa un manifiesto anidado distinto de los dos atlas planos.
+const illustratedProvenancePath = join(ILLUSTRATED_DIR, "provenance.json");
+if (existsSync(illustratedProvenancePath)) {
+  const provenance = JSON.parse(readFileSync(illustratedProvenancePath, "utf8"));
+  const listed = new Set();
+  for (const asset of provenance.files ?? []) {
+    const path = join(ILLUSTRATED_DIR, asset.path);
+    listed.add(asset.path);
+    if (!existsSync(path)) {
+      errors.push(`${illustratedProvenancePath}: archivo ausente ${asset.path}`);
+      continue;
+    }
+    const hash = createHash("sha256").update(readFileSync(path)).digest("hex");
+    if (hash !== asset.sha256) {
+      errors.push(`${illustratedProvenancePath}: sha256 incorrecto ${asset.path}`);
+    }
+  }
+  const visit = (directory) => {
+    for (const entry of readdirSync(directory, { withFileTypes: true })) {
+      const path = join(directory, entry.name);
+      if (entry.isDirectory()) visit(path);
+      else if (path !== illustratedProvenancePath) {
+        const name = relative(ILLUSTRATED_DIR, path);
+        if (!listed.has(name))
+          errors.push(`${illustratedProvenancePath}: archivo no declarado ${name}`);
+      }
+    }
+  };
+  visit(ILLUSTRATED_DIR);
+  if (!allowed.has(provenance.license)) {
+    errors.push(`${illustratedProvenancePath}: licencia no acreditada del kit ilustrado`);
+  }
+  if (!provenance.rightsEvidence) {
+    errors.push(`${illustratedProvenancePath}: falta evidencia de derechos de redistribución`);
+  }
+} else {
+  errors.push(`${ILLUSTRATED_DIR}: falta provenance.json`);
+}
 
 if (errors.length > 0) {
   console.error(

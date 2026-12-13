@@ -22,7 +22,8 @@ const cityProfileId = process.env.FASE12_CITY ?? "ciudad_del_umbral_barrio_v1";
 const expectedDistricts = cityProfileId === "ciudad_del_umbral_barrio_v1" ? 1 : 9;
 const rivalStrategy = "expansionist";
 const evidenceRoot = resolve(
-  "docs/execution/phase-4/wp-gameplay-stability/artifacts/fase12-playtest-2026-12-12",
+  process.env.FASE12_EVIDENCE_ROOT ??
+    "docs/execution/phase-4/wp-gameplay-stability/artifacts/fase12-playtest-2026-12-12",
 );
 mkdirSync(evidenceRoot, { recursive: true });
 const reportPath = resolve(evidenceRoot, "playtest.json");

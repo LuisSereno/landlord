@@ -4,7 +4,7 @@ Fecha: 2026-12-13
 Rama: `wip/organization-headquarters`  
 HEAD inicial R0: `1acf0ebba19ad7ac34c75e9cba70d08eca01399c`
 HEAD de corrección R2: `1cc65bb`
-Commit local de rebaseline: se registra en CURRENT-STATE después de crearlo.
+Commit local de rebaseline: `be4291c37f6887d2bd36512ead58461ff44f4faa`.
 
 Estado: **BLOCKED — revisión del rebaseline pendiente**
 
@@ -207,6 +207,6 @@ El chequeo global `pnpm format:check` informa 60 archivos preexistentes sin form
 comprobación focal de los archivos cambiados sólo marca en `systems.ts` dos rangos preexistentes, no
 tocados por este cambio. No se aplicó formateo masivo.
 
-**V15.2 PASS**, sujeto a la aceptación humana V.d que sigue pendiente. Commit local de rebaseline y
-acta: se registra en el estado del proyecto después de crear el commit. No se hizo push ni merge.
+**V15.2 PASS**, sujeto a la aceptación humana V.d que sigue pendiente. El commit local de rebaseline
+es `be4291c37f6887d2bd36512ead58461ff44f4faa`; no se hizo push ni merge.
 V15.5 y V15.6 pasan a ser los siguientes gates; V.d no se declara aprobado.

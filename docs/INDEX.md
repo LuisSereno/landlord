@@ -87,9 +87,15 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V15 baseline](execution/phase-4/wp4-15-v15/00-baseline.md) — estado reproducible al inicio de V15 y resultados de las suites.
 - [WP4.15-V15 multiparcela](execution/phase-4/wp4-15-v15/01-multiparcel-fix.md) — corrección del smoke de compra/ensamblado y confirmación de IDs multiparcela.
 - [WP4.15-V15 simulación](execution/phase-4/wp4-15-v15/02-simulation-remediation.md) — tejido público, selección legal de acería y deuda de atribución de diez digests.
-- [WP4.15-V15.2R reconciliación de digests](execution/phase-4/wp4-15-v15/02r-digest-reconciliation.md) — conciliación económica de diez escenarios, rebaseline autorizado y R3 PASS; V15.5 es el siguiente gate.
+- [WP4.15-V15.2R reconciliación de digests](execution/phase-4/wp4-15-v15/02r-digest-reconciliation.md) — conciliación económica de diez escenarios, rebaseline autorizado y R3 PASS.
 - [WP4.15-V15 presupuesto PNG](execution/phase-4/wp4-15-v15/03-binary-budget.md) — inventario, hashes y excepciones D-081 autorizadas; tope de 1 MiB intacto.
 - [WP4.15-V15 benchmark GPU](execution/phase-4/wp4-15-v15/04-gpu-benchmark.md) — nueve mediciones headed en Intel UHD físico, comparación 2.5D/World3D y memoria de proceso.
+- [WP4.15-V15.5 aceptación gameplay](execution/phase-4/wp4-15-v15/05-gameplay-acceptance.md) — campaña automatizada de 24 meses, conciliación competitiva acotada, limitación de cuadrillas entre distritos y checklist V.d pendiente.
+- [WP4.15-V15.6A contrato de render](execution/phase-4/wp4-15-v15/06a-renderer-contract.md) — proyección compartida, propiedad del estado y límites de ambos renderers.
+- [WP4.15-V15.6B barrio World3D](execution/phase-4/wp4-15-v15/06b-world3d-district.md) — adaptación del barrio piloto, selección desde proyección y capturas proxy.
+- [WP4.15-V15.6C alternancia runtime](execution/phase-4/wp4-15-v15/06c-runtime-view-switch.md) — cambio de vista en partida, estado efímero, selección compartida y fallback.
+- [WP4.15-V15.6D gate de doble representación](execution/phase-4/wp4-15-v15/06d-dual-renderer-gate.md) — métricas headed, ciclos, persistencia, límites y decisión condicional.
+- [WP4.15-V15.7 gate final](execution/phase-4/wp4-15-v15/07-final-gate.md) — decisión conjunta de gameplay y representación, cobertura técnica, límites, release y aceptación humana.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

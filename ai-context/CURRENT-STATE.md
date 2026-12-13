@@ -434,10 +434,22 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
 - V15.2 **PASS**: simulation 694 PASS/21 omitidas, shared 81 PASS, snapshots/canonicalización 35
   PASS, lint, typecheck, arquitectura y `git diff --check` pasan. `pnpm format:check` global señala
   60 archivos (incluye archivos no modificados y dos hunks preexistentes de `systems.ts`); no se
-  aplicó formateo masivo. Acta: [02R](../docs/execution/phase-4/wp4-15-v15/02r-digest-reconciliation.md).
-- Siguiente: V15.5 — playtest integral; después V15.6 — alternancia dinámica 2.5D ↔ World3D en un
-  barrio piloto. V.d sigue pendiente de revisión humana real; recursos con licencia `not_stated`
-  continúan fuera de distribución sin autorización suficiente.
+  aplicó formateo masivo. Commit local `be4291c37f6887d2bd36512ead58461ff44f4faa`. Acta:
+  [02R](../docs/execution/phase-4/wp4-15-v15/02r-digest-reconciliation.md).
+- V15.5 termina **CONDITIONAL**: el recorrido de un distrito y el cierre de campaña pasan; el
+  recorrido de nueve distritos se detiene porque la UI no puede trasladar cuadrillas. Préstamos,
+  garantías, seguros, mantenimiento, pausa productiva y exportación/importación no quedaron
+  verificados. El resultado rival de seed 1 no permite concluir equilibrio. Ver [aceptación gameplay]
+  (../docs/execution/phase-4/wp4-15-v15/05-gameplay-acceptance.md).
+- V15.6 verifica funcionalmente el cambio 2.5D ↔ World3D para un barrio: selección, compra,
+  persistencia de proyección en pausa, guardado/restauración, diez ciclos y fallback WebGL. Se mide
+  en Chromium headed sobre Intel UHD; el muestreo corto de frame time y el heap variable no permiten
+  certificar rendimiento ni ausencia de retención a largo plazo. La geometría sigue siendo proxy;
+  2.5D permanece predeterminado. Ver [gate dual](../docs/execution/phase-4/wp4-15-v15/06d-dual-renderer-gate.md).
+- Gate final V15.7: **CONDITIONAL GO para desarrollo, NO GO para release/promoción**. V15.2 pasa;
+  V15.5 y V15.6 conservan límites explícitos y V.d requiere revisión humana real. Los recursos con
+  licencia `not_stated` siguen fuera de cualquier distribución sin autorización suficiente. Ver
+  [decisión final](../docs/execution/phase-4/wp4-15-v15/07-final-gate.md).
 - Evidencia previa: las excepciones D-081 de los cuatro PNG y la medición headed de GPU quedaron
   cerradas en V15.3/V15.4. World3D sigue experimental y no se promociona al modo principal.
   Evidencia V15.2: [acta](../docs/execution/phase-4/wp4-15-v15/02-simulation-remediation.md).
@@ -455,9 +467,8 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
 - PSS del árbol Chrome en una medición por modo: 1.083 GB 2.5D, 1.104 GB World3D y 1.090 GB tras
   ciclos/cierre. Lecturas puntuales; no se certifica soak ni VRAM. No se aplicaron optimizaciones
   de producto. Acta: [V15.4](../docs/execution/phase-4/wp4-15-v15/04-gpu-benchmark.md).
-- La suite completa de simulación (703,90 s) terminó con 2 archivos fallidos, 79 PASS y 12 omitidos;
-  689 pruebas PASS y 21 omitidas. El test rival de dos parcelas falló por fixture 4×5 sin footprint
-  edificable tras retranqueos (`NO_BUILDABLE_ENVELOPE`); se rehízo ese fixture con dos parcelas 5×5
-  contiguas y frente. El archivo multiparcela completo pasa después: 33/33. La suite integral no se
-  repitió tras ese cambio aislado; permanece FAIL por la aserción de diez digests sin atribución.
-  V15.5/V15.6 no se inician mientras V15.2 siga sin PASS y falte aceptación humana.
+- La suite completa inicial terminó con dos archivos fallidos antes del cierre V15.2. El fixture
+  rival de dos parcelas se corrigió a dos parcelas 5×5; el archivo multiparcela pasó 33/33. La
+  aserción de digests fue conciliada y rebaselined bajo autorización condicional; la verificación
+  final de V15.2 y sus conteos están registrados arriba y en 02R. Este apunte conserva el resultado
+  histórico previo, no el estado vigente de la suite.

@@ -55,6 +55,15 @@ Acta: `docs/execution/phase-4/wp4-15-v16/03-competitive-balance.md`; JSON local:
 `artifacts/qa-playtest/wp4-15-v16/03-campaigns/campaign-matrix.json`. Siguiente: V16.4, estabilidad
 de render.
 
+V16.4 ejecutó 30,17 min de referencia 2.5D y 60,18 min con 119 alternancias entre 2.5D y el piloto
+World3D, cambios de distrito y restauración en mitad de la sesión a 1×/4×. Cero errores de página o
+peticiones fallidas; caja y vista 2.5D se conservaron. En las muestras ordinarias, p50/p95 por minuto
+fueron 16,7/16,8 ms; hubo máximos de tarea de 1.559–2.005 ms. PSS agregado de Chromium alcanzó
+1.829 MiB, frente a 340 MiB iniciales, sin señal que permita atribuirlo a una fuga o a World3D.
+Resultado CONDITIONAL por memoria y máximos puntuales; no se cambió código de render. No se midió
+VRAM ni se probó la MX250. Acta: `docs/execution/phase-4/wp4-15-v16/04-renderer-stability.md`.
+V16.5 debe preservar PENDING humano y exponer los vacíos de captura urbana.
+
 ## WP4.15-V.14 — estado 2026-12-12
 
 V14.14 concluye con **CONDITIONAL GO para continuar desarrollo y NO GO para release/promoción**. Phaser

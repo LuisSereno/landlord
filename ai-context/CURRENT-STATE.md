@@ -34,7 +34,10 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
   campañas no ejercitan operaciones industriales ni traslado remoto, y la renta se basa en el ledger
   de hasta 500 transacciones. Acta y límites en
   [V16.3](../docs/execution/phase-4/wp4-15-v16/03-competitive-balance.md); JSON local en
-  `artifacts/qa-playtest/wp4-15-v16/03-campaigns/campaign-matrix.json`. Siguiente: V16.4.
+  `artifacts/qa-playtest/wp4-15-v16/03-campaigns/campaign-matrix.json`.
+- V16.4 ejecutó referencia 2.5D de 30,17 min y alternancia 2.5D/World3D de 60,18 min en Chromium headed sobre Intel UHD, ciudad de nueve barrios y 1280×900 DPR1. Son 119 cambios de vista, cinco cambios de distrito, save/load correcto, 1×/4× y cero errores/peticiones fallidas. Percentiles por minuto p50/p95 ordinarios rondan 16,7/16,8 ms, pero hubo máximos de tarea/frame >1,5 s y PSS de procesos Chromium subió de 340 MiB a 1.829 MiB. Sin atribución concluyente a fuga ni a World3D: V16.4 CONDITIONAL; no se optimizó sin causa identificada. World3D permanece experimental. Acta:
+  [V16.4](../docs/execution/phase-4/wp4-15-v16/04-renderer-stability.md); datos locales en `artifacts/qa-playtest/wp4-15-v16/04-render/`.
+- V16.5 prepara capturas reales de traslado, obra multiparcela, producción y ambas vistas del barrio piloto. La cobertura visual de ciudad completa, centro cívico, suelo público y fin de campaña sigue incompleta; la aprobación humana permanece PENDING.
 - El árbol ya tenía dos JPG de golden y `firebase-debug.log` modificados; se preservan fuera de los
   commits V16. La rama sigue sin push ni merge. V.d humano y promoción World3D siguen pendientes.
 

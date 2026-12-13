@@ -21,6 +21,14 @@
   ledger de 500 transacciones. Revisar la lectura competitiva con aceptación humana y campañas que
   ejerzan industria/traslados antes de decidir balance. Acta:
   `docs/execution/phase-4/wp4-15-v16/03-competitive-balance.md`.
+- V16.4 completó 30+60 min de soak headed, 119 alternancias y save/load/distritos a 1×/4× en Intel
+  UHD. Heap varía y PSS agregado de Chromium sube hasta 1.829 MiB (340 MiB inicial); no se aisló
+  atribución ni fuga. Frames/tareas máximos puntuales superan 1,5 s. Falta medir memoria por renderer
+  y VRAM fiable antes de afirmar ausencia de retención; no se modificó runtime. World3D sigue
+  experimental. Ver `docs/execution/phase-4/wp4-15-v16/04-renderer-stability.md`.
+- V16.5: paquete automatizado no cubre aún ciudad completa, centro cívico, parque/suelo público ni
+  fin de campaña en capturas representativas. Playtest y evaluación visual humana continúan PENDING;
+  automatismos no equivalen a aprobación.
 
 ## Producto
 - nombre comercial definitivo;

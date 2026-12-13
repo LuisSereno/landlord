@@ -26,6 +26,8 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 const pageErrors = [];
 const failedRequests = [];
 const switchTimesMs = [];
+const memoryCycleSamples = [];
+const lifecycleCycles = Math.max(0, Number(process.env.WORLD3D_PILOT_CYCLES ?? 10));
 let startupConnectionFailures = 0;
 
 async function openGame(targetPage) {
@@ -263,7 +265,11 @@ try {
     parcelId,
   );
 
-  for (let cycle = 0; cycle < 10; cycle += 1) {
+  memoryCycleSamples.push({
+    cycle: 0,
+    usedJsHeapBytes: await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null),
+  });
+  for (let cycle = 0; cycle < lifecycleCycles; cycle += 1) {
     await switchTo3d();
     await page.waitForFunction(
       (id) =>
@@ -276,6 +282,11 @@ try {
     await button25d.click();
     await page.locator(".map-canvas canvas").waitFor({ timeout: 15_000 });
     switchTimesMs.push(Date.now() - start);
+    if ((cycle + 1) % 10 === 0 || cycle + 1 === lifecycleCycles)
+      memoryCycleSamples.push({
+        cycle: cycle + 1,
+        usedJsHeapBytes: await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null),
+      });
   }
   const memoryAfterCycles = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
   await page.getByRole("button", { name: "Pausar simulación" }).click();
@@ -360,7 +371,7 @@ try {
     startedAt,
     parcelId,
     buildingId,
-    lifecycleCycles: 10,
+    lifecycleCycles,
     initialCash,
     purchasedCash,
     cashAtSave,
@@ -377,6 +388,7 @@ try {
     memoryAfterCyclesBytes: memoryAfterCycles,
     memoryAfterForcedGcBytes: memoryAfterForcedGc,
     memoryAfterIdleBytes: memoryAfterIdle,
+    memoryCycleSamples,
     switchTimesMs,
     pageErrors,
     failedRequests,

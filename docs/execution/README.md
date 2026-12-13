@@ -63,6 +63,7 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp4-15-v16/02d-export-import-e2e.md](phase-4/wp4-15-v16/02d-export-import-e2e.md) | WP4.15-V16.2D: SnapshotV3 exportado/importado y continuidad de producción desde UI (2026-12-13) |
 | Acta | [phase-4/wp4-15-v16/02-economic-gate.md](phase-4/wp4-15-v16/02-economic-gate.md) | WP4.15-V16.2E: matriz integrada de préstamos, seguros, producción y persistencia (2026-12-13) |
 | Acta | [phase-4/wp4-15-v16/03-competitive-balance.md](phase-4/wp4-15-v16/03-competitive-balance.md) | WP4.15-V16.3: campañas de 24 meses en ciudades de 1/3/9 distritos, con balance condicional (2026-12-13) |
+| Acta | [phase-4/wp4-15-v16/04-renderer-stability.md](phase-4/wp4-15-v16/04-renderer-stability.md) | WP4.15-V16.4: soak headed de 30/60 min, 119 alternancias y memoria condicional (2026-12-13) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

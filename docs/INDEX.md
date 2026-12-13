@@ -96,6 +96,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V15.6C alternancia runtime](execution/phase-4/wp4-15-v15/06c-runtime-view-switch.md) — cambio de vista en partida, estado efímero, selección compartida y fallback.
 - [WP4.15-V15.6D gate de doble representación](execution/phase-4/wp4-15-v15/06d-dual-renderer-gate.md) — métricas headed, ciclos, persistencia, límites y decisión condicional.
 - [WP4.15-V15.7 gate final](execution/phase-4/wp4-15-v15/07-final-gate.md) — decisión conjunta de gameplay y representación, cobertura técnica, límites, release y aceptación humana.
+- [WP4.15-V16.0 baseline](execution/phase-4/wp4-15-v16/00-baseline.md) — rama, cambios preexistentes, contratos detectados y nueva ejecución de suites al iniciar V16.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

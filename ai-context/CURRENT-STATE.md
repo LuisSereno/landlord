@@ -2,6 +2,17 @@
 
 Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
+## WP4.15-V16 — avance
+
+- V16.0 PASS en `fce9586`: lint, typecheck, arquitectura, build y suites shared/web/simulation pasan
+  (81/81, 507/511, 694/715). La corrida completa de simulación tardó 655,77 s según Vitest.
+- Se detecta que `TransferCrew` existe en dominio y tiene prueba, pero no hay método equivalente en
+  el cliente Worker ni una proyección de destino/hora de llegada. V16.1A debe comprobar además el
+  rechazo de cuadrillas ocupadas antes de atribuir el bloqueo sólo a UI.
+- Acta: [V16.0 baseline](../docs/execution/phase-4/wp4-15-v16/00-baseline.md). Siguiente: V16.1A.
+- El árbol ya tenía dos JPG de golden y `firebase-debug.log` modificados; se preservan fuera de los
+  commits V16. La rama sigue sin push ni merge. V.d humano y promoción World3D siguen pendientes.
+
 ## WP4.15-V15 — V15.0 baseline (2026-12-12)
 
 - Baseline local: rama `wip/organization-headquarters`, HEAD `d44d3b50877dad1cdb87453e74e4d2900695c744`; `firebase-debug.log` ya estaba modificado y se preservó. Phaser 4.3.0 está fijado.

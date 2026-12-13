@@ -1,6 +1,15 @@
 # Estado actual
 
-Fecha de consolidación: 2026-10-29.
+Fecha de consolidación: 2026-12-13.
+
+## WP4.15-V16 — baseline V16.0
+
+V16.0 registra HEAD `fce958660c8d0a66b9b6979036762877434a8267` en `wip/organization-headquarters`.
+Lint, typecheck, arquitectura, build y las suites shared (81), simulation (694 PASS/21 omitidas) y
+web (507 PASS/4 omitidas) pasan en la corrida actual. La auditoría localiza `TransferCrew` en el
+dominio y las pruebas de traslado, pero el cliente Worker y la proyección no exponen un ciclo de
+traslado visible para el jugador. V16.1A sigue pendiente de auditar disponibilidad, viajes y
+persistencia. Acta: `docs/execution/phase-4/wp4-15-v16/00-baseline.md`.
 
 ## WP4.15-V.14 — estado 2026-12-12
 

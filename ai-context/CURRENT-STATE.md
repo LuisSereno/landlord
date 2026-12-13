@@ -1,6 +1,6 @@
 # Estado vigente para agentes
 
-Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
 ## WP4.15-V15 — V15.0 baseline (2026-12-12)
 
@@ -420,9 +420,11 @@ Actualizado: 2026-12-12. Leer este archivo antes de la historia extensa de `PROJ
   no se alteró lógica de producción. Pasan los dos casos focalizados de topología/partición.
 - Las pruebas de acería ahora usan geometría capaz de alojar la huella declarada 4×3, y las seeds
   seleccionan conjuntos con candidatos autoritativos. Pasan los casos L, rival y seeds 1/42/2026.
-- `tick-conservation.test.ts` continúa con diez digests diferentes de sus expectativas D-112. El
-  control retirando temporalmente la normalización de flags de agente no los atribuye; no se
-  regeneran. La remediación V15.2 sigue **incompleta** y la simulación no está en PASS.
+- `tick-conservation.test.ts`: R0 confirma un único archivo/una prueba fallida por diez digests
+  deterministas. R1 atribuye dos diferencias no económicas al estado `moving` de regreso a sede
+  (D-110, primer commit `54c1b0e`) y el cambio posterior de los diez a la generación v6 (`5a4fb40`);
+  además se localizan resultados rivales económicos en `ed9e3d7`. No se cambian goldens sin revisión.
+  V15.2 sigue **BLOCKED**; véase el acta [02R](../docs/execution/phase-4/wp4-15-v15/02r-digest-reconciliation.md).
 - Los cuatro PNG sobre presupuesto, benchmark en GPU física, playtest y aceptación humana continúan
   pendientes. No se habilita la línea de doble renderizador hasta cerrar sus precondiciones.
   Evidencia: [acta V15.2](../docs/execution/phase-4/wp4-15-v15/02-simulation-remediation.md).

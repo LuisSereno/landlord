@@ -36,3 +36,13 @@ El gate de la suite completa permanece **FAIL** por los diez digests sin atribuc
 ## Siguiente paso
 
 Resolver la atribución de los diez digests con un control histórico válido antes de decidir si hay un cambio económico o sólo debe conservarse esta deuda de baseline. Después repetir el conjunto completo de simulación para obtener un resultado integral sobre el estado final.
+
+## Actualización 02R — 2026-12-13
+
+El control histórico y la atribución ya se completaron: `f7f628e` pasa; el primer fallo aparece en
+`54c1b0e` por el estado `moving` de agentes que regresan a su sede (dos digests, sin cambio
+económico). `5a4fb40` cambia a generación v6 y desplaza los diez hashes. La comparación también
+localizó cambios económicos posteriores en las compras de solares y las mejoras rivales. No se
+actualizaron los valores esperados: falta revisión explícita de los resultados de gameplay y del
+rebaseline. R0 suite completa: 1 archivo/1 prueba fallida por los diez digests. V15.2 sigue
+**BLOCKED**; V15.5/V15.6 no se ejecutaron. Detalle y evidencia: [02R reconciliación](02r-digest-reconciliation.md).

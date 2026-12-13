@@ -2308,6 +2308,29 @@ button:disabled {
   background: rgba(19, 29, 47, 0.55);
 }
 
+.crew-transfer-row {
+  display: grid;
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--ux-border);
+  border-radius: var(--ux-radius-sm);
+  background: rgba(19, 29, 47, 0.35);
+}
+
+.crew-transfer-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.crew-transfer-controls label {
+  display: grid;
+  gap: 4px;
+  color: var(--ux-text-secondary);
+  font-size: 0.78rem;
+}
+
 .asset-body,
 .asset-numbers {
   display: grid;

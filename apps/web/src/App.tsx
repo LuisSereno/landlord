@@ -800,6 +800,13 @@ export function App() {
         ),
       releaseCrew: (crewId) =>
         run(() => client!.releaseCrew(crewId), "Cuadrilla liberada; la obra conserva su avance."),
+      transferCrew: async (crewId, toDistrictId) => {
+        const response = await session.send(
+          () => client!.transferCrew(crewId, toDistrictId),
+          "Traslado de cuadrilla solicitado.",
+        );
+        return response?.type === "RequestSucceeded";
+      },
       lobbyPolicy: (policyId, influence) =>
         run(() => client!.lobbyPolicy(policyId, influence), "Propuesta apoyada con influencia."),
       withdrawPolicy: (policyId) =>

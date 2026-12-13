@@ -81,6 +81,38 @@ const projectionPayload = (tick: number) => ({
 });
 
 describe("SimulationWorkerClient", () => {
+  it("envía el comando de traslado con los IDs de cuadrilla y destino validados", async () => {
+    const worker = new FakeWorker();
+    const client = new SimulationWorkerClient(
+      worker,
+      () => undefined,
+      () => undefined,
+    );
+    const response = client.transferCrew("crew_00000001", "district_00000005");
+    const request = worker.sent[0] as {
+      requestId: string;
+      payload: { command: { type: string; payload: Record<string, unknown> } };
+    };
+
+    expect(request).toMatchObject({
+      type: "SubmitCommand",
+      protocolVersion: 3,
+      payload: {
+        command: {
+          type: "TransferCrew",
+          payload: { crewId: "crew_00000001", toDistrictId: "district_00000005" },
+        },
+      },
+    });
+    worker.emit({
+      protocolVersion: 3,
+      requestId: request.requestId,
+      type: "RequestSucceeded",
+      payload: { acceptedAtTick: 0 },
+    });
+    await expect(response).resolves.toMatchObject({ type: "RequestSucceeded" });
+  });
+
   it("sends versioned requests and resolves correlated responses", async () => {
     const worker = new FakeWorker();
     const projections: unknown[] = [];

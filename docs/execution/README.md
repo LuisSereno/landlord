@@ -55,6 +55,7 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp4-15-v16/00-baseline.md](phase-4/wp4-15-v16/00-baseline.md) | WP4.15-V16.0: baseline reproducible y auditoría inicial de contratos (2026-12-13) |
 | Acta | [phase-4/wp4-15-v16/01a-transfer-audit.md](phase-4/wp4-15-v16/01a-transfer-audit.md) | WP4.15-V16.1A: auditoría de dominio, Worker, proyección y UI de traslados (2026-12-13) |
 | Acta | [phase-4/wp4-15-v16/01b-transfer-domain.md](phase-4/wp4-15-v16/01b-transfer-domain.md) | WP4.15-V16.1B: disponibilidad y rechazo atómico de cuadrillas no libres (2026-12-13) |
+| Acta | [phase-4/wp4-15-v16/01c-transfer-ui.md](phase-4/wp4-15-v16/01c-transfer-ui.md) | WP4.15-V16.1C: comando Worker, proyección privada y gestión de cuadrillas en Cartera (2026-12-13) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

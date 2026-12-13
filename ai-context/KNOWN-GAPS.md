@@ -2,10 +2,10 @@
 
 ## WP4.15-V16 — traslado de cuadrillas (2026-12-13)
 
-- `TransferCrew` existe, pero falta exponerlo por Worker/UI y publicar destino/ETA en la proyección.
-- V16.1B corrige la disponibilidad: una cuadrilla asignada, en tarea o regresando a sede ya se
-  rechaza antes de iniciar el viaje. Falta integrar y validar el flujo Worker/UI.
-- Evidencia: `docs/execution/phase-4/wp4-15-v16/01a-transfer-audit.md`.
+- V16.1B corrige disponibilidad de cuadrillas asignadas, en tarea o regresando a sede. V16.1C ya
+  integra Worker, destino/ETA en proyección privada de la organización y controles en Cartera.
+- Sigue pendiente la E2E V16.1D de traslado, construcción y save/load en ciudad de nueve distritos.
+- Evidencia: `docs/execution/phase-4/wp4-15-v16/01a-transfer-audit.md` a `01c-transfer-ui.md`.
 
 ## Producto
 - nombre comercial definitivo;

@@ -537,6 +537,14 @@ export type ViewProjectionV3 = {
       supervisorAgentId: AgentId;
       workerAgentIds: AgentId[];
       assignedWorkOrderId: ConstructionSiteId | null;
+      /** Distrito compartido por todos los miembros, o null si el roster no está co-localizado. */
+      districtId: DistrictId | null;
+      /** Destino y tick estimado de llegada del viaje vigente, sólo para una cuadrilla propia. */
+      travel: { toDistrictId: DistrictId; arriveAtTick: Tick } | null;
+      /** Elegibilidad derivada por el motor para deshabilitar traslados imposibles en la UI. */
+      availableForTransfer: boolean;
+      /** Destinos con ruta válida desde `districtId`; no incluye el distrito actual. */
+      transferDestinationIds: DistrictId[];
     }>;
     influence: number;
     constructionOptions: Array<{
@@ -1334,6 +1342,13 @@ export const viewProjectionV3Schema = z.object({
           supervisorAgentId: agentIdSchema,
           workerAgentIds: z.array(agentIdSchema),
           assignedWorkOrderId: constructionSiteIdSchema.nullable(),
+          districtId: districtIdSchema.nullable(),
+          travel: z
+            .object({ toDistrictId: districtIdSchema, arriveAtTick: tickSchema })
+            .strict()
+            .nullable(),
+          availableForTransfer: z.boolean(),
+          transferDestinationIds: z.array(districtIdSchema),
         }),
       ),
       influence: z.number().int().nonnegative(),

@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 
 import {
   parseCommandId,
+  parseCrewId,
+  parseDistrictId,
   parseFacilityId,
   parseLoanId,
   parseMoney,
@@ -64,6 +66,46 @@ describe("simulation view projection", () => {
      * jugada.
      */
     expect(projection.agents).toHaveLength(8);
+  });
+
+  it("publishes only the player's crew transfer availability, targets and arrival tick", () => {
+    const state = createInitialState(17);
+    const crew = state.phase2.crews.get(parseCrewId("crew_00000001"))!;
+    const initial = createViewProjection(state, true);
+    const projectedCrew = initial.economy!.crews.find((entry) => entry.id === crew.id)!;
+    expect(projectedCrew).toMatchObject({
+      districtId: PLAYER_HOME_DISTRICT_ID,
+      travel: null,
+      availableForTransfer: true,
+    });
+    expect(projectedCrew.transferDestinationIds).toContain(RIVAL_HOME_DISTRICT_ID);
+    expect(projectedCrew.transferDestinationIds).not.toContain(PLAYER_HOME_DISTRICT_ID);
+    expect(
+      initial.economy!.crews.every((entry) => entry.organizationId === PLAYER_ORGANIZATION_ID),
+    ).toBe(true);
+
+    dispatchProductCommand(state, {
+      commandId: parseCommandId("projection-transfer"),
+      issuedByPersonId: parsePersonId("person_00000001"),
+      actingAsOrganizationId: PLAYER_ORGANIZATION_ID,
+      type: "TransferCrew",
+      payload: {
+        crewId: crew.id,
+        toDistrictId: parseDistrictId(RIVAL_HOME_DISTRICT_ID),
+      },
+    });
+    const authoritativeArrivalTick = Number(
+      state.agents.get(crew.supervisorAgentId)!.travel!.arriveAtTick,
+    );
+    const travelling = createViewProjection(state, true);
+    const travellingCrew = travelling.economy!.crews.find((entry) => entry.id === crew.id)!;
+    expect(travellingCrew.availableForTransfer).toBe(false);
+    expect(travellingCrew.transferDestinationIds).toEqual([]);
+    expect(travellingCrew.travel).toMatchObject({
+      toDistrictId: RIVAL_HOME_DISTRICT_ID,
+      arriveAtTick: authoritativeArrivalTick,
+    });
+    expect(() => viewProjectionV3Schema.parse(travelling)).not.toThrow();
   });
 
   it("projects a signed period result and a conservative financial position", () => {

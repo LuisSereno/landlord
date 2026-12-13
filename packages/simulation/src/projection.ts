@@ -64,6 +64,7 @@ import { describePublicContracts } from "./public-contracts";
 import { describeReputation } from "./reputation";
 import { buildCoverageIndex, describeUrbanServices } from "./urban-services";
 import { facilityCoverageIndex } from "./facility-coverage";
+import { districtRoute } from "./transfers";
 import {
   askingRentFor,
   describeHousingMarket,
@@ -946,14 +947,61 @@ export function createViewProjection(
             crews: [...state.phase2.crews.values()]
               .filter((crew) => crew.organizationId === PLAYER_ORGANIZATION_ID)
               .sort((a, b) => a.id.localeCompare(b.id))
-              .map((crew) => ({
-                ...crew,
-                workerAgentIds: [...crew.workerAgentIds],
-                assignedWorkOrderId:
+              .map((crew) => {
+                const memberIds = [crew.supervisorAgentId, ...crew.workerAgentIds];
+                const members = memberIds
+                  .map((agentId) => state.agents.get(agentId))
+                  .filter((agent): agent is NonNullable<typeof agent> => agent !== undefined);
+                const assignedWorkOrderId =
                   [...state.phase2.constructionSites.values()].find((site) =>
                     site.assignedCrewIds.includes(crew.id),
-                  )?.id ?? null,
-              })),
+                  )?.id ?? null;
+                const districtId =
+                  members.length === memberIds.length &&
+                  members.every((agent) => agent.districtId === members[0]!.districtId)
+                    ? members[0]!.districtId
+                    : null;
+                const firstTravel = members[0]?.travel;
+                const travel = firstTravel
+                  ? members.every(
+                      (agent) =>
+                        agent.travel?.toDistrictId === firstTravel.toDistrictId &&
+                        agent.travel.arriveAtTick === firstTravel.arriveAtTick,
+                    )
+                    ? {
+                        toDistrictId: firstTravel.toDistrictId,
+                        arriveAtTick: firstTravel.arriveAtTick,
+                      }
+                    : null
+                  : null;
+                const availableForTransfer =
+                  districtId !== null &&
+                  assignedWorkOrderId === null &&
+                  members.every(
+                    (agent) =>
+                      !agent.travel &&
+                      agent.state === "idle" &&
+                      agent.task === null &&
+                      !agent.returningToBase,
+                  );
+                const transferDestinationIds =
+                  availableForTransfer && districtId
+                    ? state.world.city.districtIds.filter(
+                        (destinationId) =>
+                          destinationId !== districtId &&
+                          districtRoute(state, districtId, destinationId) !== null,
+                      )
+                    : [];
+                return {
+                  ...crew,
+                  workerAgentIds: [...crew.workerAgentIds],
+                  assignedWorkOrderId,
+                  districtId,
+                  travel,
+                  availableForTransfer,
+                  transferDestinationIds,
+                };
+              }),
             influence: state.phase2.influenceByOrganizationId.get(PLAYER_ORGANIZATION_ID) ?? 0,
             constructionOptions: Object.values(BUILDING_DEFINITIONS)
               .filter((definition) => !definition.municipal)

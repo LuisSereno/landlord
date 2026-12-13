@@ -10,8 +10,11 @@ web (507 PASS/4 omitidas) pasan en la corrida actual. La auditoría localiza `Tr
 dominio y las pruebas de traslado, pero el cliente Worker y la proyección no exponen un ciclo de
 traslado visible para el jugador. V16.1A confirmó que rutas y snapshot ya existen, pero faltaba
 proyectar destino/ETA. V16.1B reproduce y corrige el traslado de cuadrillas ocupadas, con 13 pruebas
-focalizadas, typecheck y lint focalizado en verde; UI/Worker/proyección siguen pendientes. Actas:
-`docs/execution/phase-4/wp4-15-v16/00-baseline.md` y `01a-transfer-audit.md`, `01b-transfer-domain.md`.
+focalizadas, typecheck y lint focalizado en verde. V16.1C completa cliente Worker, proyección
+privada de distrito/destinos/ETA y UI en Cartera; sus pruebas focalizadas (31) y typecheck/lint pasan.
+La prueba E2E real de nueve distritos, construcción y save/load sigue pendiente en V16.1D. Actas:
+`docs/execution/phase-4/wp4-15-v16/00-baseline.md`, `01a-transfer-audit.md`,
+`01b-transfer-domain.md` y `01c-transfer-ui.md`.
 
 ## WP4.15-V.14 — estado 2026-12-12
 

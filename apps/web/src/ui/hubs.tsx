@@ -15,6 +15,7 @@ import {
   auctionStatusLabel,
   buildingDisplayName,
   buildingStateLabel,
+  crewDisplayName,
   formatGameDate,
   formatGameDuration,
   formatMoney,
@@ -321,7 +322,8 @@ function GovernmentHub({ economy, calendar, actions, projection }: HubProps) {
               {service.radiusCells > 0
                 ? `radio ${service.radiusCells} celdas`
                 : "cobertura por acceso, sin radio fijo"}{" "}
-              · {service.buildingsCovered} {service.buildingsCovered === 1 ? "edificio cubierto" : "edificios cubiertos"} · media{" "}
+              · {service.buildingsCovered}{" "}
+              {service.buildingsCovered === 1 ? "edificio cubierto" : "edificios cubiertos"} · media{" "}
               {service.meanCoveragePercent} %
             </li>
           ))}
@@ -706,13 +708,167 @@ function FinanceHub({ economy, calendar, actions }: HubProps) {
   );
 }
 
-function PortfolioHub({ economy, calendar, actions }: HubProps) {
+type CrewTransferSectionProps = Pick<HubProps, "actions" | "calendar" | "economy" | "projection">;
+
+export function CrewTransferSection({
+  economy,
+  actions,
+  projection,
+  calendar,
+}: CrewTransferSectionProps) {
+  const [selectedDistrictByCrew, setSelectedDistrictByCrew] = useState<Record<string, string>>({});
+  const [pendingCrewIds, setPendingCrewIds] = useState<Set<string>>(() => new Set());
+  const [acceptedDestinationByCrew, setAcceptedDestinationByCrew] = useState<
+    Record<string, string>
+  >({});
+  const districtName = (districtId: string | null) =>
+    projection.city.districts.find((district) => district.id === districtId)?.name ??
+    "Distrito desconocido";
+  const crews = economy.crews.filter((crew) => crew.organizationId === PLAYER);
+
+  const transferCrew = async (crewId: string, districtId: string) => {
+    setPendingCrewIds((current) => new Set(current).add(crewId));
+    try {
+      const accepted = await actions.transferCrew(crewId, districtId);
+      if (accepted) {
+        setAcceptedDestinationByCrew((current) => ({ ...current, [crewId]: districtId }));
+      }
+    } finally {
+      setPendingCrewIds((current) => {
+        const next = new Set(current);
+        next.delete(crewId);
+        return next;
+      });
+    }
+  };
+
+  return (
+    <CollapsibleSection
+      defaultOpen
+      summary={`${crews.length} cuadrilla(s) de la organización`}
+      title={
+        <>
+          <UiIcon name="crew" /> Cuadrillas
+        </>
+      }
+    >
+      {crews.length === 0 ? (
+        <p className="muted">Esta organización no tiene cuadrillas.</p>
+      ) : (
+        <ul aria-label="Gestión de cuadrillas" className="list-plain" role="list">
+          {crews.map((crew) => {
+            const members = [crew.supervisorAgentId, ...crew.workerAgentIds].map((agentId) =>
+              projection.agents.find((agent) => agent.id === agentId),
+            );
+            const site = economy.constructionSites.find(
+              (entry) => entry.id === crew.assignedWorkOrderId,
+            );
+            const travelDestination = crew.travel ? districtName(crew.travel.toDistrictId) : null;
+            const acceptedDestination = acceptedDestinationByCrew[crew.id];
+            const awaitingProjection =
+              acceptedDestination !== undefined &&
+              crew.districtId !== acceptedDestination &&
+              crew.travel?.toDistrictId !== acceptedDestination;
+            const selectedDestination =
+              crew.transferDestinationIds.find(
+                (districtId) => districtId === selectedDistrictByCrew[crew.id],
+              ) ?? "";
+            const isPending = pendingCrewIds.has(crew.id);
+            const status = crew.travel
+              ? `En traslado a ${travelDestination}; llegada estimada en ${formatGameDuration(
+                  Number(crew.travel.arriveAtTick) - Number(projection.tick),
+                  calendar,
+                )}.`
+              : site
+                ? `Asignada a ${buildingDisplayName(site.buildingType)} en ${districtName(site.districtId)}.`
+                : crew.availableForTransfer
+                  ? "Disponible para trabajar o trasladarse."
+                  : members.some((member) => member?.returningToBase)
+                    ? "Regresando a la sede."
+                    : members.some((member) => member?.state === "injured")
+                      ? "No disponible: hay miembros heridos."
+                      : "No disponible en este momento.";
+
+            return (
+              <li className="crew-transfer-row" key={crew.id}>
+                <strong>
+                  {crewDisplayName(crew.id)} · {members.length} integrantes
+                </strong>
+                <span className="muted">Distrito actual: {districtName(crew.districtId)}</span>
+                <span>{status}</span>
+                {crew.availableForTransfer ? (
+                  crew.transferDestinationIds.length > 0 ? (
+                    <div className="crew-transfer-controls">
+                      <label>
+                        Distrito de destino
+                        <select
+                          aria-label={`Distrito de destino para ${crewDisplayName(crew.id)}`}
+                          disabled={isPending || awaitingProjection}
+                          onChange={(event) =>
+                            setSelectedDistrictByCrew((current) => ({
+                              ...current,
+                              [crew.id]: event.currentTarget.value,
+                            }))
+                          }
+                          value={selectedDestination}
+                        >
+                          <option value="">Elige un distrito conectado</option>
+                          {crew.transferDestinationIds.map((districtId) => (
+                            <option key={districtId} value={districtId}>
+                              {districtName(districtId)}
+                            </option>
+                          ))}
+                        </select>
+                      </label>
+                      <button
+                        disabled={
+                          !selectedDestination ||
+                          isPending ||
+                          awaitingProjection ||
+                          !crew.availableForTransfer
+                        }
+                        onClick={() => void transferCrew(crew.id, selectedDestination)}
+                        type="button"
+                      >
+                        Trasladar
+                      </button>
+                    </div>
+                  ) : (
+                    <p className="muted">No hay otro distrito conectado disponible.</p>
+                  )
+                ) : null}
+                {isPending ? (
+                  <span aria-live="polite" className="muted" role="status">
+                    Esperando confirmación del motor…
+                  </span>
+                ) : awaitingProjection ? (
+                  <span aria-live="polite" className="muted" role="status">
+                    Traslado aceptado; esperando actualización de la ciudad…
+                  </span>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </CollapsibleSection>
+  );
+}
+
+function PortfolioHub({ economy, calendar, actions, projection }: HubProps) {
   const owned = economy.buildings.filter((building) => building.ownerOrganizationId === PLAYER);
   const statusIndex = indexAssetStatus(economy);
   const sites = economy.constructionSites.filter((site) => site.ownerOrganizationId === PLAYER);
   const ownedParcels = economy.parcels.filter((parcel) => parcel.ownerOrganizationId === PLAYER);
+
   return (
     <>
+      <CrewTransferSection
+        actions={actions}
+        calendar={calendar}
+        economy={economy}
+        projection={projection}
+      />
       <CollapsibleSection
         defaultOpen
         summary={`${owned.length} edificio(s) · ${ownedParcels.length} parcela(s) propia(s)`}
@@ -1040,8 +1196,7 @@ function CityHub({ economy, projection, calendar, actions, onSelectDistrict }: H
           {economy.employment.workers === 0
             ? "sin población trabajadora registrada"
             : `paro ${100 - economy.employment.employmentRatePercent} %`}{" "}
-          · salario índice{" "}
-          {economy.employment.salaryIndexPercent} %
+          · salario índice {economy.employment.salaryIndexPercent} %
         </p>
         <p className="muted">
           Vacancia patio {economy.housingMarket.vacancyPercentByBuildingType.courtyard_home ?? 0} %
@@ -1141,8 +1296,8 @@ function LoanRequestForm({ economy, actions }: { economy: Economy; actions: Game
       </label>
       <div>
         <p className="muted">
-          El banco presta hasta el {policy.collateralLoanToValuePercent} % del valor de la garantía y{" "}
-          {policy.maximumDebt} u. de deuda máxima; el impago puede abrir subasta.
+          El banco presta hasta el {policy.collateralLoanToValuePercent} % del valor de la garantía
+          y {policy.maximumDebt} u. de deuda máxima; el impago puede abrir subasta.
         </p>
         <button
           className="secondary-action"
@@ -1161,13 +1316,7 @@ function LoanRequestForm({ economy, actions }: { economy: Economy; actions: Game
  * cuántos puntos gastar (1-3) y `LobbyPolicy` suma 15 % de apoyo por punto extra; el concejo puede
  * desviar el resultado, así que la cifra sigue siendo una estimación.
  */
-function InfluenceLobbyControl({
-  economy,
-  actions,
-}: {
-  economy: Economy;
-  actions: GameActions;
-}) {
+function InfluenceLobbyControl({ economy, actions }: { economy: Economy; actions: GameActions }) {
   const [spend, setSpend] = useState(1);
   const clamped = Math.min(Math.max(spend, 1), 3);
   return (
@@ -1190,7 +1339,8 @@ function InfluenceLobbyControl({
         <UiIcon name="influence" /> Promover con {clamped} {clamped === 1 ? "punto" : "puntos"}
       </button>
       <p className="muted">
-        Cada punto extra suma 15 % de apoyo; el concejo gobernante puede empujar o frenar la votación.
+        Cada punto extra suma 15 % de apoyo; el concejo gobernante puede empujar o frenar la
+        votación.
       </p>
     </>
   );
@@ -1201,13 +1351,7 @@ function InfluenceLobbyControl({
  * campaña y revela el marcador comparado con el rival, que mientras dura es información privada.
  * No hay parada dura: "Seguir jugando" descarta la pantalla y la partida continúa.
  */
-export function CampaignResult({
-  economy,
-  onClose,
-}: {
-  economy: Economy;
-  onClose: () => void;
-}) {
+export function CampaignResult({ economy, onClose }: { economy: Economy; onClose: () => void }) {
   const campaign = economy.campaign;
   const score = campaign.score;
   if (!campaign.finished || !score) return null;
@@ -1225,7 +1369,11 @@ export function CampaignResult({
       player: `${score.player.occupiedUnits}`,
       rival: `${score.rival.occupiedUnits}`,
     },
-    { label: "Deuda", player: formatMoney(score.player.debt), rival: formatMoney(score.rival.debt) },
+    {
+      label: "Deuda",
+      player: formatMoney(score.player.debt),
+      rival: formatMoney(score.rival.debt),
+    },
   ];
   return (
     <aside aria-label="Resultado de la campaña" className="campaign-result">
@@ -1249,15 +1397,15 @@ export function CampaignResult({
           {rows.map((row) => (
             <tr key={row.label}>
               <th>{row.label}</th>
-            <td>{row.player}</td>
-            <td>{row.rival}</td>
+              <td>{row.player}</td>
+              <td>{row.rival}</td>
             </tr>
           ))}
         </tbody>
       </table>
       <p className="muted">
-        El marcador compara el patrimonio al cierre del mes {campaign.lengthMonths}; la partida sigue
-        abierta si quieres continuar.
+        El marcador compara el patrimonio al cierre del mes {campaign.lengthMonths}; la partida
+        sigue abierta si quieres continuar.
       </p>
       <button className="primary-action" onClick={onClose} type="button">
         Seguir jugando

@@ -27,9 +27,35 @@ const pageErrors = [];
 const failedRequests = [];
 const switchTimesMs = [];
 const memoryCycleSamples = [];
+const transitionSamples = [];
 const lifecycleCycles = Math.max(0, Number(process.env.WORLD3D_PILOT_CYCLES ?? 10));
 let startupConnectionFailures = 0;
 let selectionDiagnostics = null;
+
+async function recordTransition(targetPage, phase, cycle) {
+  transitionSamples.push({
+    phase,
+    cycle,
+    at: new Date().toISOString(),
+    ...(await targetPage.evaluate(() => ({
+      view25dPressed: document
+        .querySelector("button[aria-label='2.5D']")
+        ?.getAttribute("aria-pressed"),
+      view3dPressed: document
+        .querySelector("button[aria-label='3D experimental']")
+        ?.getAttribute("aria-pressed"),
+      canvas25dPresent: Boolean(document.querySelector(".map-canvas canvas")),
+      canvas3dPresent: Boolean(
+        document.querySelector("[data-testid='world3d-district-canvas'] canvas"),
+      ),
+      projectedId: document
+        .querySelector(".world3d-district-pilot")
+        ?.getAttribute("data-selected-entity-id"),
+      selectedTarget: window.__landlordUiTest?.selectedTarget() ?? null,
+      tick: window.__landlordUiTest?.tick() ?? null,
+    }))),
+  });
+}
 
 async function openGame(targetPage) {
   let started = false;
@@ -162,11 +188,13 @@ try {
 
   const switchTo3d = async () => {
     const start = Date.now();
+    await recordTransition(page, "before-3d", transitionSamples.length);
     await view3d.click();
     await page
       .locator("[data-testid='world3d-district-canvas'] canvas")
       .waitFor({ timeout: 20_000 });
     switchTimesMs.push(Date.now() - start);
+    await recordTransition(page, "after-3d-canvas", transitionSamples.length);
   };
   await switchTo3d();
   await page.waitForFunction(
@@ -309,9 +337,11 @@ try {
       );
     }
     start = Date.now();
+    await recordTransition(page, "before-2.5d", cycle + 1);
     await button25d.click();
     await page.locator(".map-canvas canvas").waitFor({ timeout: 15_000 });
     switchTimesMs.push(Date.now() - start);
+    await recordTransition(page, "after-2.5d-canvas", cycle + 1);
     if ((cycle + 1) % 10 === 0 || cycle + 1 === lifecycleCycles)
       memoryCycleSamples.push({
         cycle: cycle + 1,
@@ -424,6 +454,7 @@ try {
     failedRequests,
     startupConnectionFailures,
     selectionDiagnostics,
+    transitionSamples,
     screenshot: "world3d-district.png",
   };
   const reportPath = resolve(evidenceRoot, "world3d-district-smoke.json");
@@ -443,6 +474,8 @@ try {
     pageErrors,
     failedRequests,
     switchTimesMs,
+    selectionDiagnostics,
+    transitionSamples,
   };
   writeFileSync(
     resolve(evidenceRoot, "world3d-district-smoke-failure.json"),

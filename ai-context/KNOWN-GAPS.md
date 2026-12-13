@@ -27,8 +27,9 @@
   y VRAM fiable antes de afirmar ausencia de retención; no se modificó runtime. World3D sigue
   experimental. Ver `docs/execution/phase-4/wp4-15-v16/04-renderer-stability.md`.
 - V16.5: paquete automatizado no cubre aún ciudad completa, centro cívico, parque/suelo público ni
-  fin de campaña en capturas representativas. Playtest y evaluación visual humana continúan PENDING;
-  automatismos no equivalen a aprobación.
+  fin de campaña o contexto de barrios poblados en capturas representativas. El paquete es parcial;
+  el playtest y la evaluación visual humana continúan PENDING; automatismos no equivalen a aprobación.
+  Checklist: `docs/execution/phase-4/wp4-15-v16/05-human-acceptance.md`.
 
 ## Producto
 - nombre comercial definitivo;

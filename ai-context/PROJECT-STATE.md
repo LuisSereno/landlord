@@ -64,6 +64,12 @@ Resultado CONDITIONAL por memoria y máximos puntuales; no se cambió código de
 VRAM ni se probó la MX250. Acta: `docs/execution/phase-4/wp4-15-v16/04-renderer-stability.md`.
 V16.5 debe preservar PENDING humano y exponer los vacíos de captura urbana.
 
+V16.5 prepara checklist V.d con capturas reales de viaje de cuadrilla, obra remota, planta de dos
+parcelas y las dos vistas del piloto. El paquete es parcial: faltan ciudad completa, centro cívico,
+suelo público y fin de campaña; los barrios capturados no muestran densidad suficiente para revisar
+la coherencia global. La aprobación humana sigue PENDING. Acta:
+`docs/execution/phase-4/wp4-15-v16/05-human-acceptance.md`.
+
 ## WP4.15-V.14 — estado 2026-12-12
 
 V14.14 concluye con **CONDITIONAL GO para continuar desarrollo y NO GO para release/promoción**. Phaser

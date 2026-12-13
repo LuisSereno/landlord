@@ -46,15 +46,26 @@ function browserTreeMemoryKb(pid) {
         }
     }
     const tree = processes.filter((entry) => descendants.has(entry.processId));
-    const pssKb = tree.reduce((total, entry) => {
+    const processDetails = tree.map((entry) => {
       try {
         const summary = readFileSync(`/proc/${entry.processId}/smaps_rollup`, "utf8");
-        return total + Number(summary.match(/^Pss:\s+(\d+) kB$/m)?.[1] ?? 0);
+        const command = readFileSync(`/proc/${entry.processId}/cmdline`, "utf8");
+        const type = command.match(/--type=([^\0]+)/)?.[1] ?? "browser";
+        return {
+          pid: entry.processId,
+          type,
+          rssKb: entry.rss,
+          pssKb: Number(summary.match(/^Pss:\s+(\d+) kB$/m)?.[1] ?? 0),
+        };
       } catch {
-        return total;
+        return { pid: entry.processId, type: "unknown", rssKb: entry.rss, pssKb: 0 };
       }
-    }, 0);
-    return { rssKb: tree.reduce((total, entry) => total + entry.rss, 0), pssKb };
+    });
+    return {
+      rssKb: tree.reduce((total, entry) => total + entry.rss, 0),
+      pssKb: processDetails.reduce((total, entry) => total + entry.pssKb, 0),
+      ...(process.env.V17_PROCESS_DETAIL === "1" ? { processes: processDetails } : {}),
+    };
   } catch {
     return null;
   }

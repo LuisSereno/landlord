@@ -53,6 +53,7 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp-gameplay-stability/12-browser-playtest.md](phase-4/wp-gameplay-stability/12-browser-playtest.md) | FASE 12: partida de UI real, save/load, producto, soak y marcador de 24 meses (2026-12-12) |
 | Acta | [phase-4/wp-gameplay-stability/13-gate-decision.md](phase-4/wp-gameplay-stability/13-gate-decision.md) | FASE 13: consolidación técnica, balance, navegador y decisión CONDITIONAL GO (2026-12-12) |
 | Acta | [phase-4/wp4-15-v16/00-baseline.md](phase-4/wp4-15-v16/00-baseline.md) | WP4.15-V16.0: baseline reproducible y auditoría inicial de contratos (2026-12-13) |
+| Acta | [phase-4/wp4-15-v16/01a-transfer-audit.md](phase-4/wp4-15-v16/01a-transfer-audit.md) | WP4.15-V16.1A: auditoría de dominio, Worker, proyección y UI de traslados (2026-12-13) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

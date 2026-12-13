@@ -1,5 +1,12 @@
 # Huecos y decisiones pendientes
 
+## WP4.15-V16 — traslado de cuadrillas (2026-12-13)
+
+- `TransferCrew` existe, pero falta exponerlo por Worker/UI y publicar destino/ETA en la proyección.
+- La validación no protege una cuadrilla asignada: el viaje limpia las tareas de sus agentes y puede
+  dejar intacta la asignación de obra. Reproducir y corregir en V16.1B antes de habilitar el control.
+- Evidencia: `docs/execution/phase-4/wp4-15-v16/01a-transfer-audit.md`.
+
 ## Producto
 - nombre comercial definitivo;
 - época histórica o universo ficticio exacto;

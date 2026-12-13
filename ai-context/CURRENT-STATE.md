@@ -27,7 +27,14 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
   [producción V16.2C](../docs/execution/phase-4/wp4-15-v16/02c-production-e2e.md) y
   [exportación/importación V16.2D](../docs/execution/phase-4/wp4-15-v16/02d-export-import-e2e.md).
   La matriz V16.2E repitió los cuatro E2E económicos en secuencia; todos pasan. Acta:
-  [gate económico](../docs/execution/phase-4/wp4-15-v16/02-economic-gate.md). Siguiente: V16.3.
+  [gate económico](../docs/execution/phase-4/wp4-15-v16/02-economic-gate.md).
+- V16.3 ejecutó 36 campañas de 24 meses (1/3/9 distritos, seeds 1/42/2026, ambas políticas
+  rivales y `passive`/`delegated_balanced` para jugador), con hitos 1/6/12/18/24 y replay
+  determinista; invariantes 0. Sólo 3/36 comparaciones favorecen al jugador en patrimonio. Las
+  campañas no ejercitan operaciones industriales ni traslado remoto, y la renta se basa en el ledger
+  de hasta 500 transacciones. Acta y límites en
+  [V16.3](../docs/execution/phase-4/wp4-15-v16/03-competitive-balance.md); JSON local en
+  `artifacts/qa-playtest/wp4-15-v16/03-campaigns/campaign-matrix.json`. Siguiente: V16.4.
 - El árbol ya tenía dos JPG de golden y `firebase-debug.log` modificados; se preservan fuera de los
   commits V16. La rama sigue sin push ni merge. V.d humano y promoción World3D siguen pendientes.
 

@@ -8,10 +8,19 @@
   save/load (durante viaje y obra) en ciudad de nueve distritos. La cobertura repetida de toda la
   ciudad queda limitada a un distrito conectado y una cuadrilla.
 - V16.2A–E pasan con UI y persistencia; la matriz repitió los cuatro E2E económicos
-  secuencialmente. El siguiente bloque pendiente es V16.3, campañas multidistrito y balance.
+  secuencialmente.
 - Se corrigieron los vencimientos mensuales a mitad de periodo para préstamos y primas, y el
   progreso de sitios de reparación con técnico asignado. V16.2C valida costes/productos al pausar y
   reanudar; V16.2D conserva esa partida por export/import. Evidencia: `docs/execution/phase-4/wp4-15-v16/`.
+- V16.3 pasa determinismo e invariantes en 36 campañas de 24 meses. Señal pendiente de balance:
+  jugador arriba en patrimonio sólo 3/36 comparaciones; `passive` registra cero rentas en 18/18 y
+  `delegated_balanced` genera rentas en 18/18. No se ajustan constantes con esta matriz. Cobertura:
+  tres seeds (1/42/2026), sólo `passive`/`delegated_balanced`, sin producción ejecutada ni traslado
+  remoto en campaña; el rival registra rentas en todos los casos. Las campañas no persisten una
+  historia de obras abandonadas; obras activas al cierre 0. Rentas históricas están limitadas por el
+  ledger de 500 transacciones. Revisar la lectura competitiva con aceptación humana y campañas que
+  ejerzan industria/traslados antes de decidir balance. Acta:
+  `docs/execution/phase-4/wp4-15-v16/03-competitive-balance.md`.
 
 ## Producto
 - nombre comercial definitivo;

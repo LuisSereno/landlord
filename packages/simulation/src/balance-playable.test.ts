@@ -395,6 +395,7 @@ type PlayableOutcome = {
   audit: CommandAudit;
   metrics: BalanceMetrics;
   violations: string[];
+  milestones: CampaignMilestone[];
 };
 
 type OrganizationCampaignMetrics = {
@@ -412,6 +413,38 @@ type OrganizationCampaignMetrics = {
   rejectedDecisions: number;
   economicInactivityAtClose: boolean;
 };
+
+type CampaignMilestone = {
+  month: number;
+  player: OrganizationCampaignMetrics;
+  rival: OrganizationCampaignMetrics;
+  playerInventory: ReturnType<typeof playerInventory>;
+  production: {
+    playerOperationCount: number;
+    rivalOperationCount: number;
+    playerOperatingCost: number;
+    rivalOperatingCost: number;
+  };
+  works: {
+    playerOpen: number;
+    playerUnassigned: number;
+    rivalOpen: number;
+    rivalUnassigned: number;
+  };
+  crews: {
+    playerTotal: number;
+    playerAvailable: number;
+    playerAssigned: number;
+    playerTravellingAgents: number;
+    rivalTotal: number;
+    rivalAvailable: number;
+    rivalAssigned: number;
+    rivalTravellingAgents: number;
+  };
+  incidents: { total: number; active: number };
+};
+
+const CAMPAIGN_MILESTONES = [1, 6, 12, 18, 24] as const;
 
 function campaignOrganizationMetrics(
   state: GameState,
@@ -480,6 +513,90 @@ function campaignOrganizationMetrics(
   };
 }
 
+function campaignMilestone(
+  state: GameState,
+  month: number,
+  audit: CommandAudit,
+): CampaignMilestone {
+  const organizationStats = (organizationId: ReturnType<typeof parseOrganizationId>) => {
+    const sites = [...state.phase2.constructionSites.values()].filter(
+      (site) => site.ownerOrganizationId === organizationId && site.kind === "construction",
+    );
+    const crews = [...state.phase2.crews.values()].filter(
+      (crew) => crew.organizationId === organizationId,
+    );
+    const busyCrewIds = new Set(
+      [...state.phase2.constructionSites.values()].flatMap((site) => site.assignedCrewIds),
+    );
+    const agents = [...state.agents.values()].filter(
+      (agent) => agent.organizationId === organizationId,
+    );
+    const monthStartTick = (month - 1) * GAME_MONTH_TICKS;
+    const productionTransactions = state.phase2.transactions.filter(
+      (transaction) =>
+        transaction.organizationId === organizationId &&
+        transaction.cause === "production_operation" &&
+        transaction.direction === "debit" &&
+        transaction.tick > monthStartTick &&
+        transaction.tick <= month * GAME_MONTH_TICKS,
+    );
+    return {
+      open: sites.length,
+      unassigned: sites.filter((site) => site.assignedCrewIds.length === 0).length,
+      totalCrews: crews.length,
+      availableCrews: crews.filter((crew) => !busyCrewIds.has(crew.id)).length,
+      assignedCrews: crews.filter((crew) => busyCrewIds.has(crew.id)).length,
+      travellingAgents: agents.filter((agent) => agent.travel).length,
+      productionCount: productionTransactions.length,
+      operatingCost: productionTransactions.reduce(
+        (sum, transaction) => sum + transaction.amount,
+        0,
+      ),
+    };
+  };
+  const player = organizationStats(PLAYER_ORGANIZATION_ID);
+  const rival = organizationStats(RIVAL_ORGANIZATION_ID);
+  return {
+    month,
+    player: campaignOrganizationMetrics(state, PLAYER_ORGANIZATION_ID, month, rejectedTotal(audit)),
+    rival: campaignOrganizationMetrics(
+      state,
+      RIVAL_ORGANIZATION_ID,
+      month,
+      state.phase2.rivalAi.memory.lossCount,
+    ),
+    playerInventory: { ...playerInventory(state) },
+    production: {
+      playerOperationCount: player.productionCount,
+      rivalOperationCount: rival.productionCount,
+      playerOperatingCost: player.operatingCost,
+      rivalOperatingCost: rival.operatingCost,
+    },
+    works: {
+      playerOpen: player.open,
+      playerUnassigned: player.unassigned,
+      rivalOpen: rival.open,
+      rivalUnassigned: rival.unassigned,
+    },
+    crews: {
+      playerTotal: player.totalCrews,
+      playerAvailable: player.availableCrews,
+      playerAssigned: player.assignedCrews,
+      playerTravellingAgents: player.travellingAgents,
+      rivalTotal: rival.totalCrews,
+      rivalAvailable: rival.availableCrews,
+      rivalAssigned: rival.assignedCrews,
+      rivalTravellingAgents: rival.travellingAgents,
+    },
+    incidents: {
+      total: state.phase2.incidents.size,
+      active: [...state.phase2.incidents.values()].filter(
+        (incident) => incident.status === "active",
+      ).length,
+    },
+  };
+}
+
 function acceptedTotal(audit: CommandAudit): number {
   return Object.values(audit).reduce((total, tally) => total + tally.accepted, 0);
 }
@@ -500,6 +617,7 @@ function runPlayableCampaign(
 ): PlayableOutcome {
   const state = createInitialState(seed, options);
   const audit: CommandAudit = {};
+  const milestones: CampaignMilestone[] = [];
   const send = createCommandSender(state, `playable-${strategy.id}-${seed}`, audit);
   send.setMaintenancePolicy(strategy.maintenance);
   send.setAutomationPolicy({
@@ -508,9 +626,13 @@ function runPlayableCampaign(
     maintenanceRepairThreshold: strategy.maintenanceRepairThreshold,
     financeCashFloor: FINANCE_CASH_FLOOR,
   });
-  for (let tick = 0; tick < GAME_MONTH_TICKS * months; tick += 1) {
-    advanceProductSystems(state);
-    if (state.clock.tick % GAME_DAY_TICKS === 0) runGrowthRoutine(state, send);
+  for (let month = 1; month <= months; month += 1) {
+    for (let tick = 0; tick < GAME_MONTH_TICKS; tick += 1) {
+      advanceProductSystems(state);
+      if (state.clock.tick % GAME_DAY_TICKS === 0) runGrowthRoutine(state, send);
+    }
+    if ((CAMPAIGN_MILESTONES as readonly number[]).includes(month))
+      milestones.push(campaignMilestone(state, month, audit));
   }
   const metrics = measureBalance(state);
   const player = metrics.organizations.find(
@@ -544,6 +666,7 @@ function runPlayableCampaign(
     audit,
     metrics,
     violations: detectInvariantViolations(state),
+    milestones,
   };
 }
 
@@ -776,6 +899,61 @@ describe("Balance jugable (revisión de WP4.14)", () => {
         `PLAYABLE_COMPETITIVENESS_MATRIX ${JSON.stringify({ summary, outcomes })}`,
       );
       expect(outcomes).toHaveLength(96);
+    },
+    600_000,
+  );
+
+  it.skipIf(environment.process?.env?.V16_CAMPAIGN_MATRIX !== "1")(
+    "V16 multidistrict campaigns: 24 months, five milestones, varied city sizes and rivalry",
+    () => {
+      const cities = [
+        { id: parseCityProfileId("ciudad_del_umbral_barrio_v1"), districts: 1 },
+        { id: parseCityProfileId("ciudad_del_umbral_tres_barrios_v1"), districts: 3 },
+        { id: parseCityProfileId("ciudad_del_umbral_v1"), districts: 9 },
+      ] as const;
+      const seeds = [1, 42, 2026] as const;
+      const rivalProfiles: readonly FactionProfileId[] = ["conservative", "expansionist"];
+      const playerStrategies = [STRATEGIES[0]!, STRATEGIES[3]!] as const;
+      const outcomes = cities.flatMap((city) =>
+        seeds.flatMap((seed) =>
+          rivalProfiles.flatMap((rivalStrategy) =>
+            playerStrategies.map((strategy) =>
+              runPlayableCampaign(strategy, seed, 24, {
+                cityProfileId: city.id,
+                rivalStrategy,
+              }),
+            ),
+          ),
+        ),
+      );
+      for (const outcome of outcomes) {
+        const label = `${outcome.cityProfileId}:${outcome.seed}:${outcome.rivalStrategy}:${outcome.strategy}`;
+        expect(outcome.violations, label).toEqual([]);
+        expect(
+          outcome.milestones.map((milestone) => milestone.month),
+          label,
+        ).toEqual([...CAMPAIGN_MILESTONES]);
+        expect(outcome.acceptedCommands, label).toBeGreaterThan(0);
+      }
+      const repeated = runPlayableCampaign(playerStrategies[0]!, seeds[0]!, 24, {
+        cityProfileId: cities[0].id,
+        rivalStrategy: rivalProfiles[0]!,
+      });
+      expect(JSON.stringify(repeated)).toBe(JSON.stringify(outcomes[0]));
+      const result = {
+        schema: "landlord.v16.campaign-matrix.v1",
+        monthsPerCampaign: 24,
+        milestones: CAMPAIGN_MILESTONES,
+        campaigns: outcomes.length,
+        seeds,
+        cities,
+        rivalProfiles,
+        playerStrategies: playerStrategies.map(({ id }) => id),
+        determinismReplay: true,
+        outcomes,
+      };
+      environment.console?.log(`V16_CAMPAIGN_MATRIX ${JSON.stringify(result)}`);
+      expect(outcomes).toHaveLength(36);
     },
     600_000,
   );

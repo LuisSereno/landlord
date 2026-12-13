@@ -40,7 +40,20 @@ verificó el primer ciclo (+2 cemento/−80 u.), pausa sin cambio de ciclo, caja
 archivo desde portada; edificios, solares, cuadrillas, caja e inventario coincidieron y el siguiente
 ciclo volvió a producir +2/−80. V16.2E repitió los cuatro E2E económicos consecutivamente; PASS.
 Evidencias: `02c-production-e2e.md`, `02d-export-import-e2e.md`, `02-economic-gate.md` y sus
-reportes bajo `artifacts/qa-playtest/wp4-15-v16/`. Siguiente: V16.3 campañas multidistrito.
+reportes bajo `artifacts/qa-playtest/wp4-15-v16/`.
+
+V16.3 añadió al harness jugable captura de hitos económicos y ejecutó 36 campañas de 24 meses:
+ciudades de 1/3/9 distritos, seeds 1/42/2026, estrategias de jugador `passive` y
+`delegated_balanced`, rivales `conservative` y `expansionist`. Cinco cierres por caso y replay exacto;
+0 violaciones estructurales. El jugador lidera patrimonio en 3/36 pares. `passive` no genera rentas
+en 18 casos; `delegated_balanced` sí en sus 18; el rival registra rentas en los 36. No se observan
+impagos, obras abiertas al cierre ni viajes de agentes. La matriz tampoco ejecuta operaciones
+industriales, y sus campañas no trasladan cuadrillas del jugador entre distritos. Sin cambios de
+balance. Resultado CONDITIONAL: la diferencia competitiva queda para revisión de producto; el
+ledger conserva hasta 500 transacciones, así que las sumas históricas de rentas tienen ese límite.
+Acta: `docs/execution/phase-4/wp4-15-v16/03-competitive-balance.md`; JSON local:
+`artifacts/qa-playtest/wp4-15-v16/03-campaigns/campaign-matrix.json`. Siguiente: V16.4, estabilidad
+de render.
 
 ## WP4.15-V.14 — estado 2026-12-12
 

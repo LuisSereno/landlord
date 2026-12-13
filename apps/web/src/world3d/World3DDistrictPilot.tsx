@@ -19,6 +19,7 @@ declare global {
   interface Window {
     __landlordWorld3DTest?: {
       projectCell: (cell: { x: number; y: number }) => { x: number; y: number } | null;
+      ready: () => boolean;
     };
   }
 }
@@ -63,6 +64,7 @@ export function World3DDistrictPilot({
     if (new URLSearchParams(window.location.search).get("cameraTest") !== "1") return undefined;
     window.__landlordWorld3DTest = {
       projectCell: (cell) => controlsRef.current?.projectCell(cell) ?? null,
+      ready: () => controlsRef.current !== null,
     };
     return () => {
       delete window.__landlordWorld3DTest;

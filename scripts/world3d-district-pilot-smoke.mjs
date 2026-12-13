@@ -48,6 +48,10 @@ async function recordTransition(targetPage, phase, cycle) {
       canvas3dPresent: Boolean(
         document.querySelector("[data-testid='world3d-district-canvas'] canvas"),
       ),
+      world3dReady: window.__landlordWorld3DTest?.ready() ?? false,
+      world3dMetrics:
+        document.querySelector("[data-testid='world3d-district-metrics']")?.textContent ?? null,
+      districtLabel: document.querySelector(".city-minimap-current")?.textContent ?? null,
       projectedId: document
         .querySelector(".world3d-district-pilot")
         ?.getAttribute("data-selected-entity-id"),
@@ -324,6 +328,9 @@ try {
           canvasPresent: Boolean(
             document.querySelector("[data-testid='world3d-district-canvas'] canvas"),
           ),
+          world3dReady: window.__landlordWorld3DTest?.ready() ?? false,
+          world3dMetrics:
+            document.querySelector("[data-testid='world3d-district-metrics']")?.textContent ?? null,
         }),
         { expectedId: parcelId, cycleNumber: cycle + 1 },
       );

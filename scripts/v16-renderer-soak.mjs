@@ -50,7 +50,11 @@ function browserTreeMemoryKb(pid) {
       try {
         const summary = readFileSync(`/proc/${entry.processId}/smaps_rollup`, "utf8");
         const command = readFileSync(`/proc/${entry.processId}/cmdline`, "utf8");
-        const type = command.match(/--type=([^\0]+)/)?.[1] ?? "browser";
+        const type =
+          command
+            .split("\0")
+            .find((argument) => argument.startsWith("--type="))
+            ?.slice("--type=".length) ?? "browser";
         return {
           pid: entry.processId,
           type,

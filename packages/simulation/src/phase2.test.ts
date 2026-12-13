@@ -918,6 +918,38 @@ describe("WP3.4 banking and debt", () => {
     expect(afterTotal).toBe(beforeTotal);
   });
 
+  it("aligns a loan accepted mid-month with the next monthly close", () => {
+    const state = createInitialState(35);
+    const parcelId = parseParcelId("parcel_00000001");
+    dispatchProductCommand(state, command("midmonth-loan-buy", "BuyParcel", { parcelId }));
+    state.phase2.parcels.get(parcelId)!.marketValue = parseMoney(2000);
+    state.clock.tick = parseTick(185);
+    dispatchProductCommand(
+      state,
+      command("midmonth-loan-request", "RequestLoan", {
+        amount: parseMoney(600),
+        termMonths: 12,
+        collateralParcelId: parcelId,
+      }),
+    );
+    dispatchProductCommand(
+      state,
+      command("midmonth-loan-accept", "AcceptLoanOffer", { loanId: parseLoanId("loan_00000001") }),
+    );
+
+    const loan = state.phase2.loans.get(parseLoanId("loan_00000001"))!;
+    expect(loan.nextPaymentTick).toBe(GAME_MONTH_TICKS);
+    const transactionCountBefore = state.phase2.transactions.length;
+    advanceToTick(state, GAME_MONTH_TICKS);
+    expect(loan).toMatchObject({ status: "active", outstandingPrincipal: 550 });
+    expect(loan.nextPaymentTick).toBe(GAME_MONTH_TICKS * 2);
+    expect(
+      state.phase2.transactions.slice(transactionCountBefore).some(
+        (transaction) => transaction.cause === "loan_payment" && transaction.tick === GAME_MONTH_TICKS,
+      ),
+    ).toBe(true);
+  });
+
   it("amortizes once per due month and persists the next due tick", () => {
     const state = createInitialState(32);
     const parcelId = parseParcelId("parcel_00000001");
@@ -1584,7 +1616,7 @@ describe("WP3.9 auctions and insolvency recovery", () => {
       status: "active",
       outstandingPrincipal: 630,
       remainingMonths: 12,
-      nextPaymentTick: GAME_MONTH_TICKS * 2 + 1 + GAME_MONTH_TICKS,
+      nextPaymentTick: GAME_MONTH_TICKS * 3,
     });
     expect(state.phase2.insolvency.auctionsByLoanId[loan.id]?.status).toBe("closed");
   });

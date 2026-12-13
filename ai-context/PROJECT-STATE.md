@@ -20,6 +20,13 @@ y un distrito destino. V16.2 sigue pendiente. Actas:
 `docs/execution/phase-4/wp4-15-v16/00-baseline.md`, `01a-transfer-audit.md`,
 `01b-transfer-domain.md`, `01c-transfer-ui.md` y `01d-transfer-e2e.md`.
 
+V16.2A reprodujo una cuota perdida: aceptación en tick 185 dejaba vencimiento 36.185, incompatible
+con el procesador que sólo corre en cierres divisibles por 36.000. Aceptación y refinanciación ahora
+apuntan al siguiente cierre; la regresión liquida en 36.000. E2E con seed 7 compró una garantía de
+1.200 u., aceptó 500 u., mantuvo patrimonio/ingreso iguales, restauró Snapshot y pagó 85 u. en el
+primer cierre, reduciendo el principal a 416 u. Evidencia: `02a-loans-e2e.md` y
+`artifacts/qa-playtest/wp4-15-v16/02a-loans-e2e/loan-e2e.json`. V16.2B–E siguen pendientes.
+
 ## WP4.15-V.14 — estado 2026-12-12
 
 V14.14 concluye con **CONDITIONAL GO para continuar desarrollo y NO GO para release/promoción**. Phaser

@@ -7,7 +7,8 @@
 - V16.1D pasa: Playwright ejecutó traslado, llegada, compra, construcción, asignación y dos ciclos
   save/load (durante viaje y obra) en ciudad de nueve distritos. La cobertura repetida de toda la
   ciudad queda limitada a un distrito conectado y una cuadrilla.
-- Siguen pendientes las operaciones económicas end-to-end V16.2.
+- V16.2A (préstamos/garantías) pasa con primera cuota y save/load desde UI; V16.2B (seguros y
+  mantenimiento), 2C (producción), 2D (export/import) y 2E (matriz integrada) siguen pendientes.
 - Evidencia: `docs/execution/phase-4/wp4-15-v16/01a-transfer-audit.md` a `01c-transfer-ui.md`.
 
 ## Producto

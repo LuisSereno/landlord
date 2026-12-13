@@ -32,6 +32,9 @@ mantienen en WP3.9, donde se tratarán junto a las crisis económicas.
 - `pnpm typecheck`: OK.
 - `pnpm format:check`: OK tras la implementación.
 - La proyección excluye el desembolso de ingreso operativo y conserva el pasivo en balance.
+- V16.2A (2026-12-13) encontró y corrigió la programación de vencimientos aceptados a mitad de
+  mes: ahora usan el siguiente cierre mensual efectivo. La cuota y save/load quedaron probados en
+  Playwright real; detalle en `docs/execution/phase-4/wp4-15-v16/02a-loans-e2e.md`.
 
 ## Condición resuelta
 

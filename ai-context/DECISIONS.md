@@ -90,6 +90,11 @@ Mantenimiento, deterioro y seguros formarán parte del riesgo financiero de la p
 ## D-024 — Sistema bancario y liquidez
 Estado: decidido conceptualmente.
 Se distinguirán patrimonio, cash, deuda, liquidez y solvencia. Los bancos podrán valorar riesgo y variar condiciones de crédito.
+Implementación verificada en V16.2A (2026-12-13): la aceptación o refinanciación programa la cuota
+para el siguiente cierre mensual (`nextPaymentTick` divisible por `GAME_MONTH_TICKS`), ya que el
+procesador de cuotas sólo corre en cierres y conserva comparación de tick exacta. La aceptación a
+mitad del mes siguiente paga en ese cierre; el desembolso aumenta caja y pasivo por igual, no ingreso
+operativo ni patrimonio. Regresión y E2E: `docs/execution/phase-4/wp4-15-v16/02a-loans-e2e.md`.
 
 ## D-025 — Bancarrota no implica Game Over automático
 Estado: decidido conceptualmente.

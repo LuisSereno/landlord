@@ -8,8 +8,10 @@ V16.0 registra HEAD `fce958660c8d0a66b9b6979036762877434a8267` en `wip/organizat
 Lint, typecheck, arquitectura, build y las suites shared (81), simulation (694 PASS/21 omitidas) y
 web (507 PASS/4 omitidas) pasan en la corrida actual. La auditoría localiza `TransferCrew` en el
 dominio y las pruebas de traslado, pero el cliente Worker y la proyección no exponen un ciclo de
-traslado visible para el jugador. V16.1A sigue pendiente de auditar disponibilidad, viajes y
-persistencia. Acta: `docs/execution/phase-4/wp4-15-v16/00-baseline.md`.
+traslado visible para el jugador. V16.1A confirmó que rutas y snapshot ya existen, pero faltaba
+proyectar destino/ETA. V16.1B reproduce y corrige el traslado de cuadrillas ocupadas, con 13 pruebas
+focalizadas, typecheck y lint focalizado en verde; UI/Worker/proyección siguen pendientes. Actas:
+`docs/execution/phase-4/wp4-15-v16/00-baseline.md` y `01a-transfer-audit.md`, `01b-transfer-domain.md`.
 
 ## WP4.15-V.14 — estado 2026-12-12
 

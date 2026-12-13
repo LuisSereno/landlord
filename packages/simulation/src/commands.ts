@@ -1514,10 +1514,25 @@ export function dispatchProductCommand(
       .map((agentId) => state.agents.get(agentId))
       .filter((agent): agent is NonNullable<typeof agent> => agent !== undefined);
     if (members.length === 0) return { accepted: false, code: "AGENT_NOT_FOUND" };
+    if (
+      [...state.phase2.constructionSites.values()].some((site) =>
+        site.assignedCrewIds.includes(crew.id),
+      )
+    ) {
+      return { accepted: false, code: "CREW_UNAVAILABLE" };
+    }
     if (members.some((agent) => agent.districtId !== members[0]!.districtId))
       return { accepted: false, code: "AGENT_NOT_IN_DISTRICT" };
     if (members.some((agent) => agent.travel))
       return { accepted: false, code: "AGENT_ALREADY_TRAVELLING" };
+    if (
+      members.some(
+        (agent) =>
+          agent.state !== "idle" || agent.task !== null || agent.returningToBase,
+      )
+    ) {
+      return { accepted: false, code: "CREW_UNAVAILABLE" };
+    }
     const plan = startAgentTravel(state, members[0]!.id, command.payload.toDistrictId);
     if (!plan) return { accepted: false, code: "DISTRICT_NOT_CONNECTED" };
     for (const agent of members.slice(1)) {

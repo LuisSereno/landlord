@@ -2,10 +2,12 @@ import { describe, expect, it } from "vitest";
 
 import {
   parseCommandId,
+  parseConstructionSiteId,
   parseCrewId,
   parseDistrictId,
   parseOrganizationId,
   parsePersonId,
+  type ConstructionSite,
   type ProductCommand,
 } from "@landlord/shared";
 
@@ -72,6 +74,9 @@ describe("V.d.0 traslado de cuadrillas y agentes", () => {
     const crew = state.phase2.crews.get(parseCrewId("crew_00000001"))!;
     const members = [crew.supervisorAgentId, ...crew.workerAgentIds];
     const arrival = gatewayCell(state, PLAYER_HOME_DISTRICT_ID, NEIGHBOUR_EAST)!;
+    const balanceBefore = state.phase2.balances.get(PLAYER_ORGANIZATION_ID);
+    const inventoryBefore = { ...state.phase2.inventories.get(PLAYER_ORGANIZATION_ID)! };
+    const agentCountBefore = state.agents.size;
 
     expect(
       dispatchProductCommand(
@@ -79,6 +84,9 @@ describe("V.d.0 traslado de cuadrillas y agentes", () => {
         command("TransferCrew", { crewId: crew.id, toDistrictId: NEIGHBOUR_EAST }),
       ),
     ).toMatchObject({ accepted: true });
+    expect(state.phase2.balances.get(PLAYER_ORGANIZATION_ID)).toBe(balanceBefore);
+    expect(state.phase2.inventories.get(PLAYER_ORGANIZATION_ID)).toEqual(inventoryBefore);
+    expect(state.agents.size).toBe(agentCountBefore);
 
     for (const agentId of members) {
       const agent = state.agents.get(agentId)!;
@@ -155,6 +163,151 @@ describe("V.d.0 traslado de cuadrillas y agentes", () => {
         }),
       ),
     ).toMatchObject({ accepted: false, code: "ACTOR_NOT_AUTHORIZED" });
+  });
+
+  it("rechaza una cuadrilla ocupada sin desmontar su trabajo ni duplicarla", () => {
+    const state = createInitialState(1);
+    const crew = state.phase2.crews.get(parseCrewId("crew_00000001"))!;
+    const siteId = parseConstructionSiteId("site_00000999");
+    const workSite: ConstructionSite = {
+      id: siteId,
+      parcelIds: [],
+      districtId: PLAYER_HOME_DISTRICT_ID,
+      ownerOrganizationId: PLAYER_ORGANIZATION_ID,
+      buildingType: "courtyard_home",
+      footprintCells: [],
+      orientation: 0,
+      floors: 1,
+      form: "detached",
+      progress: 17,
+      workRequired: 100,
+      resourcesReserved: { cement: 0, brick: 0, steel: 0 },
+      crewCapacity: 1,
+      upgradeBuildingId: null,
+      repairBuildingId: null,
+      kind: "construction",
+      targetBuildingId: null,
+      assignedCrewIds: [crew.id],
+      assignedTechnicianId: null,
+    };
+    state.phase2.constructionSites.set(siteId, workSite);
+    const members = [crew.supervisorAgentId, ...crew.workerAgentIds].map((id) => {
+      const agent = state.agents.get(id)!;
+      agent.task = { kind: "work_order", workOrderId: siteId };
+      agent.state = "working";
+      return agent;
+    });
+
+    expect(
+      dispatchProductCommand(
+        state,
+        command("TransferCrew", {
+          crewId: crew.id,
+          toDistrictId: NEIGHBOUR_EAST,
+        }),
+      ),
+    ).toEqual({ accepted: false, code: "CREW_UNAVAILABLE" });
+    expect(workSite.assignedCrewIds).toEqual([crew.id]);
+    expect(workSite.progress).toBe(17);
+    for (const member of members) {
+      expect(member.travel ?? null).toBeNull();
+      expect(member.task).toEqual({ kind: "work_order", workOrderId: siteId });
+      expect(member.state).toBe("working");
+    }
+  });
+
+  it("rechaza miembros que están regresando a la sede aunque no tengan obra asignada", () => {
+    const state = createInitialState(1);
+    const crew = state.phase2.crews.get(parseCrewId("crew_00000001"))!;
+    const supervisor = state.agents.get(crew.supervisorAgentId)!;
+    supervisor.state = "moving";
+    supervisor.returningToBase = true;
+
+    expect(
+      dispatchProductCommand(
+        state,
+        command("TransferCrew", {
+          crewId: crew.id,
+          toDistrictId: NEIGHBOUR_EAST,
+        }),
+      ),
+    ).toEqual({ accepted: false, code: "CREW_UNAVAILABLE" });
+    expect(supervisor.travel ?? null).toBeNull();
+    expect(supervisor.returningToBase).toBe(true);
+  });
+
+  it("rechaza destino inexistente, ruta ausente y organización ajena", () => {
+    const state = createInitialState(1);
+    const crew = state.phase2.crews.get(parseCrewId("crew_00000001"))!;
+    const missingDestination = dispatchProductCommand(
+      state,
+      command("TransferCrew", {
+        crewId: crew.id,
+        toDistrictId: parseDistrictId("district_99999999"),
+      }),
+    );
+    expect(missingDestination).toEqual({ accepted: false, code: "DISTRICT_NOT_FOUND" });
+
+    state.world.city.connections = [];
+    const noRoute = dispatchProductCommand(
+      state,
+      command("TransferCrew", {
+        crewId: crew.id,
+        toDistrictId: NEIGHBOUR_EAST,
+      }),
+    );
+    expect(noRoute).toEqual({ accepted: false, code: "DISTRICT_NOT_CONNECTED" });
+
+    const unauthorized = dispatchProductCommand(state, {
+      ...command("TransferCrew", {
+        crewId: crew.id,
+        toDistrictId: NEIGHBOUR_EAST,
+      }),
+      actingAsOrganizationId: parseOrganizationId("org_00000002"),
+    });
+    expect(unauthorized).toEqual({ accepted: false, code: "ACTOR_NOT_AUTHORIZED" });
+  });
+
+  it("no duplica un traslado al repetir el mismo commandId", () => {
+    const state = createInitialState(1);
+    const crew = state.phase2.crews.get(parseCrewId("crew_00000001"))!;
+    const transfer = command("TransferCrew", {
+      crewId: crew.id,
+      toDistrictId: NEIGHBOUR_EAST,
+    });
+    expect(dispatchProductCommand(state, transfer)).toMatchObject({ accepted: true });
+    const arrivalTicks = [crew.supervisorAgentId, ...crew.workerAgentIds].map((id) =>
+      Number(state.agents.get(id)!.travel?.arriveAtTick),
+    );
+    expect(dispatchProductCommand(state, transfer)).toEqual({
+      accepted: false,
+      code: "DUPLICATE_COMMAND",
+    });
+    expect(
+      [crew.supervisorAgentId, ...crew.workerAgentIds].map((id) =>
+        Number(state.agents.get(id)!.travel?.arriveAtTick),
+      ),
+    ).toEqual(arrivalTicks);
+  });
+
+  it("produce el mismo plazo y estado para la misma seed y el mismo comando", () => {
+    const left = createInitialState(42);
+    const right = createInitialState(42);
+    const leftCrew = left.phase2.crews.get(parseCrewId("crew_00000001"))!;
+    const rightCrew = right.phase2.crews.get(parseCrewId("crew_00000001"))!;
+    const commandId = parseCommandId("transfer-same-seed");
+    const leftCommand = {
+      ...command("TransferCrew", { crewId: leftCrew.id, toDistrictId: NEIGHBOUR_EAST }),
+      commandId,
+    };
+    const rightCommand = {
+      ...command("TransferCrew", { crewId: rightCrew.id, toDistrictId: NEIGHBOUR_EAST }),
+      commandId,
+    };
+
+    expect(dispatchProductCommand(left, leftCommand)).toMatchObject({ accepted: true });
+    expect(dispatchProductCommand(right, rightCommand)).toMatchObject({ accepted: true });
+    expect(serializeSnapshot(left)).toEqual(serializeSnapshot(right));
   });
 
   it("persiste el viaje en el snapshot y lo completa tras cargar", () => {

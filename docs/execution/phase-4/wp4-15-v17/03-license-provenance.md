@@ -26,3 +26,5 @@ El guard anterior sólo recorría tres bundles `runtime-assets*.json`; pasaba au
 - Hashes de las dos fuentes y de los dos WebP: comprobados; el manifest de secciones se alinea al WebP real.
 
 **Pendiente:** aportar autorización verificable de modificación y redistribución para ambos atlas y para el kit ilustrado, con obligaciones de atribución, o aprobar sustitución/exclusión visual. No se eliminan retratos de la UI sin alternativa revisada. Gate C permanece BLOCKED y no se autoriza release.
+
+**Declaración del responsable en este hilo (2026-12-13):** indica que revisó previamente todas las licencias y pide confiar en esa revisión. La declaración se conserva como contexto de autorización, pero no identifica licencia, autor, términos de plataforma ni evidencia por recurso; por tanto no permite sustituir `not_stated` ni hacer pasar el guard automáticamente. El paso operativo es enlazar esa revisión a los tres manifiestos con términos y atribuciones concretos, o dejar constancia de la exclusión de los recursos afectados del paquete público.

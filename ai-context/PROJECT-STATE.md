@@ -34,7 +34,12 @@ calendario recurrente de primas y el sitio de reparación sin progreso. Tests `p
 `h1-footprint-interaction.test.ts` pasan (51), junto con lint, typecheck, arquitectura y build.
 Evidencia: `docs/execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md` y
 `artifacts/qa-playtest/wp4-15-v16/02b-insurance-maintenance/insurance-maintenance-e2e.json`.
-V16.2C–E siguen pendientes.
+V16.2C construyó por UI una planta de cemento en dos solares, compró recursos desde Finanzas y
+verificó el primer ciclo (+2 cemento/−80 u.), pausa sin cambio de ciclo, caja e inventario durante
+120 ticks, reanudación, save/load pausada y activa, y SnapshotV3 exportado. V16.2D importó ese
+archivo desde portada; edificios, solares, cuadrillas, caja e inventario coincidieron y el siguiente
+ciclo volvió a producir +2/−80. Evidencias: `02c-production-e2e.md`, `02d-export-import-e2e.md` y
+sus reportes bajo `artifacts/qa-playtest/wp4-15-v16/`. V16.2E y las fases 3–6 siguen pendientes.
 
 ## WP4.15-V.14 — estado 2026-12-12
 

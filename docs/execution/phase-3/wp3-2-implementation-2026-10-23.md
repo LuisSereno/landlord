@@ -45,3 +45,12 @@ pnpm lint
 Todos los checks pasan en la revisión del 2026-10-23. El balance de costes, almacenamiento,
 zoning/contaminación y upgrades adicionales queda abierto para los siguientes incrementos del
 Vertical Slice; no se presenta como cerrado por esta implementación.
+
+## Verificación V16.2C–D — 2026-12-13
+
+Playwright construyó por UI una planta de cemento en dos parcelas industriales y verificó el primer
+ciclo (+2 cemento, −80 u. operativas), producción detenida sin avance ni coste durante 120 ticks,
+reanudación y save/load activo/detenido. La exportación e importación pública del mismo SnapshotV3
+conservó instalación, parcelas, inventario, cuadrillas, caja y ciclo; el ciclo siguiente repitió
+salida y coste. Evidencia: `docs/execution/phase-4/wp4-15-v16/02c-production-e2e.md` y
+`02d-export-import-e2e.md`.

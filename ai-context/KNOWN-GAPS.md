@@ -7,11 +7,11 @@
 - V16.1D pasa: Playwright ejecutó traslado, llegada, compra, construcción, asignación y dos ciclos
   save/load (durante viaje y obra) en ciudad de nueve distritos. La cobertura repetida de toda la
   ciudad queda limitada a un distrito conectado y una cuadrilla.
-- V16.2A (préstamos/garantías) y V16.2B (seguros/mantenimiento) pasan con UI, persistencia y
-  pruebas de regresión. V16.2C (producción), 2D (export/import) y 2E (matriz integrada) siguen
-  pendientes.
+- V16.2A (préstamos/garantías), 2B (seguros/mantenimiento), 2C (producción) y 2D
+  (export/import) pasan con UI y persistencia. Falta 2E, la matriz económica integrada.
 - Se corrigieron los vencimientos mensuales a mitad de periodo para préstamos y primas, y el
-  progreso de sitios de reparación con técnico asignado. Evidencia: `docs/execution/phase-4/wp4-15-v16/`.
+  progreso de sitios de reparación con técnico asignado. V16.2C valida costes/productos al pausar y
+  reanudar; V16.2D conserva esa partida por export/import. Evidencia: `docs/execution/phase-4/wp4-15-v16/`.
 
 ## Producto
 - nombre comercial definitivo;

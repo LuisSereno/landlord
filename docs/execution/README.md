@@ -59,6 +59,8 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp4-15-v16/01d-transfer-e2e.md](phase-4/wp4-15-v16/01d-transfer-e2e.md) | WP4.15-V16.1D: traslado, construcción y save/load en ciudad de nueve distritos (2026-12-13) |
 | Acta | [phase-4/wp4-15-v16/02a-loans-e2e.md](phase-4/wp4-15-v16/02a-loans-e2e.md) | WP4.15-V16.2A: garantía, préstamo, contabilidad, snapshot y primera cuota desde UI (2026-12-13) |
 | Acta | [phase-4/wp4-15-v16/02b-insurance-maintenance.md](phase-4/wp4-15-v16/02b-insurance-maintenance.md) | WP4.15-V16.2B: calendario de primas, mantenimiento diferido y reparación por técnico desde UI (2026-12-13) |
+| Acta | [phase-4/wp4-15-v16/02c-production-e2e.md](phase-4/wp4-15-v16/02c-production-e2e.md) | WP4.15-V16.2C: ciclo industrial, pausa/reanudación y persistencia desde UI (2026-12-13) |
+| Acta | [phase-4/wp4-15-v16/02d-export-import-e2e.md](phase-4/wp4-15-v16/02d-export-import-e2e.md) | WP4.15-V16.2D: SnapshotV3 exportado/importado y continuidad de producción desde UI (2026-12-13) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

@@ -368,6 +368,8 @@ try {
     return performance.memory?.usedJSHeapSize ?? null;
   });
   const pausedProjection = await page.evaluate(() => window.__landlordUiTest.projectionJson());
+  const pausedCamera25d = await page.evaluate(() => window.__landlordCameraTest.getCamera());
+  const pausedDistrict = await page.locator(".city-minimap-current").innerText();
   await page.screenshot({
     path: resolve(evidenceRoot, "paused-pair-2-5d.png"),
     fullPage: false,
@@ -454,7 +456,12 @@ try {
     stableTick,
     pausedProjectionStableAcrossViews: true,
     pausedPair: {
+      seed: 1,
+      cityProfileId: "ciudad_del_umbral_barrio_v1",
+      district: pausedDistrict,
       tick: stableTick,
+      camera25d: pausedCamera25d,
+      selectedParcelId: parcelId,
       projectionSha256: createHash("sha256").update(pausedProjection).digest("hex"),
       images: ["paused-pair-2-5d.png", "paused-pair-world3d.png"],
     },

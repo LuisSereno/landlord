@@ -30,6 +30,12 @@
   fin de campaña o contexto de barrios poblados en capturas representativas. El paquete es parcial;
   el playtest y la evaluación visual humana continúan PENDING; automatismos no equivalen a aprobación.
   Checklist: `docs/execution/phase-4/wp4-15-v16/05-human-acceptance.md`.
+- Gate final V16.6: juego automatizado pasa, pero competitividad y render siguen CONDITIONAL; V.d
+  humano PENDING. El benchmark browser final fue headless SwiftShader. Dos manifests distribuidos
+  bajo `apps/web/public/assets/ui/landlord-sections` y `landlord-characters` declaran
+  `license: not_stated`; el guard `art:licenses:check` sólo comprueba bundles `runtime-assets*.json`
+  y no cubre esos manifiestos. Gate de distribución BLOCKED hasta acreditar o excluir esos recursos.
+  Ver `docs/execution/phase-4/wp4-15-v16/06-final-gate.md`.
 
 ## Producto
 - nombre comercial definitivo;

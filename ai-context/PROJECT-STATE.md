@@ -70,6 +70,16 @@ suelo público y fin de campaña; los barrios capturados no muestran densidad su
 la coherencia global. La aprobación humana sigue PENDING. Acta:
 `docs/execution/phase-4/wp4-15-v16/05-human-acceptance.md`.
 
+V16.6 final repite gates: lint/typecheck/arquitectura/build PASS; shared 81, web 511 PASS/4 omitidas,
+simulation 703 PASS/22 omitidas; snapshot/canonical 12 PASS; smokes y E2E de traslado, finanzas,
+producción, importación y 36 campañas PASS. La única diferencia al repetir simulation fue una
+expectativa mensual rival obsoleta por la cuota alineada a cierre; se reprodujo, y se ajustó el
+snapshot esperado según caja/principal liquidados, sin tocar lógica. Gate A gameplay CONDITIONAL por
+competitividad, memoria/picos y aceptación humana pendiente. Gate B World3D CONDITIONAL y permanece
+experimental. Gate C BLOCKED: dos manifiestos UI públicos con licencia `not_stated` no están cubiertos
+por el guard de licencias runtime. Decisión: CONDITIONAL GO sólo para continuar desarrollo; NO GO
+para release. Acta: `docs/execution/phase-4/wp4-15-v16/06-final-gate.md`.
+
 ## WP4.15-V.14 — estado 2026-12-12
 
 V14.14 concluye con **CONDITIONAL GO para continuar desarrollo y NO GO para release/promoción**. Phaser

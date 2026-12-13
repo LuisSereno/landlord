@@ -11,13 +11,17 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
   propia y controles de traslado en Cartera. V16.1D pasa en Playwright: inicio de nueve distritos,
   save/load en tránsito, llegada, compra, obra, asignación y progreso conservado. V16.2A también
   pasa: préstamo con garantía, balance neutro, snapshot y primera cuota; la programación a mitad
-  de mes quedó corregida. V16.2B queda pendiente.
+  de mes quedó corregida. V16.2B pasa en UI: prima inicial/recurrente al cierre, desgaste diferido,
+  reparación de 450 u. con avance y cierre por técnico, y save/load de balance y póliza. Se
+  corrigieron también el calendario de primas y la obra de reparación sin progreso.
 - Actas: [V16.0 baseline](../docs/execution/phase-4/wp4-15-v16/00-baseline.md) y
   [auditoría V16.1A](../docs/execution/phase-4/wp4-15-v16/01a-transfer-audit.md),
   [dominio V16.1B](../docs/execution/phase-4/wp4-15-v16/01b-transfer-domain.md) y
   [UI V16.1C](../docs/execution/phase-4/wp4-15-v16/01c-transfer-ui.md),
-  [E2E V16.1D](../docs/execution/phase-4/wp4-15-v16/01d-transfer-e2e.md) y
-  [préstamos V16.2A](../docs/execution/phase-4/wp4-15-v16/02a-loans-e2e.md). Siguiente: V16.2B.
+  [E2E V16.1D](../docs/execution/phase-4/wp4-15-v16/01d-transfer-e2e.md),
+  [préstamos V16.2A](../docs/execution/phase-4/wp4-15-v16/02a-loans-e2e.md) y
+  [seguros/mantenimiento V16.2B](../docs/execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md).
+  Siguiente: V16.2C.
 - El árbol ya tenía dos JPG de golden y `firebase-debug.log` modificados; se preservan fuera de los
   commits V16. La rama sigue sin push ni merge. V.d humano y promoción World3D siguen pendientes.
 

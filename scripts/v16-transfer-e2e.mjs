@@ -1,4 +1,4 @@
-/* global setTimeout, window, document */
+/* global setTimeout, window */
 
 /**
  * V16.1D · ejercicio de traslado multidistrito sobre el juego real, React, Worker y persistencia.

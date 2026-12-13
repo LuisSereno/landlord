@@ -1,15 +1,17 @@
 # Huecos y decisiones pendientes
 
-## WP4.15-V16 — traslado de cuadrillas (2026-12-13)
+## WP4.15-V16 — avance (2026-12-13)
 
 - V16.1B corrige disponibilidad de cuadrillas asignadas, en tarea o regresando a sede. V16.1C ya
   integra Worker, destino/ETA en proyección privada de la organización y controles en Cartera.
 - V16.1D pasa: Playwright ejecutó traslado, llegada, compra, construcción, asignación y dos ciclos
   save/load (durante viaje y obra) en ciudad de nueve distritos. La cobertura repetida de toda la
   ciudad queda limitada a un distrito conectado y una cuadrilla.
-- V16.2A (préstamos/garantías) pasa con primera cuota y save/load desde UI; V16.2B (seguros y
-  mantenimiento), 2C (producción), 2D (export/import) y 2E (matriz integrada) siguen pendientes.
-- Evidencia: `docs/execution/phase-4/wp4-15-v16/01a-transfer-audit.md` a `01c-transfer-ui.md`.
+- V16.2A (préstamos/garantías) y V16.2B (seguros/mantenimiento) pasan con UI, persistencia y
+  pruebas de regresión. V16.2C (producción), 2D (export/import) y 2E (matriz integrada) siguen
+  pendientes.
+- Se corrigieron los vencimientos mensuales a mitad de periodo para préstamos y primas, y el
+  progreso de sitios de reparación con técnico asignado. Evidencia: `docs/execution/phase-4/wp4-15-v16/`.
 
 ## Producto
 - nombre comercial definitivo;

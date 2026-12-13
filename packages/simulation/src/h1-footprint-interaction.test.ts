@@ -409,6 +409,48 @@ describe("H1-02 · la huella física manda en la capa táctica", () => {
     ).toBe("resolved");
   });
 
+  it("avanza y cierra una obra de reparación con su técnico asignado", () => {
+    const state = quietState();
+    const parcel = deepParcel(state, 8);
+    parcel.ownerOrganizationId = PLAYER_ORGANIZATION_ID;
+    const buildingId = addBuilding(state, parcel, 1, [backCell(parcel)]);
+    state.phase2.buildings.get(buildingId)!.condition = 90;
+
+    expect(
+      dispatchProductCommand(
+        state,
+        command("repair-site-start", "RepairBuilding", { buildingId }),
+      ).accepted,
+    ).toBe(true);
+    expect(
+      dispatchProductCommand(
+        state,
+        command("repair-site-technician", "AssignMaintenance", { buildingId }),
+      ).accepted,
+    ).toBe(true);
+
+    const site = [...state.phase2.constructionSites.values()].find(
+      (entry) => entry.repairBuildingId === buildingId,
+    );
+    expect(site).toBeDefined();
+    const technician = agentOf("maintenance_technician", state);
+    expect(site!.assignedTechnicianId).toBe(technician.id);
+    technician.cell = { ...technician.target! };
+    technician.state = "working";
+
+    state.clock = { ...state.clock, tick: parseTick(GAME_HOUR_TICKS) };
+    advanceProductSystems(state);
+    expect(site!.progress).toBe(1);
+
+    for (let hour = 2; hour <= site!.workRequired; hour += 1) {
+      state.clock = { ...state.clock, tick: parseTick(hour * GAME_HOUR_TICKS) };
+      advanceProductSystems(state);
+    }
+
+    expect(state.phase2.constructionSites.has(site!.id)).toBe(false);
+    expect(state.phase2.buildings.get(buildingId)?.condition).toBe(100);
+  });
+
   it("los candidatos de interacción siguen un orden canónico estable", () => {
     const state = quietState();
     const parcel = deepParcel(state, 7);

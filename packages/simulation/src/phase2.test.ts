@@ -1320,6 +1320,42 @@ describe("WP3.7 insurance and covered events", () => {
     expect(state.phase2.balances.get(parseOrganizationId("org_00000005"))).toBe(99410);
   });
 
+  it("settles a premium for a policy bought between monthly closes", () => {
+    const state = createInitialState(84);
+    const buildingId = addInsuranceBuilding(state, 100);
+    state.clock.tick = parseTick(185);
+    expect(
+      dispatchProductCommand(
+        state,
+        command("insurance-midmonth-buy", "BuyInsurance", {
+          buildingId,
+          coverage: "fire_basic",
+        }),
+      ).accepted,
+    ).toBe(true);
+    const contract = state.phase2.insurance.contractsByBuildingId[buildingId]!;
+    expect(contract.nextPremiumTick).toBe(GAME_MONTH_TICKS);
+    const transactionsBeforeSettlement = state.phase2.transactions.length;
+
+    advanceToTick(state, GAME_MONTH_TICKS);
+    expect(contract).toMatchObject({
+      status: "active",
+      totalPremiumPaid: 50,
+      lastPremiumTick: GAME_MONTH_TICKS,
+      nextPremiumTick: GAME_MONTH_TICKS * 2,
+    });
+    expect(
+      state.phase2.transactions.slice(transactionsBeforeSettlement),
+    ).toContainEqual(
+      expect.objectContaining({
+        tick: GAME_MONTH_TICKS,
+        cause: "insurance_premium",
+        amount: 25,
+        direction: "debit",
+      }),
+    );
+  });
+
   it("records exclusions and lapses a policy when its recurring premium cannot be paid", () => {
     const state = createInitialState(81);
     const buildingId = addInsuranceBuilding(state, 100);

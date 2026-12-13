@@ -365,7 +365,19 @@ function progressConstruction(state: GameState): void {
           );
         }, 0)
       : 0;
-    site.progress += assignedWork;
+    const technician = site.assignedTechnicianId
+      ? state.agents.get(site.assignedTechnicianId)
+      : undefined;
+    const assignedTechnicianWork =
+      site.kind === "repair" &&
+      site.repairBuildingId &&
+      technician?.specialty === "maintenance_technician" &&
+      technician.state === "working" &&
+      technician.task?.kind === "maintenance" &&
+      technician.task.buildingId === site.repairBuildingId
+        ? 1
+        : 0;
+    site.progress += assignedWork + assignedTechnicianWork;
     if (site.progress < site.workRequired) continue;
     if (site.kind === "clear_ruin" && site.targetBuildingId) {
       const ruin = state.phase2.buildings.get(site.targetBuildingId);

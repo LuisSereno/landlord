@@ -64,3 +64,11 @@ informativo ya conocido sobre el tamaño del bundle principal.
 La selección de técnicos y la reparación física ya existente no se reemplazan por un sistema de
 órdenes nuevo. La cobertura de seguros corresponde a WP3.7; refinanciación, ejecución y crisis de
 deuda avanzada corresponden a WP3.9.
+
+## Verificación V16.2B — 2026-12-13
+
+El E2E selecciona mantenimiento diferido desde Cartera y deja que el cierre normal degrade el
+edificio de 100 % a 95 % y acumule 35 u. de obligación. La reparación descuenta 450 u.; el técnico
+asignado hace avanzar la obra una unidad por hora hasta completar el sitio y restaurar el 100 %.
+Una regresión comprueba avance, finalización y eliminación de la orden. Caja, condición y backlog
+se conservan al restaurar la partida. Evidencia: `docs/execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md`.

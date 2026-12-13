@@ -86,15 +86,19 @@ Zonificación, licencias, cambios de uso y determinadas inspecciones formarán p
 ## D-023 — Operación de activos
 Estado: decidido conceptualmente.
 Mantenimiento, deterioro y seguros formarán parte del riesgo financiero de la propiedad. El mantenimiento recurrente debe poder automatizarse.
+Implementación verificada en V16.2B (2026-12-13): la reparación crea una obra que avanza una
+unidad por hora mientras el técnico asignado trabaja en su tarea; al completar elimina el sitio y
+restaura la condición. La actuación desde UI, su coste y su persistencia pasan en
+`docs/execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md`.
 
 ## D-024 — Sistema bancario y liquidez
 Estado: decidido conceptualmente.
 Se distinguirán patrimonio, cash, deuda, liquidez y solvencia. Los bancos podrán valorar riesgo y variar condiciones de crédito.
-Implementación verificada en V16.2A (2026-12-13): la aceptación o refinanciación programa la cuota
-para el siguiente cierre mensual (`nextPaymentTick` divisible por `GAME_MONTH_TICKS`), ya que el
-procesador de cuotas sólo corre en cierres y conserva comparación de tick exacta. La aceptación a
-mitad del mes siguiente paga en ese cierre; el desembolso aumenta caja y pasivo por igual, no ingreso
-operativo ni patrimonio. Regresión y E2E: `docs/execution/phase-4/wp4-15-v16/02a-loans-e2e.md`.
+Implementación verificada en V16.2A–B (2026-12-13): aceptación/refinanciación de préstamos y
+primas recurrentes de seguros programan el siguiente cierre mensual (`nextPaymentTick` y
+`nextPremiumTick` divisibles por `GAME_MONTH_TICKS`), ya que sus procesadores sólo corren en cierres
+y conservan comparación de tick exacta. El desembolso aumenta caja y pasivo por igual, no ingreso
+operativo ni patrimonio. Regresiones y E2E: `02a-loans-e2e.md` y `02b-insurance-maintenance.md`.
 
 ## D-025 — Bancarrota no implica Game Over automático
 Estado: decidido conceptualmente.

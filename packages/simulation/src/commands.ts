@@ -129,8 +129,8 @@ function inMap(
   return cell.x >= 0 && cell.y >= 0 && cell.x < map.width && cell.y < map.height;
 }
 
-/** Loans settle only at month boundaries, so schedules must point at the next actual close. */
-function nextMonthlyLoanPaymentTick(state: GameState) {
+/** Loans and recurring insurance premiums settle only at month boundaries. */
+function nextMonthlyCloseTick(state: GameState) {
   return parseTick((Math.floor(state.clock.tick / GAME_MONTH_TICKS) + 1) * GAME_MONTH_TICKS);
 }
 
@@ -412,7 +412,7 @@ export function dispatchProductCommand(
       status: "active",
       purchasedAtTick: parseTick(state.clock.tick),
       lastPremiumTick: parseTick(state.clock.tick),
-      nextPremiumTick: parseTick(state.clock.tick + INSURANCE_POLICY.settlementPeriodTicks),
+      nextPremiumTick: nextMonthlyCloseTick(state),
       totalPremiumPaid: offer.premium,
     };
     rememberProcessed(state, command.commandId);
@@ -465,7 +465,7 @@ export function dispatchProductCommand(
     loan.remainingMonths = command.payload.termMonths;
     loan.status = "active";
     loan.missedPayments = 0;
-    loan.nextPaymentTick = nextMonthlyLoanPaymentTick(state);
+    loan.nextPaymentTick = nextMonthlyCloseTick(state);
     if (auction) {
       auction.status = "closed";
       auction.highestBid = parseMoney(0);
@@ -620,7 +620,7 @@ export function dispatchProductCommand(
       return { accepted: false, code: "LOAN_CAPACITY_EXCEEDED" };
     loan.status = "active";
     loan.acceptedAtTick = parseTick(state.clock.tick);
-    loan.nextPaymentTick = nextMonthlyLoanPaymentTick(state);
+    loan.nextPaymentTick = nextMonthlyCloseTick(state);
     rememberProcessed(state, command.commandId);
     return productEvent(state, command.commandId, "LoanAccepted", {
       loanId: loan.id,

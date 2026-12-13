@@ -27,6 +27,15 @@ apuntan al siguiente cierre; la regresión liquida en 36.000. E2E con seed 7 com
 primer cierre, reduciendo el principal a 416 u. Evidencia: `02a-loans-e2e.md` y
 `artifacts/qa-playtest/wp4-15-v16/02a-loans-e2e/loan-e2e.json`. V16.2B–E siguen pendientes.
 
+V16.2B pasa en Playwright desde UI pública: compra de seguro en tick 5.876, prima recurrente en el
+cierre 36.000, mantenimiento diferido con condición 95 % y backlog 35 u.; reparación por 450 u.
+completada por técnico y estado de caja/edificio/póliza conservado al cargar. Se corrigió el
+calendario recurrente de primas y el sitio de reparación sin progreso. Tests `phase2.test.ts` y
+`h1-footprint-interaction.test.ts` pasan (51), junto con lint, typecheck, arquitectura y build.
+Evidencia: `docs/execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md` y
+`artifacts/qa-playtest/wp4-15-v16/02b-insurance-maintenance/insurance-maintenance-e2e.json`.
+V16.2C–E siguen pendientes.
+
 ## WP4.15-V.14 — estado 2026-12-12
 
 V14.14 concluye con **CONDITIONAL GO para continuar desarrollo y NO GO para release/promoción**. Phaser

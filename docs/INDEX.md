@@ -102,6 +102,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V16.1C UI de traslados](execution/phase-4/wp4-15-v16/01c-transfer-ui.md) — acción Worker, destinos conectados, privacidad de proyección y estado de viaje; pendiente E2E multidistrito.
 - [WP4.15-V16.1D E2E de traslados](execution/phase-4/wp4-15-v16/01d-transfer-e2e.md) — traslado en nueve distritos, construcción, asignación y save/load con reporte Playwright.
 - [WP4.15-V16.2A préstamos y garantías](execution/phase-4/wp4-15-v16/02a-loans-e2e.md) — fallo de vencimiento a mitad de mes reproducido y corregido; flujo y primera cuota verificadas con Playwright.
+- [WP4.15-V16.2B seguros y mantenimiento](execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md) — calendario de prima corregido, reparación con técnico y persistencia verificados en Playwright.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

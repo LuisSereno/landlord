@@ -61,3 +61,12 @@ informativo conocido sobre el tamaño del bundle principal.
 
 No se implementa todavía un mercado asegurador dinámico, reaseguro, valoración actuarial avanzada
 ni coberturas de vida/persona. Las coberturas se limitan a los eventos físicos del vertical slice.
+
+## Verificación V16.2B — 2026-12-13
+
+Una compra de póliza en tick 5.876 programa la prima recurrente en el siguiente cierre exacto,
+tick 36.000. El test de dominio reproduce una compra en tick 185 y verifica débito, acumulado y
+próximo cierre. El E2E compra la cobertura básica desde la ficha de edificio y conserva la póliza
+activa, 50 u. pagadas y vencimiento 72.000 después de guardar/cargar. El cambio comparte el
+calendario `nextMonthlyCloseTick` con las cuotas de préstamos. Véase
+`docs/execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md`.

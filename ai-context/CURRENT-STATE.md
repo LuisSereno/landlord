@@ -26,7 +26,8 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
   [seguros/mantenimiento V16.2B](../docs/execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md),
   [producción V16.2C](../docs/execution/phase-4/wp4-15-v16/02c-production-e2e.md) y
   [exportación/importación V16.2D](../docs/execution/phase-4/wp4-15-v16/02d-export-import-e2e.md).
-  Siguiente: V16.2E.
+  La matriz V16.2E repitió los cuatro E2E económicos en secuencia; todos pasan. Acta:
+  [gate económico](../docs/execution/phase-4/wp4-15-v16/02-economic-gate.md). Siguiente: V16.3.
 - El árbol ya tenía dos JPG de golden y `firebase-debug.log` modificados; se preservan fuera de los
   commits V16. La rama sigue sin push ni merge. V.d humano y promoción World3D siguen pendientes.
 

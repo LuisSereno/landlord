@@ -25,7 +25,7 @@ con el procesador que sólo corre en cierres divisibles por 36.000. Aceptación 
 apuntan al siguiente cierre; la regresión liquida en 36.000. E2E con seed 7 compró una garantía de
 1.200 u., aceptó 500 u., mantuvo patrimonio/ingreso iguales, restauró Snapshot y pagó 85 u. en el
 primer cierre, reduciendo el principal a 416 u. Evidencia: `02a-loans-e2e.md` y
-`artifacts/qa-playtest/wp4-15-v16/02a-loans-e2e/loan-e2e.json`. V16.2B–E siguen pendientes.
+`artifacts/qa-playtest/wp4-15-v16/02a-loans-e2e/loan-e2e.json`.
 
 V16.2B pasa en Playwright desde UI pública: compra de seguro en tick 5.876, prima recurrente en el
 cierre 36.000, mantenimiento diferido con condición 95 % y backlog 35 u.; reparación por 450 u.
@@ -38,8 +38,9 @@ V16.2C construyó por UI una planta de cemento en dos solares, compró recursos 
 verificó el primer ciclo (+2 cemento/−80 u.), pausa sin cambio de ciclo, caja e inventario durante
 120 ticks, reanudación, save/load pausada y activa, y SnapshotV3 exportado. V16.2D importó ese
 archivo desde portada; edificios, solares, cuadrillas, caja e inventario coincidieron y el siguiente
-ciclo volvió a producir +2/−80. Evidencias: `02c-production-e2e.md`, `02d-export-import-e2e.md` y
-sus reportes bajo `artifacts/qa-playtest/wp4-15-v16/`. V16.2E y las fases 3–6 siguen pendientes.
+ciclo volvió a producir +2/−80. V16.2E repitió los cuatro E2E económicos consecutivamente; PASS.
+Evidencias: `02c-production-e2e.md`, `02d-export-import-e2e.md`, `02-economic-gate.md` y sus
+reportes bajo `artifacts/qa-playtest/wp4-15-v16/`. Siguiente: V16.3 campañas multidistrito.
 
 ## WP4.15-V.14 — estado 2026-12-12
 

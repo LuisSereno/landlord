@@ -105,6 +105,7 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V16.2B seguros y mantenimiento](execution/phase-4/wp4-15-v16/02b-insurance-maintenance.md) — calendario de prima corregido, reparación con técnico y persistencia verificados en Playwright.
 - [WP4.15-V16.2C producción](execution/phase-4/wp4-15-v16/02c-production-e2e.md) — planta construida por UI, ciclo, pausa/reanudación y snapshots en los dos estados.
 - [WP4.15-V16.2D exportación e importación](execution/phase-4/wp4-15-v16/02d-export-import-e2e.md) — importación de SnapshotV3 exportado por el juego y continuidad del siguiente ciclo.
+- [WP4.15-V16.2E matriz económica](execution/phase-4/wp4-15-v16/02-economic-gate.md) — cuatro E2E públicos ejecutados en una secuencia común.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

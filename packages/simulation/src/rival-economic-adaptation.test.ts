@@ -156,9 +156,10 @@ describe("adaptación económica rival", () => {
       { buildings: 2, slots: 4, occupied: 0, cash: 2852, debt: 0 },
       { buildings: 2, slots: 4, occupied: 4, cash: 2824, debt: 0 },
       { buildings: 3, slots: 6, occupied: 4, cash: 220, debt: 600 },
-      { buildings: 3, slots: 6, occupied: 6, cash: 828, debt: 600 },
-      { buildings: 3, slots: 6, occupied: 6, cash: 1723, debt: 600 },
-      { buildings: 3, slots: 6, occupied: 6, cash: 2398, debt: 600 },
+      // The corrected schedule settles each installment at the next monthly close.
+      { buildings: 3, slots: 6, occupied: 6, cash: 777, debt: 550 },
+      { buildings: 3, slots: 6, occupied: 6, cash: 1621, debt: 500 },
+      { buildings: 3, slots: 6, occupied: 6, cash: 2245, debt: 450 },
     ]);
   }, 60_000);
 });

@@ -99,8 +99,13 @@ async function installFrameMonitor(page) {
       frames: { "2.5d": [], world3d: [] },
       intervals: [],
       longTasks: [],
+      events: [],
+      markEvent(name) {
+        this.events.push({ name, at: performance.now() });
+      },
       setView(view) {
         this.currentView = view;
+        this.markEvent(`view-ready:${view}`);
       },
       take(atMs) {
         const summarize = (values) => {
@@ -130,6 +135,7 @@ async function installFrameMonitor(page) {
           world3dMetrics:
             document.querySelector("[data-testid='world3d-district-metrics']")?.innerText ?? null,
           pendingLongTasks: this.longTasks.splice(0),
+          events: this.events.splice(0),
         };
         this.intervals.push(result);
         return result;
@@ -214,6 +220,7 @@ async function setSpeed(page, target) {
 async function switchView(page, target) {
   const label = target === "world3d" ? "3D experimental" : "2.5D";
   const button = page.getByRole("button", { name: label, exact: true });
+  await page.evaluate((view) => window.__v16RenderSoak?.markEvent(`view-request:${view}`), target);
   const started = Date.now();
   await button.click();
   if (target === "world3d")
@@ -316,9 +323,15 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
     const started = Date.now();
     let nextSample = sampleIntervalMs;
     let nextSwitch = alternating ? toggleIntervalMs : Number.POSITIVE_INFINITY;
-    let nextDistrictChange = continuousWorld3d ? Number.POSITIVE_INFINITY : sampleIntervalMs * 10;
-    let saveAt = continuousWorld3d ? Number.POSITIVE_INFINITY : Math.floor(durationMs / 2);
-    let nextSpeedChange = alternating ? Math.floor(durationMs / 2) : Number.POSITIVE_INFINITY;
+    const isolateAlternation = process.env.V17_RENDER_ISOLATE_ALTERNATION === "1";
+    let nextDistrictChange =
+      continuousWorld3d || isolateAlternation ? Number.POSITIVE_INFINITY : sampleIntervalMs * 10;
+    let saveAt =
+      continuousWorld3d || isolateAlternation
+        ? Number.POSITIVE_INFINITY
+        : Math.floor(durationMs / 2);
+    let nextSpeedChange =
+      alternating && !isolateAlternation ? Math.floor(durationMs / 2) : Number.POSITIVE_INFINITY;
     let currentView = continuousWorld3d ? "world3d" : "2.5d";
     let currentSpeed = 1;
     while (Date.now() - started < durationMs) {
@@ -450,7 +463,10 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
 
 try {
   const results = [];
-  if (process.env.V17_RENDER_ONLY_WORLD3D !== "1") {
+  if (
+    process.env.V17_RENDER_ONLY_WORLD3D !== "1" &&
+    process.env.V17_RENDER_ONLY_ALTERNATING !== "1"
+  ) {
     results.push(
       await runSession({
         name: "reference-30m",
@@ -458,6 +474,8 @@ try {
         alternating: false,
       }),
     );
+  }
+  if (process.env.V17_RENDER_ONLY_WORLD3D !== "1") {
     results.push(
       await runSession({
         name: "alternating-60m",

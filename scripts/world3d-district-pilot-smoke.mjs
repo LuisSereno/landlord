@@ -29,6 +29,7 @@ const switchTimesMs = [];
 const memoryCycleSamples = [];
 const lifecycleCycles = Math.max(0, Number(process.env.WORLD3D_PILOT_CYCLES ?? 10));
 let startupConnectionFailures = 0;
+let selectionDiagnostics = null;
 
 async function openGame(targetPage) {
   let started = false;
@@ -271,13 +272,42 @@ try {
   });
   for (let cycle = 0; cycle < lifecycleCycles; cycle += 1) {
     await switchTo3d();
-    await page.waitForFunction(
-      (id) =>
-        document
-          .querySelector(".world3d-district-pilot")
-          ?.getAttribute("data-selected-entity-id") === id,
-      parcelId,
-    );
+    try {
+      await page.waitForFunction(
+        (id) =>
+          document
+            .querySelector(".world3d-district-pilot")
+            ?.getAttribute("data-selected-entity-id") === id,
+        parcelId,
+        { timeout: 10_000 },
+      );
+    } catch (error) {
+      selectionDiagnostics = await page.evaluate(
+        ({ expectedId, cycleNumber }) => ({
+          cycle: cycleNumber,
+          expectedId,
+          projectedId: document
+            .querySelector(".world3d-district-pilot")
+            ?.getAttribute("data-selected-entity-id"),
+          selectedTarget: window.__landlordUiTest.selectedTarget(),
+          view3dPressed: document
+            .querySelector("button[aria-label='3D experimental']")
+            ?.getAttribute("aria-pressed"),
+          canvasPresent: Boolean(
+            document.querySelector("[data-testid='world3d-district-canvas'] canvas"),
+          ),
+        }),
+        { expectedId: parcelId, cycleNumber: cycle + 1 },
+      );
+      await page.screenshot({
+        path: resolve(evidenceRoot, `selection-timeout-cycle-${cycle + 1}.png`),
+        fullPage: false,
+      });
+      throw new Error(
+        `La selección no llegó a World3D en el ciclo ${cycle + 1}: ${JSON.stringify(selectionDiagnostics)}`,
+        { cause: error },
+      );
+    }
     start = Date.now();
     await button25d.click();
     await page.locator(".map-canvas canvas").waitFor({ timeout: 15_000 });
@@ -393,6 +423,7 @@ try {
     pageErrors,
     failedRequests,
     startupConnectionFailures,
+    selectionDiagnostics,
     screenshot: "world3d-district.png",
   };
   const reportPath = resolve(evidenceRoot, "world3d-district-smoke.json");

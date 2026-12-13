@@ -110,6 +110,10 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V16.4 estabilidad de render](execution/phase-4/wp4-15-v16/04-renderer-stability.md) — soaks headed de 30/60 min, alternancia, frame pacing, memoria y límites del diagnóstico.
 - [WP4.15-V16.5 aceptación humana](execution/phase-4/wp4-15-v16/05-human-acceptance.md) — capturas reales disponibles, escenas que faltan y checklist de revisión V.d en PENDING.
 - [WP4.15-V16.6 gate final](execution/phase-4/wp4-15-v16/06-final-gate.md) — resultados finales y decisiones separadas para gameplay, World3D experimental y distribución/licencias.
+- [WP4.15-V17.0 baseline](execution/phase-4/wp4-15-v17/00-baseline.md) — suites actuales, Git preservado y localización de evidencias.
+- [WP4.15-V17.1 balance](execution/phase-4/wp4-15-v17/01-competitive-balance.md) — explicación de 3/36 sin ajuste arbitrario de reglas.
+- [WP4.15-V17.3 licencias](execution/phase-4/wp4-15-v17/03-license-provenance.md) — guard público ampliado y bloqueo de derechos.
+- [WP4.15-V17.5 aceptación visual](execution/phase-4/wp4-15-v17/05-visual-acceptance.md) — inventario de 21 escenas y revisión humana pendiente.
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

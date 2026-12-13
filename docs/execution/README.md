@@ -66,6 +66,10 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp4-15-v16/04-renderer-stability.md](phase-4/wp4-15-v16/04-renderer-stability.md) | WP4.15-V16.4: soak headed de 30/60 min, 119 alternancias y memoria condicional (2026-12-13) |
 | Acta | [phase-4/wp4-15-v16/05-human-acceptance.md](phase-4/wp4-15-v16/05-human-acceptance.md) | WP4.15-V16.5: paquete V.d listo para revisión, capturas incompletas y evaluación humana pendiente (2026-12-13) |
 | Acta | [phase-4/wp4-15-v16/06-final-gate.md](phase-4/wp4-15-v16/06-final-gate.md) | WP4.15-V16.6: gameplay CONDITIONAL, World3D experimental y distribución BLOCKED por licencias (2026-12-13) |
+| Acta | [phase-4/wp4-15-v17/00-baseline.md](phase-4/wp4-15-v17/00-baseline.md) | WP4.15-V17.0: baseline técnica actual y árbol Git preservado (2026-12-13) |
+| Acta | [phase-4/wp4-15-v17/01-competitive-balance.md](phase-4/wp4-15-v17/01-competitive-balance.md) | WP4.15-V17.1: auditoría de la brecha 3/36 y datos estructurados (2026-12-13) |
+| Acta | [phase-4/wp4-15-v17/03-license-provenance.md](phase-4/wp4-15-v17/03-license-provenance.md) | WP4.15-V17.3: guard ampliado y derechos de UI pendientes (2026-12-13) |
+| Acta | [phase-4/wp4-15-v17/05-visual-acceptance.md](phase-4/wp4-15-v17/05-visual-acceptance.md) | WP4.15-V17.5: inventario visual parcial y decisión humana PENDING (2026-12-13) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

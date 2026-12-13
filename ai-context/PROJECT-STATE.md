@@ -2,6 +2,10 @@
 
 Fecha de consolidación: 2026-12-13.
 
+## WP4.15-V17 — estabilización de producto (en curso)
+
+V17.0 repitió la baseline técnica sobre `f8c19fc`: lint/typecheck/arquitectura/build PASS; shared 81, web 511/4 skip y simulation 703/22 skip. La auditoría V17.1 de las 36 campañas atribuye la brecha extrema de `passive` a ocupación manual sin comandos de contratación en el guion; `delegated_balanced` reduce el déficit, pero no se demostró una regla incorrecta. No se alteró economía. V17.2 instrumentó PSS por proceso y ejecuta un nuevo soak. V17.3 encontró además derechos ausentes en el kit ilustrado público; el guard ahora falla sobre ambos atlas y ese kit. V17.5 conserva aceptación humana pendiente y capturas incompletas. Actas bajo `docs/execution/phase-4/wp4-15-v17/`; Gate C sigue BLOCKED y no hay GO de release.
+
 ## WP4.15-V16 — baseline V16.0
 
 V16.0 registra HEAD `fce958660c8d0a66b9b6979036762877434a8267` en `wip/organization-headquarters`.

@@ -1,5 +1,12 @@
 # Huecos y decisiones pendientes
 
+## WP4.15-V17 — pendientes verificados (2026-12-13)
+
+- Balance: el 3/36 mezcla 18 campañas `passive` sin contratación manual (0 rentas) y 18 delegadas (3 por encima). Falta telemetría de mes 3, desglose patrimonial y evaluación de una estrategia manual operativa antes de decidir dificultad. No se demostró defecto de reglas. Ver `docs/execution/phase-4/wp4-15-v17/01-competitive-balance.md`.
+- Memoria/pausas: ensayo headed por proceso en ejecución; hasta analizarlo, no atribuir PSS a fuga, World3D o VRAM. Falta traza causal de tareas >1,5 s.
+- Distribución: el guard ampliado falla por derechos ausentes para los dos WebP públicos y 61 recursos del kit ilustrado. El build copia también evidencia/QA desde `public/`, cuyo alcance de distribución y procedencia debe decidirse. Gate C BLOCKED; ver `docs/execution/phase-4/wp4-15-v17/03-license-provenance.md`.
+- Visual: 21 escenas inventariadas con faltantes y parciales; juicio humano V.d PENDING. World3D no se promociona. Ver `docs/execution/phase-4/wp4-15-v17/05-visual-acceptance.md`.
+
 ## WP4.15-V16 — avance (2026-12-13)
 
 - V16.1B corrige disponibilidad de cuadrillas asignadas, en tarea o regresando a sede. V16.1C ya

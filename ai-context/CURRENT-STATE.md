@@ -2,6 +2,15 @@
 
 Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
+## WP4.15-V17 — estabilización en curso
+
+- V17.0 fija HEAD inicial `f8c19fc` y conserva tres archivos ajenos. Lint, typecheck, arquitectura, build, shared 81, web 511/4 skip y simulation 703/22 skip pasan; presupuesto binario 2.081 y referencias runtime 1.902/1.902 pasan. Acta: [V17.0](../docs/execution/phase-4/wp4-15-v17/00-baseline.md).
+- V17.1 explica la mayor parte del 3/36: `passive` configura ocupación manual, pero el guion no contrata inquilinos y termina sin rentas en 18/18. `delegated_balanced` reduce la brecha media y gana 3/18; ambas organizaciones usan la misma función de patrimonio. Sin defecto económico demostrado, no se cambian reglas. Balance CONDITIONAL; datos de 36 filas y límites en [V17.1](../docs/execution/phase-4/wp4-15-v17/01-competitive-balance.md).
+- V17.2 añadió desglose opt-in de PSS por proceso al soak headed; un ensayo 30+30 min está en ejecución. No hay conclusión de fuga ni de pausas hasta analizar resultados.
+- V17.3 amplía el guard a dos atlas UI y a 61 recursos del kit ilustrado. Los hashes de fuentes y archivos se verifican; `section-board.webp` tenía un SHA-256 incorrecto en metadata y se corrigió. El guard ahora falla de forma explícita por licencia/derechos ausentes en los tres conjuntos. `public/` copia también recursos de QA al build; Gate C BLOCKED. Acta: [V17.3](../docs/execution/phase-4/wp4-15-v17/03-license-provenance.md).
+- V17.5 tiene inventario técnico de 21 escenas: faltan panorámica, centro, plaza, vegetación, suelo público, noche y fin de campaña; varias son parciales. Aceptación artística humana PENDING. Acta: [V17.5](../docs/execution/phase-4/wp4-15-v17/05-visual-acceptance.md).
+- V17.4, V17.6 y gate final siguen pendientes de sus corridas. World3D permanece experimental y desactivado por defecto. Sin push ni merge.
+
 ## WP4.15-V16 — avance
 
 - V16.0 PASS en `fce9586`: lint, typecheck, arquitectura, build y suites shared/web/simulation pasan

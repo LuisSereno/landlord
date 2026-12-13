@@ -144,13 +144,22 @@ async function installFrameMonitor(page) {
     requestAnimationFrame(frame);
     try {
       new PerformanceObserver((entries) => {
-        for (const entry of entries.getEntries()) monitor.longTasks.push(entry.duration);
+        for (const entry of entries.getEntries())
+          monitor.longTasks.push(
+            window.__v17LongTaskDetail
+              ? { startTime: entry.startTime, duration: entry.duration, name: entry.name }
+              : entry.duration,
+          );
       }).observe({ type: "longtask", buffered: true });
     } catch {
       // Long Tasks API is not supported in every browser build.
     }
     window.__v16RenderSoak = monitor;
   });
+  if (process.env.V17_LONG_TASK_DETAIL === "1")
+    await page.evaluate(() => {
+      window.__v17LongTaskDetail = true;
+    });
 }
 
 async function startGame(page) {

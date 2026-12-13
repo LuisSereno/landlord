@@ -9,10 +9,12 @@
  *
  * Uso: node scripts/check-third-party-license.mjs
  */
-import { readdirSync, readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const GENERATED_DIR = "apps/web/src/generated";
+const PUBLIC_UI_DIR = "apps/web/public/assets/ui";
 const ALLOWLIST_PATH = "blender_artist/manifests/license-allowlist.json";
 const SOURCES_PATH = "blender_artist/manifests/staging-sources.json";
 
@@ -124,12 +126,57 @@ for (const file of bundles) {
   console.log(`${file}: ${declared} asset(s) con procedencia propia`);
 }
 
+/** V17: Vite copia `public/` íntegro al build; estos recursos también son distribuibles. */
+let publicUiManifests = 0;
+for (const entry of readdirSync(PUBLIC_UI_DIR, { withFileTypes: true })) {
+  if (!entry.isDirectory()) continue;
+  const directory = join(PUBLIC_UI_DIR, entry.name);
+  const files = readdirSync(directory, { withFileTypes: true })
+    .filter((file) => file.isFile() && file.name !== "manifest.json")
+    .map((file) => file.name);
+  if (files.length === 0) continue;
+  const manifestPath = join(directory, "manifest.json");
+  if (!existsSync(manifestPath)) {
+    errors.push(`${directory}: recursos públicos sin manifest de procedencia`);
+    continue;
+  }
+  publicUiManifests += 1;
+  const manifest = JSON.parse(readFileSync(manifestPath, "utf8"));
+  const where = `${manifestPath}:${manifest.assetId ?? "unknown"}`;
+  if (!manifest.runtimeFile || !files.includes(manifest.runtimeFile)) {
+    errors.push(`${where}: runtimeFile ausente del directorio público`);
+    continue;
+  }
+  for (const file of files) {
+    if (file !== manifest.runtimeFile) {
+      errors.push(`${where}: archivo público sin cobertura de manifest: ${file}`);
+    }
+  }
+  const actualHash = createHash("sha256")
+    .update(readFileSync(join(directory, manifest.runtimeFile)))
+    .digest("hex");
+  if (actualHash !== manifest.sha256) errors.push(`${where}: sha256 no coincide con runtimeFile`);
+  if (!allowed.has(manifest.license)) {
+    errors.push(
+      `${where}: licencia no acreditada para distribución: ${manifest.license ?? "missing"}`,
+    );
+  }
+  if (manifest.origin === "user_supplied" && !manifest.rightsEvidence) {
+    errors.push(`${where}: falta evidencia de derechos de redistribución del recurso aportado`);
+  }
+  if (needsAttribution.has(manifest.license) && !manifest.attribution) {
+    errors.push(`${where}: atribución obligatoria ausente`);
+  }
+}
+console.log(`Public UI licence guard checked ${publicUiManifests} manifest(s).`);
+
 if (errors.length > 0) {
   console.error(
     JSON.stringify(
       {
         status: "failed",
         checkedBundles: bundles.length,
+        checkedPublicUiManifests: publicUiManifests,
         errors,
         hint: "D-083: la licencia de un asset debe coincidir con su fuente registrada, y MIT/CC-BY exigen evidencia de atribución.",
       },

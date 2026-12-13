@@ -1,0 +1,3031 @@
+{
+  "schema": "landlord.v17.competitive-audit.v1",
+  "source": "artifacts/qa-playtest/wp4-15-v16/03-campaigns/campaign-matrix.json",
+  "sourceHead": "085b97e",
+  "rows": [
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 1,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3269,
+        "cash": 25,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 40353,
+        "cash": 3097,
+        "debt": 0,
+        "parcels": 29,
+        "buildings": 2,
+        "occupiedUnits": 6,
+        "rentalIncome": 30232,
+        "rejectedDecisions": 21
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11076,
+          "playerCash": 627,
+          "rivalCash": 1676,
+          "playerDebt": 0,
+          "rivalDebt": 600,
+          "playerOccupied": 0,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 9387,
+          "rivalEquity": 16708,
+          "playerCash": 452,
+          "rivalCash": 2877,
+          "playerDebt": 0,
+          "rivalDebt": 350,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 6064,
+          "rivalEquity": 25494,
+          "playerCash": 220,
+          "rivalCash": 3056,
+          "playerDebt": 0,
+          "rivalDebt": 50,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 3269,
+          "rivalEquity": 32731,
+          "playerCash": 25,
+          "rivalCash": 2567,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 3269,
+          "rivalEquity": 40353,
+          "playerCash": 25,
+          "rivalCash": 3097,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 1,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 59,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 32700,
+        "cash": 3682,
+        "debt": 93,
+        "parcels": 8,
+        "buildings": 8,
+        "occupiedUnits": 16,
+        "rentalIncome": 22043
+      },
+      "rival": {
+        "equity": 41980,
+        "cash": 3462,
+        "debt": 0,
+        "parcels": 30,
+        "buildings": 2,
+        "occupiedUnits": 6,
+        "rentalIncome": 18942,
+        "rejectedDecisions": 21
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11076,
+          "playerCash": 1127,
+          "rivalCash": 1676,
+          "playerDebt": 500,
+          "rivalDebt": 600,
+          "playerOccupied": 1,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 14495,
+          "rivalEquity": 16708,
+          "playerCash": 3900,
+          "rivalCash": 2877,
+          "playerDebt": 290,
+          "rivalDebt": 350,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 18258,
+          "rivalEquity": 24675,
+          "playerCash": 106,
+          "rivalCash": 3055,
+          "playerDebt": 41,
+          "rivalDebt": 50,
+          "playerOccupied": 8,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 24533,
+          "rivalEquity": 32931,
+          "playerCash": 3369,
+          "rivalCash": 2618,
+          "playerDebt": 651,
+          "rivalDebt": 0,
+          "playerOccupied": 5,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 32700,
+          "rivalEquity": 41980,
+          "playerCash": 3682,
+          "rivalCash": 3462,
+          "playerDebt": 93,
+          "rivalDebt": 0,
+          "playerOccupied": 16,
+          "rivalOccupied": 6
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 1,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3269,
+        "cash": 25,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 40474,
+        "cash": 3218,
+        "debt": 0,
+        "parcels": 29,
+        "buildings": 2,
+        "occupiedUnits": 6,
+        "rentalIncome": 30232,
+        "rejectedDecisions": 21
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11076,
+          "playerCash": 627,
+          "rivalCash": 1676,
+          "playerDebt": 0,
+          "rivalDebt": 600,
+          "playerOccupied": 0,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 9387,
+          "rivalEquity": 16708,
+          "playerCash": 452,
+          "rivalCash": 2877,
+          "playerDebt": 0,
+          "rivalDebt": 350,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 6064,
+          "rivalEquity": 25536,
+          "playerCash": 220,
+          "rivalCash": 3098,
+          "playerDebt": 0,
+          "rivalDebt": 50,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 3269,
+          "rivalEquity": 32810,
+          "playerCash": 25,
+          "rivalCash": 2646,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 3269,
+          "rivalEquity": 40474,
+          "playerCash": 25,
+          "rivalCash": 3218,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 1,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 59,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 32700,
+        "cash": 3682,
+        "debt": 93,
+        "parcels": 8,
+        "buildings": 8,
+        "occupiedUnits": 16,
+        "rentalIncome": 22043
+      },
+      "rival": {
+        "equity": 42104,
+        "cash": 3586,
+        "debt": 0,
+        "parcels": 30,
+        "buildings": 2,
+        "occupiedUnits": 6,
+        "rentalIncome": 18942,
+        "rejectedDecisions": 21
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11076,
+          "playerCash": 1127,
+          "rivalCash": 1676,
+          "playerDebt": 500,
+          "rivalDebt": 600,
+          "playerOccupied": 1,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 14495,
+          "rivalEquity": 16708,
+          "playerCash": 3900,
+          "rivalCash": 2877,
+          "playerDebt": 290,
+          "rivalDebt": 350,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 18258,
+          "rivalEquity": 24717,
+          "playerCash": 106,
+          "rivalCash": 3097,
+          "playerDebt": 41,
+          "rivalDebt": 50,
+          "playerOccupied": 8,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 24533,
+          "rivalEquity": 33011,
+          "playerCash": 3369,
+          "rivalCash": 2698,
+          "playerDebt": 651,
+          "rivalDebt": 0,
+          "playerOccupied": 5,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 32700,
+          "rivalEquity": 42104,
+          "playerCash": 3682,
+          "rivalCash": 3586,
+          "playerDebt": 93,
+          "rivalDebt": 0,
+          "playerOccupied": 16,
+          "rivalOccupied": 6
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 42,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3354,
+        "cash": 38,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 28715,
+        "cash": 2517,
+        "debt": 0,
+        "parcels": 22,
+        "buildings": 1,
+        "occupiedUnits": 3,
+        "rentalIncome": 16768,
+        "rejectedDecisions": 27
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12766,
+          "playerCash": 654,
+          "rivalCash": 2778,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 9474,
+          "rivalEquity": 16239,
+          "playerCash": 475,
+          "rivalCash": 2781,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 12,
+          "playerEquity": 3554,
+          "rivalEquity": 21074,
+          "playerCash": 238,
+          "rivalCash": 2654,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 18,
+          "playerEquity": 3354,
+          "rivalEquity": 25200,
+          "playerCash": 38,
+          "rivalCash": 2857,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 24,
+          "playerEquity": 3354,
+          "rivalEquity": 28715,
+          "playerCash": 38,
+          "rivalCash": 2517,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 42,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 36231,
+        "cash": 3720,
+        "debt": 162,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 18,
+        "rentalIncome": 25834
+      },
+      "rival": {
+        "equity": 29206,
+        "cash": 2757,
+        "debt": 0,
+        "parcels": 22,
+        "buildings": 1,
+        "occupiedUnits": 3,
+        "rentalIncome": 9936,
+        "rejectedDecisions": 27
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12766,
+          "playerCash": 1154,
+          "rivalCash": 2778,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 14263,
+          "rivalEquity": 16239,
+          "playerCash": 55,
+          "rivalCash": 2781,
+          "playerDebt": 290,
+          "rivalDebt": 0,
+          "playerOccupied": 6,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 12,
+          "playerEquity": 20598,
+          "rivalEquity": 21074,
+          "playerCash": 2404,
+          "rivalCash": 2654,
+          "playerDebt": 41,
+          "rivalDebt": 0,
+          "playerOccupied": 10,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 18,
+          "playerEquity": 26164,
+          "rivalEquity": 25564,
+          "playerCash": 1386,
+          "rivalCash": 3266,
+          "playerDebt": 653,
+          "rivalDebt": 0,
+          "playerOccupied": 13,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 24,
+          "playerEquity": 36231,
+          "rivalEquity": 29206,
+          "playerCash": 3720,
+          "rivalCash": 2757,
+          "playerDebt": 162,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 3
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 42,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3354,
+        "cash": 38,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 28838,
+        "cash": 2640,
+        "debt": 0,
+        "parcels": 22,
+        "buildings": 1,
+        "occupiedUnits": 3,
+        "rentalIncome": 16768,
+        "rejectedDecisions": 27
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12766,
+          "playerCash": 654,
+          "rivalCash": 2778,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 9474,
+          "rivalEquity": 16262,
+          "playerCash": 475,
+          "rivalCash": 2804,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 12,
+          "playerEquity": 3554,
+          "rivalEquity": 21130,
+          "playerCash": 238,
+          "rivalCash": 2710,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 18,
+          "playerEquity": 3354,
+          "rivalEquity": 25293,
+          "playerCash": 38,
+          "rivalCash": 2950,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 24,
+          "playerEquity": 3354,
+          "rivalEquity": 28838,
+          "playerCash": 38,
+          "rivalCash": 2640,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 42,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 36231,
+        "cash": 3720,
+        "debt": 162,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 18,
+        "rentalIncome": 25834
+      },
+      "rival": {
+        "equity": 29328,
+        "cash": 2879,
+        "debt": 0,
+        "parcels": 22,
+        "buildings": 1,
+        "occupiedUnits": 3,
+        "rentalIncome": 9936,
+        "rejectedDecisions": 27
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12766,
+          "playerCash": 1154,
+          "rivalCash": 2778,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 14263,
+          "rivalEquity": 16262,
+          "playerCash": 55,
+          "rivalCash": 2804,
+          "playerDebt": 290,
+          "rivalDebt": 0,
+          "playerOccupied": 6,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 12,
+          "playerEquity": 20598,
+          "rivalEquity": 21130,
+          "playerCash": 2404,
+          "rivalCash": 2710,
+          "playerDebt": 41,
+          "rivalDebt": 0,
+          "playerOccupied": 10,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 18,
+          "playerEquity": 26164,
+          "rivalEquity": 25657,
+          "playerCash": 1386,
+          "rivalCash": 3359,
+          "playerDebt": 653,
+          "rivalDebt": 0,
+          "playerOccupied": 13,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 24,
+          "playerEquity": 36231,
+          "rivalEquity": 29328,
+          "playerCash": 3720,
+          "rivalCash": 2879,
+          "playerDebt": 162,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 3
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 2026,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3613,
+        "cash": 29,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 41401,
+        "cash": 2903,
+        "debt": 0,
+        "parcels": 30,
+        "buildings": 2,
+        "occupiedUnits": 6,
+        "rentalIncome": 31564,
+        "rejectedDecisions": 21
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11075,
+          "playerCash": 643,
+          "rivalCash": 1672,
+          "playerDebt": 0,
+          "rivalDebt": 600,
+          "playerOccupied": 0,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 9640,
+          "rivalEquity": 16580,
+          "playerCash": 462,
+          "rivalCash": 2734,
+          "playerDebt": 0,
+          "rivalDebt": 350,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 5089,
+          "rivalEquity": 26019,
+          "playerCash": 205,
+          "rivalCash": 3335,
+          "playerDebt": 0,
+          "rivalDebt": 50,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 3613,
+          "rivalEquity": 33850,
+          "playerCash": 29,
+          "rivalCash": 3316,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 3613,
+          "rivalEquity": 41401,
+          "playerCash": 29,
+          "rivalCash": 2903,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 2026,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 36510,
+        "cash": 3837,
+        "debt": 266,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 18,
+        "rentalIncome": 23743
+      },
+      "rival": {
+        "equity": 43463,
+        "cash": 2566,
+        "debt": 0,
+        "parcels": 32,
+        "buildings": 2,
+        "occupiedUnits": 6,
+        "rentalIncome": 17704,
+        "rejectedDecisions": 21
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11075,
+          "playerCash": 1143,
+          "rivalCash": 1672,
+          "playerDebt": 500,
+          "rivalDebt": 600,
+          "playerOccupied": 1,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 14358,
+          "rivalEquity": 16580,
+          "playerCash": 9,
+          "rivalCash": 2734,
+          "playerDebt": 290,
+          "rivalDebt": 350,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 20401,
+          "rivalEquity": 26018,
+          "playerCash": 1983,
+          "rivalCash": 3308,
+          "playerDebt": 41,
+          "rivalDebt": 50,
+          "playerOccupied": 10,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 27468,
+          "rivalEquity": 35749,
+          "playerCash": 2910,
+          "rivalCash": 3036,
+          "playerDebt": 1067,
+          "rivalDebt": 0,
+          "playerOccupied": 11,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 36510,
+          "rivalEquity": 43463,
+          "playerCash": 3837,
+          "rivalCash": 2566,
+          "playerDebt": 266,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 6
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 2026,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3613,
+        "cash": 29,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 41528,
+        "cash": 3030,
+        "debt": 0,
+        "parcels": 30,
+        "buildings": 2,
+        "occupiedUnits": 6,
+        "rentalIncome": 31564,
+        "rejectedDecisions": 21
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11075,
+          "playerCash": 643,
+          "rivalCash": 1672,
+          "playerDebt": 0,
+          "rivalDebt": 600,
+          "playerOccupied": 0,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 9640,
+          "rivalEquity": 16580,
+          "playerCash": 462,
+          "rivalCash": 2734,
+          "playerDebt": 0,
+          "rivalDebt": 350,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 5089,
+          "rivalEquity": 26061,
+          "playerCash": 205,
+          "rivalCash": 3377,
+          "playerDebt": 0,
+          "rivalDebt": 50,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 3613,
+          "rivalEquity": 33930,
+          "playerCash": 29,
+          "rivalCash": 3396,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 3613,
+          "rivalEquity": 41528,
+          "playerCash": 29,
+          "rivalCash": 3030,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_barrio_v1",
+      "seed": 2026,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 36510,
+        "cash": 3837,
+        "debt": 266,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 18,
+        "rentalIncome": 23743
+      },
+      "rival": {
+        "equity": 43576,
+        "cash": 2679,
+        "debt": 0,
+        "parcels": 32,
+        "buildings": 2,
+        "occupiedUnits": 6,
+        "rentalIncome": 17704,
+        "rejectedDecisions": 21
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11075,
+          "playerCash": 1143,
+          "rivalCash": 1672,
+          "playerDebt": 500,
+          "rivalDebt": 600,
+          "playerOccupied": 1,
+          "rivalOccupied": 2
+        },
+        {
+          "month": 6,
+          "playerEquity": 14358,
+          "rivalEquity": 16580,
+          "playerCash": 9,
+          "rivalCash": 2734,
+          "playerDebt": 290,
+          "rivalDebt": 350,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 20401,
+          "rivalEquity": 26060,
+          "playerCash": 1983,
+          "rivalCash": 3350,
+          "playerDebt": 41,
+          "rivalDebt": 50,
+          "playerOccupied": 10,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 27468,
+          "rivalEquity": 35817,
+          "playerCash": 2910,
+          "rivalCash": 3104,
+          "playerDebt": 1067,
+          "rivalDebt": 0,
+          "playerOccupied": 11,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 36510,
+          "rivalEquity": 43576,
+          "playerCash": 3837,
+          "rivalCash": 2679,
+          "playerDebt": 266,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 6
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 1,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3646,
+        "cash": 8,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 27263,
+        "cash": 2752,
+        "debt": 0,
+        "parcels": 6,
+        "buildings": 6,
+        "occupiedUnits": 12,
+        "rentalIncome": 20737,
+        "rejectedDecisions": 27
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12166,
+          "playerCash": 656,
+          "rivalCash": 2894,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9621,
+          "rivalEquity": 14115,
+          "playerCash": 476,
+          "rivalCash": 2346,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 12,
+          "playerEquity": 3858,
+          "rivalEquity": 18806,
+          "playerCash": 220,
+          "rivalCash": 2671,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 3646,
+          "rivalEquity": 25249,
+          "playerCash": 8,
+          "rivalCash": 2727,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 24,
+          "playerEquity": 3646,
+          "rivalEquity": 27263,
+          "playerCash": 8,
+          "rivalCash": 2752,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 12
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 1,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 75,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 37528,
+        "cash": 988,
+        "debt": 67,
+        "parcels": 10,
+        "buildings": 10,
+        "occupiedUnits": 17,
+        "rentalIncome": 22833
+      },
+      "rival": {
+        "equity": 44877,
+        "cash": 2649,
+        "debt": 0,
+        "parcels": 25,
+        "buildings": 6,
+        "occupiedUnits": 12,
+        "rentalIncome": 19794,
+        "rejectedDecisions": 15
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12166,
+          "playerCash": 2000,
+          "rivalCash": 2894,
+          "playerDebt": 1344,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14098,
+          "rivalEquity": 14803,
+          "playerCash": 3787,
+          "rivalCash": 3034,
+          "playerDebt": 784,
+          "rivalDebt": 450,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 18644,
+          "rivalEquity": 21339,
+          "playerCash": 230,
+          "rivalCash": 1987,
+          "playerDebt": 112,
+          "rivalDebt": 150,
+          "playerOccupied": 8,
+          "rivalOccupied": 10
+        },
+        {
+          "month": 18,
+          "playerEquity": 25636,
+          "rivalEquity": 31621,
+          "playerCash": 404,
+          "rivalCash": 3165,
+          "playerDebt": 469,
+          "rivalDebt": 0,
+          "playerOccupied": 12,
+          "rivalOccupied": 12
+        },
+        {
+          "month": 24,
+          "playerEquity": 37528,
+          "rivalEquity": 44877,
+          "playerCash": 988,
+          "rivalCash": 2649,
+          "playerDebt": 67,
+          "rivalDebt": 0,
+          "playerOccupied": 17,
+          "rivalOccupied": 12
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 1,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3646,
+        "cash": 8,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 27405,
+        "cash": 2894,
+        "debt": 0,
+        "parcels": 6,
+        "buildings": 6,
+        "occupiedUnits": 12,
+        "rentalIncome": 20737,
+        "rejectedDecisions": 27
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12166,
+          "playerCash": 656,
+          "rivalCash": 2894,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9621,
+          "rivalEquity": 14115,
+          "playerCash": 476,
+          "rivalCash": 2346,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 12,
+          "playerEquity": 3858,
+          "rivalEquity": 18838,
+          "playerCash": 220,
+          "rivalCash": 2703,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 18,
+          "playerEquity": 3646,
+          "rivalEquity": 25351,
+          "playerCash": 8,
+          "rivalCash": 2829,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 24,
+          "playerEquity": 3646,
+          "rivalEquity": 27405,
+          "playerCash": 8,
+          "rivalCash": 2894,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 12
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 1,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 75,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 36937,
+        "cash": 397,
+        "debt": 67,
+        "parcels": 10,
+        "buildings": 10,
+        "occupiedUnits": 18,
+        "rentalIncome": 23173
+      },
+      "rival": {
+        "equity": 36226,
+        "cash": 2955,
+        "debt": 0,
+        "parcels": 12,
+        "buildings": 7,
+        "occupiedUnits": 14,
+        "rentalIncome": 14719,
+        "rejectedDecisions": 36
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12166,
+          "playerCash": 2000,
+          "rivalCash": 2894,
+          "playerDebt": 1344,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14098,
+          "rivalEquity": 14803,
+          "playerCash": 3787,
+          "rivalCash": 3034,
+          "playerDebt": 784,
+          "rivalDebt": 450,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 18644,
+          "rivalEquity": 22476,
+          "playerCash": 230,
+          "rivalCash": 3341,
+          "playerDebt": 112,
+          "rivalDebt": 150,
+          "playerOccupied": 8,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 25646,
+          "rivalEquity": 31184,
+          "playerCash": 414,
+          "rivalCash": 3046,
+          "playerDebt": 469,
+          "rivalDebt": 0,
+          "playerOccupied": 12,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 24,
+          "playerEquity": 36937,
+          "rivalEquity": 36226,
+          "playerCash": 397,
+          "rivalCash": 2955,
+          "playerDebt": 67,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 14
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 42,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3618,
+        "cash": 14,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 33975,
+        "cash": 3348,
+        "debt": 0,
+        "parcels": 19,
+        "buildings": 4,
+        "occupiedUnits": 8,
+        "rentalIncome": 23370,
+        "rejectedDecisions": 29
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 629,
+          "rivalCash": 2864,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9624,
+          "rivalEquity": 14112,
+          "playerCash": 447,
+          "rivalCash": 1324,
+          "playerDebt": 0,
+          "rivalDebt": 500,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 12,
+          "playerEquity": 3794,
+          "rivalEquity": 18818,
+          "playerCash": 190,
+          "rivalCash": 1635,
+          "playerDebt": 0,
+          "rivalDebt": 200,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 3618,
+          "rivalEquity": 27091,
+          "playerCash": 14,
+          "rivalCash": 3007,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 24,
+          "playerEquity": 3618,
+          "rivalEquity": 33975,
+          "playerCash": 14,
+          "rivalCash": 3348,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 42,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 34051,
+        "cash": 894,
+        "debt": 85,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 16,
+        "rentalIncome": 21100
+      },
+      "rival": {
+        "equity": 35384,
+        "cash": 2785,
+        "debt": 0,
+        "parcels": 18,
+        "buildings": 5,
+        "occupiedUnits": 10,
+        "rentalIncome": 13731,
+        "rejectedDecisions": 27
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 1129,
+          "rivalCash": 2864,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14312,
+          "rivalEquity": 14448,
+          "playerCash": 3475,
+          "rivalCash": 1660,
+          "playerDebt": 290,
+          "rivalDebt": 500,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 19913,
+          "rivalEquity": 21205,
+          "playerCash": 4936,
+          "rivalCash": 3180,
+          "playerDebt": 41,
+          "rivalDebt": 200,
+          "playerOccupied": 8,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 25791,
+          "rivalEquity": 27302,
+          "playerCash": 4103,
+          "rivalCash": 2907,
+          "playerDebt": 595,
+          "rivalDebt": 0,
+          "playerOccupied": 7,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 24,
+          "playerEquity": 34051,
+          "rivalEquity": 35384,
+          "playerCash": 894,
+          "rivalCash": 2785,
+          "playerDebt": 85,
+          "rivalDebt": 0,
+          "playerOccupied": 16,
+          "rivalOccupied": 10
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 42,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3618,
+        "cash": 14,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 34136,
+        "cash": 2572,
+        "debt": 0,
+        "parcels": 20,
+        "buildings": 4,
+        "occupiedUnits": 8,
+        "rentalIncome": 23370,
+        "rejectedDecisions": 29
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 629,
+          "rivalCash": 2864,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9624,
+          "rivalEquity": 14112,
+          "playerCash": 447,
+          "rivalCash": 1324,
+          "playerDebt": 0,
+          "rivalDebt": 500,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 12,
+          "playerEquity": 3794,
+          "rivalEquity": 18846,
+          "playerCash": 190,
+          "rivalCash": 1663,
+          "playerDebt": 0,
+          "rivalDebt": 200,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 3618,
+          "rivalEquity": 27189,
+          "playerCash": 14,
+          "rivalCash": 3105,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 24,
+          "playerEquity": 3618,
+          "rivalEquity": 34136,
+          "playerCash": 14,
+          "rivalCash": 2572,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 42,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 34051,
+        "cash": 894,
+        "debt": 85,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 16,
+        "rentalIncome": 21100
+      },
+      "rival": {
+        "equity": 35450,
+        "cash": 2851,
+        "debt": 0,
+        "parcels": 18,
+        "buildings": 5,
+        "occupiedUnits": 10,
+        "rentalIncome": 13731,
+        "rejectedDecisions": 29
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 1129,
+          "rivalCash": 2864,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14312,
+          "rivalEquity": 14448,
+          "playerCash": 3475,
+          "rivalCash": 1660,
+          "playerDebt": 290,
+          "rivalDebt": 500,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 19913,
+          "rivalEquity": 21265,
+          "playerCash": 4936,
+          "rivalCash": 3240,
+          "playerDebt": 41,
+          "rivalDebt": 200,
+          "playerOccupied": 8,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 25791,
+          "rivalEquity": 27290,
+          "playerCash": 4103,
+          "rivalCash": 2895,
+          "playerDebt": 595,
+          "rivalDebt": 0,
+          "playerOccupied": 7,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 24,
+          "playerEquity": 34051,
+          "rivalEquity": 35450,
+          "playerCash": 894,
+          "rivalCash": 2851,
+          "playerDebt": 85,
+          "rivalDebt": 0,
+          "playerOccupied": 16,
+          "rivalOccupied": 10
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 2026,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3709,
+        "cash": 34,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 40532,
+        "cash": 2737,
+        "debt": 0,
+        "parcels": 12,
+        "buildings": 8,
+        "occupiedUnits": 18,
+        "rentalIncome": 33975,
+        "rejectedDecisions": 31
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11686,
+          "playerCash": 649,
+          "rivalCash": 2940,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9621,
+          "rivalEquity": 15309,
+          "playerCash": 468,
+          "rivalCash": 2976,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 5
+        },
+        {
+          "month": 12,
+          "playerEquity": 3884,
+          "rivalEquity": 21448,
+          "playerCash": 209,
+          "rivalCash": 2985,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 9
+        },
+        {
+          "month": 18,
+          "playerEquity": 3709,
+          "rivalEquity": 31744,
+          "playerCash": 34,
+          "rivalCash": 3140,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 5
+        },
+        {
+          "month": 24,
+          "playerEquity": 3709,
+          "rivalEquity": 40532,
+          "playerCash": 34,
+          "rivalCash": 2737,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 18
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 2026,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 59,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 34039,
+        "cash": 4532,
+        "debt": 108,
+        "parcels": 8,
+        "buildings": 8,
+        "occupiedUnits": 13,
+        "rentalIncome": 20847
+      },
+      "rival": {
+        "equity": 40431,
+        "cash": 2734,
+        "debt": 0,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 16,
+        "rentalIncome": 20166,
+        "rejectedDecisions": 23
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11686,
+          "playerCash": 1149,
+          "rivalCash": 2940,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14237,
+          "rivalEquity": 15822,
+          "playerCash": 3424,
+          "rivalCash": 2593,
+          "playerDebt": 290,
+          "rivalDebt": 450,
+          "playerOccupied": 6,
+          "rivalOccupied": 7
+        },
+        {
+          "month": 12,
+          "playerEquity": 19683,
+          "rivalEquity": 23607,
+          "playerCash": 4646,
+          "rivalCash": 2176,
+          "playerDebt": 41,
+          "rivalDebt": 150,
+          "playerOccupied": 8,
+          "rivalOccupied": 11
+        },
+        {
+          "month": 18,
+          "playerEquity": 25292,
+          "rivalEquity": 36503,
+          "playerCash": 3732,
+          "rivalCash": 3392,
+          "playerDebt": 756,
+          "rivalDebt": 0,
+          "playerOccupied": 6,
+          "rivalOccupied": 5
+        },
+        {
+          "month": 24,
+          "playerEquity": 34039,
+          "rivalEquity": 40431,
+          "playerCash": 4532,
+          "rivalCash": 2734,
+          "playerDebt": 108,
+          "rivalDebt": 0,
+          "playerOccupied": 13,
+          "rivalOccupied": 16
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 2026,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3704,
+        "cash": 29,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 37167,
+        "cash": 1650,
+        "debt": 0,
+        "parcels": 8,
+        "buildings": 8,
+        "occupiedUnits": 16,
+        "rentalIncome": 32309,
+        "rejectedDecisions": 33
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11686,
+          "playerCash": 649,
+          "rivalCash": 2940,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9621,
+          "rivalEquity": 15309,
+          "playerCash": 468,
+          "rivalCash": 2976,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 5
+        },
+        {
+          "month": 12,
+          "playerEquity": 3884,
+          "rivalEquity": 22462,
+          "playerCash": 209,
+          "rivalCash": 3188,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 9
+        },
+        {
+          "month": 18,
+          "playerEquity": 3704,
+          "rivalEquity": 32896,
+          "playerCash": 29,
+          "rivalCash": 2901,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 4
+        },
+        {
+          "month": 24,
+          "playerEquity": 3704,
+          "rivalEquity": 37167,
+          "playerCash": 29,
+          "rivalCash": 1650,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 16
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_tres_barrios_v1",
+      "seed": 2026,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 59,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 33803,
+        "cash": 4296,
+        "debt": 108,
+        "parcels": 8,
+        "buildings": 8,
+        "occupiedUnits": 14,
+        "rentalIncome": 19841
+      },
+      "rival": {
+        "equity": 41082,
+        "cash": 2582,
+        "debt": 0,
+        "parcels": 12,
+        "buildings": 8,
+        "occupiedUnits": 15,
+        "rentalIncome": 19191,
+        "rejectedDecisions": 30
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11686,
+          "playerCash": 1149,
+          "rivalCash": 2940,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14237,
+          "rivalEquity": 15822,
+          "playerCash": 3424,
+          "rivalCash": 2593,
+          "playerDebt": 290,
+          "rivalDebt": 450,
+          "playerOccupied": 6,
+          "rivalOccupied": 7
+        },
+        {
+          "month": 12,
+          "playerEquity": 19683,
+          "rivalEquity": 23651,
+          "playerCash": 4646,
+          "rivalCash": 2220,
+          "playerDebt": 41,
+          "rivalDebt": 150,
+          "playerOccupied": 8,
+          "rivalOccupied": 11
+        },
+        {
+          "month": 18,
+          "playerEquity": 25244,
+          "rivalEquity": 36199,
+          "playerCash": 3684,
+          "rivalCash": 3088,
+          "playerDebt": 756,
+          "rivalDebt": 0,
+          "playerOccupied": 6,
+          "rivalOccupied": 5
+        },
+        {
+          "month": 24,
+          "playerEquity": 33803,
+          "rivalEquity": 41082,
+          "playerCash": 4296,
+          "rivalCash": 2582,
+          "playerDebt": 108,
+          "rivalDebt": 0,
+          "playerOccupied": 14,
+          "rivalOccupied": 15
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 1,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3249,
+        "cash": 9,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 30552,
+        "cash": 5675,
+        "debt": 0,
+        "parcels": 9,
+        "buildings": 5,
+        "occupiedUnits": 1,
+        "rentalIncome": 21586,
+        "rejectedDecisions": 28
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 643,
+          "rivalCash": 2852,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9476,
+          "rivalEquity": 14916,
+          "playerCash": 464,
+          "rivalCash": 2833,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 3471,
+          "rivalEquity": 21480,
+          "playerCash": 231,
+          "rivalCash": 3235,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 3249,
+          "rivalEquity": 29679,
+          "playerCash": 9,
+          "rivalCash": 3116,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 24,
+          "playerEquity": 3249,
+          "rivalEquity": 30552,
+          "playerCash": 9,
+          "rivalCash": 5675,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 1
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 1,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 36197,
+        "cash": 3425,
+        "debt": 61,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 18,
+        "rentalIncome": 23165
+      },
+      "rival": {
+        "equity": 41235,
+        "cash": 2796,
+        "debt": 0,
+        "parcels": 24,
+        "buildings": 5,
+        "occupiedUnits": 10,
+        "rentalIncome": 18135,
+        "rejectedDecisions": 17
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 1143,
+          "rivalCash": 2852,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14092,
+          "rivalEquity": 14396,
+          "playerCash": 3420,
+          "rivalCash": 2795,
+          "playerDebt": 290,
+          "rivalDebt": 500,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 18392,
+          "rivalEquity": 20728,
+          "playerCash": 228,
+          "rivalCash": 1600,
+          "playerDebt": 41,
+          "rivalDebt": 200,
+          "playerOccupied": 8,
+          "rivalOccupied": 10
+        },
+        {
+          "month": 18,
+          "playerEquity": 25334,
+          "rivalEquity": 30679,
+          "playerCash": 254,
+          "rivalCash": 3353,
+          "playerDebt": 427,
+          "rivalDebt": 0,
+          "playerOccupied": 12,
+          "rivalOccupied": 7
+        },
+        {
+          "month": 24,
+          "playerEquity": 36197,
+          "rivalEquity": 41235,
+          "playerCash": 3425,
+          "rivalCash": 2796,
+          "playerDebt": 61,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 10
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 1,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3276,
+        "cash": 36,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 32568,
+        "cash": 3145,
+        "debt": 0,
+        "parcels": 7,
+        "buildings": 7,
+        "occupiedUnits": 15,
+        "rentalIncome": 25883,
+        "rejectedDecisions": 29
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 643,
+          "rivalCash": 2852,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9476,
+          "rivalEquity": 14916,
+          "playerCash": 464,
+          "rivalCash": 2833,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 3471,
+          "rivalEquity": 20197,
+          "playerCash": 231,
+          "rivalCash": 1019,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 10
+        },
+        {
+          "month": 18,
+          "playerEquity": 3276,
+          "rivalEquity": 29756,
+          "playerCash": 36,
+          "rivalCash": 3332,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 24,
+          "playerEquity": 3276,
+          "rivalEquity": 32568,
+          "playerCash": 36,
+          "rivalCash": 3145,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 15
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 1,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 36197,
+        "cash": 3425,
+        "debt": 61,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 18,
+        "rentalIncome": 23165
+      },
+      "rival": {
+        "equity": 41375,
+        "cash": 2936,
+        "debt": 0,
+        "parcels": 24,
+        "buildings": 5,
+        "occupiedUnits": 10,
+        "rentalIncome": 18135,
+        "rejectedDecisions": 19
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 1143,
+          "rivalCash": 2852,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14092,
+          "rivalEquity": 14396,
+          "playerCash": 3420,
+          "rivalCash": 2795,
+          "playerDebt": 290,
+          "rivalDebt": 500,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 18392,
+          "rivalEquity": 20775,
+          "playerCash": 228,
+          "rivalCash": 1647,
+          "playerDebt": 41,
+          "rivalDebt": 200,
+          "playerOccupied": 8,
+          "rivalOccupied": 10
+        },
+        {
+          "month": 18,
+          "playerEquity": 25334,
+          "rivalEquity": 30735,
+          "playerCash": 254,
+          "rivalCash": 2503,
+          "playerDebt": 427,
+          "rivalDebt": 0,
+          "playerOccupied": 12,
+          "rivalOccupied": 7
+        },
+        {
+          "month": 24,
+          "playerEquity": 36197,
+          "rivalEquity": 41375,
+          "playerCash": 3425,
+          "rivalCash": 2936,
+          "playerDebt": 61,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 10
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 42,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3405,
+        "cash": 30,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 50482,
+        "cash": 2719,
+        "debt": 0,
+        "parcels": 17,
+        "buildings": 10,
+        "occupiedUnits": 21,
+        "rentalIncome": 38254,
+        "rejectedDecisions": 25
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11686,
+          "playerCash": 651,
+          "rivalCash": 2938,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9544,
+          "rivalEquity": 15835,
+          "playerCash": 470,
+          "rivalCash": 2707,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 7
+        },
+        {
+          "month": 12,
+          "playerEquity": 4902,
+          "rivalEquity": 24528,
+          "playerCash": 227,
+          "rivalCash": 2651,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 9
+        },
+        {
+          "month": 18,
+          "playerEquity": 3405,
+          "rivalEquity": 35203,
+          "playerCash": 30,
+          "rivalCash": 2190,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 15
+        },
+        {
+          "month": 24,
+          "playerEquity": 3405,
+          "rivalEquity": 50482,
+          "playerCash": 30,
+          "rivalCash": 2719,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 21
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 42,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 75,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 37554,
+        "cash": 1265,
+        "debt": 338,
+        "parcels": 10,
+        "buildings": 10,
+        "occupiedUnits": 18,
+        "rentalIncome": 18548
+      },
+      "rival": {
+        "equity": 53633,
+        "cash": 3103,
+        "debt": 0,
+        "parcels": 20,
+        "buildings": 10,
+        "occupiedUnits": 21,
+        "rentalIncome": 23637,
+        "rejectedDecisions": 36
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11686,
+          "playerCash": 1151,
+          "rivalCash": 2938,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14232,
+          "rivalEquity": 16068,
+          "playerCash": 3498,
+          "rivalCash": 2940,
+          "playerDebt": 290,
+          "rivalDebt": 450,
+          "playerOccupied": 6,
+          "rivalOccupied": 7
+        },
+        {
+          "month": 12,
+          "playerEquity": 19444,
+          "rivalEquity": 24804,
+          "playerCash": 1120,
+          "rivalCash": 2927,
+          "playerDebt": 41,
+          "rivalDebt": 150,
+          "playerOccupied": 8,
+          "rivalOccupied": 9
+        },
+        {
+          "month": 18,
+          "playerEquity": 27172,
+          "rivalEquity": 35697,
+          "playerCash": 2530,
+          "rivalCash": 1292,
+          "playerDebt": 1016,
+          "rivalDebt": 0,
+          "playerOccupied": 14,
+          "rivalOccupied": 15
+        },
+        {
+          "month": 24,
+          "playerEquity": 37554,
+          "rivalEquity": 53633,
+          "playerCash": 1265,
+          "rivalCash": 3103,
+          "playerDebt": 338,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 21
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 42,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3397,
+        "cash": 22,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 43835,
+        "cash": 2508,
+        "debt": 0,
+        "parcels": 10,
+        "buildings": 10,
+        "occupiedUnits": 21,
+        "rentalIncome": 33169,
+        "rejectedDecisions": 46
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11686,
+          "playerCash": 651,
+          "rivalCash": 2938,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9544,
+          "rivalEquity": 15835,
+          "playerCash": 470,
+          "rivalCash": 2707,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 7
+        },
+        {
+          "month": 12,
+          "playerEquity": 4902,
+          "rivalEquity": 24705,
+          "playerCash": 227,
+          "rivalCash": 2540,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 9
+        },
+        {
+          "month": 18,
+          "playerEquity": 3397,
+          "rivalEquity": 36949,
+          "playerCash": 22,
+          "rivalCash": 3326,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 11
+        },
+        {
+          "month": 24,
+          "playerEquity": 3397,
+          "rivalEquity": 43835,
+          "playerCash": 22,
+          "rivalCash": 2508,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 21
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 42,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 75,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 37381,
+        "cash": 1092,
+        "debt": 338,
+        "parcels": 10,
+        "buildings": 10,
+        "occupiedUnits": 18,
+        "rentalIncome": 18743
+      },
+      "rival": {
+        "equity": 49520,
+        "cash": 2830,
+        "debt": 0,
+        "parcels": 12,
+        "buildings": 11,
+        "occupiedUnits": 21,
+        "rentalIncome": 21801,
+        "rejectedDecisions": 38
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 11686,
+          "playerCash": 1151,
+          "rivalCash": 2938,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14232,
+          "rivalEquity": 16068,
+          "playerCash": 3498,
+          "rivalCash": 2940,
+          "playerDebt": 290,
+          "rivalDebt": 450,
+          "playerOccupied": 6,
+          "rivalOccupied": 7
+        },
+        {
+          "month": 12,
+          "playerEquity": 19444,
+          "rivalEquity": 24851,
+          "playerCash": 1120,
+          "rivalCash": 2974,
+          "playerDebt": 41,
+          "rivalDebt": 150,
+          "playerOccupied": 8,
+          "rivalOccupied": 9
+        },
+        {
+          "month": 18,
+          "playerEquity": 27172,
+          "rivalEquity": 37257,
+          "playerCash": 2530,
+          "rivalCash": 2911,
+          "playerDebt": 1016,
+          "rivalDebt": 0,
+          "playerOccupied": 14,
+          "rivalOccupied": 15
+        },
+        {
+          "month": 24,
+          "playerEquity": 37381,
+          "rivalEquity": 49520,
+          "playerCash": 1092,
+          "rivalCash": 2830,
+          "playerDebt": 338,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 21
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 2026,
+      "rivalStrategy": "conservative",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3449,
+        "cash": 14,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 29804,
+        "cash": 3111,
+        "debt": 0,
+        "parcels": 8,
+        "buildings": 5,
+        "occupiedUnits": 8,
+        "rentalIncome": 21027,
+        "rejectedDecisions": 33
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 646,
+          "rivalCash": 2881,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9618,
+          "rivalEquity": 15266,
+          "playerCash": 465,
+          "rivalCash": 2302,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 3651,
+          "rivalEquity": 20675,
+          "playerCash": 216,
+          "rivalCash": 2519,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 3449,
+          "rivalEquity": 28705,
+          "playerCash": 14,
+          "rivalCash": 3230,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 24,
+          "playerEquity": 3449,
+          "rivalEquity": 29804,
+          "playerCash": 14,
+          "rivalCash": 3111,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 2026,
+      "rivalStrategy": "conservative",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 35683,
+        "cash": 2766,
+        "debt": 118,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 18,
+        "rentalIncome": 22167
+      },
+      "rival": {
+        "equity": 37588,
+        "cash": 3229,
+        "debt": 0,
+        "parcels": 14,
+        "buildings": 7,
+        "occupiedUnits": 14,
+        "rentalIncome": 17089,
+        "rejectedDecisions": 34
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 1146,
+          "rivalCash": 2881,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14096,
+          "rivalEquity": 15104,
+          "playerCash": 3283,
+          "rivalCash": 2140,
+          "playerDebt": 290,
+          "rivalDebt": 450,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 19314,
+          "rivalEquity": 20548,
+          "playerCash": 4525,
+          "rivalCash": 3203,
+          "playerDebt": 41,
+          "rivalDebt": 150,
+          "playerOccupied": 8,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 25546,
+          "rivalEquity": 27149,
+          "playerCash": 4306,
+          "rivalCash": 2903,
+          "playerDebt": 828,
+          "rivalDebt": 0,
+          "playerOccupied": 12,
+          "rivalOccupied": 5
+        },
+        {
+          "month": 24,
+          "playerEquity": 35683,
+          "rivalEquity": 37588,
+          "playerCash": 2766,
+          "rivalCash": 3229,
+          "playerDebt": 118,
+          "rivalDebt": 0,
+          "playerOccupied": 18,
+          "rivalOccupied": 14
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 2026,
+      "rivalStrategy": "expansionist",
+      "strategy": "passive",
+      "acceptedCommands": 19,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 3449,
+        "cash": 14,
+        "debt": 0,
+        "parcels": 3,
+        "buildings": 3,
+        "occupiedUnits": 0,
+        "rentalIncome": 0
+      },
+      "rival": {
+        "equity": 28531,
+        "cash": 2606,
+        "debt": 0,
+        "parcels": 9,
+        "buildings": 5,
+        "occupiedUnits": 8,
+        "rentalIncome": 21027,
+        "rejectedDecisions": 35
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 646,
+          "rivalCash": 2881,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 9618,
+          "rivalEquity": 15266,
+          "playerCash": 465,
+          "rivalCash": 2302,
+          "playerDebt": 0,
+          "rivalDebt": 450,
+          "playerOccupied": 0,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 3651,
+          "rivalEquity": 20675,
+          "playerCash": 216,
+          "rivalCash": 2519,
+          "playerDebt": 0,
+          "rivalDebt": 150,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 3449,
+          "rivalEquity": 28722,
+          "playerCash": 14,
+          "rivalCash": 3247,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 3
+        },
+        {
+          "month": 24,
+          "playerEquity": 3449,
+          "rivalEquity": 28531,
+          "playerCash": 14,
+          "rivalCash": 2606,
+          "playerDebt": 0,
+          "rivalDebt": 0,
+          "playerOccupied": 0,
+          "rivalOccupied": 8
+        }
+      ]
+    },
+    {
+      "cityProfileId": "ciudad_del_umbral_v1",
+      "seed": 2026,
+      "rivalStrategy": "expansionist",
+      "strategy": "delegated_balanced",
+      "acceptedCommands": 67,
+      "rejectedCommands": 0,
+      "player": {
+        "equity": 34544,
+        "cash": 1627,
+        "debt": 118,
+        "parcels": 9,
+        "buildings": 9,
+        "occupiedUnits": 16,
+        "rentalIncome": 21052
+      },
+      "rival": {
+        "equity": 36260,
+        "cash": 3066,
+        "debt": 0,
+        "parcels": 12,
+        "buildings": 7,
+        "occupiedUnits": 14,
+        "rentalIncome": 15735,
+        "rejectedDecisions": 41
+      },
+      "milestones": [
+        {
+          "month": 1,
+          "playerEquity": 11158,
+          "rivalEquity": 12284,
+          "playerCash": 1146,
+          "rivalCash": 2881,
+          "playerDebt": 500,
+          "rivalDebt": 0,
+          "playerOccupied": 1,
+          "rivalOccupied": 0
+        },
+        {
+          "month": 6,
+          "playerEquity": 14096,
+          "rivalEquity": 15104,
+          "playerCash": 3283,
+          "rivalCash": 2140,
+          "playerDebt": 290,
+          "rivalDebt": 450,
+          "playerOccupied": 6,
+          "rivalOccupied": 6
+        },
+        {
+          "month": 12,
+          "playerEquity": 19314,
+          "rivalEquity": 20548,
+          "playerCash": 4525,
+          "rivalCash": 3203,
+          "playerDebt": 41,
+          "rivalDebt": 150,
+          "playerOccupied": 8,
+          "rivalOccupied": 8
+        },
+        {
+          "month": 18,
+          "playerEquity": 25546,
+          "rivalEquity": 27162,
+          "playerCash": 4306,
+          "rivalCash": 2732,
+          "playerDebt": 828,
+          "rivalDebt": 0,
+          "playerOccupied": 12,
+          "rivalOccupied": 5
+        },
+        {
+          "month": 24,
+          "playerEquity": 34544,
+          "rivalEquity": 36260,
+          "playerCash": 1627,
+          "rivalCash": 3066,
+          "playerDebt": 118,
+          "rivalDebt": 0,
+          "playerOccupied": 16,
+          "rivalOccupied": 14
+        }
+      ]
+    }
+  ]
+}

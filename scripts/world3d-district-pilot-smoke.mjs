@@ -361,9 +361,17 @@ try {
     return performance.memory?.usedJSHeapSize ?? null;
   });
   const pausedProjection = await page.evaluate(() => window.__landlordUiTest.projectionJson());
+  await page.screenshot({
+    path: resolve(evidenceRoot, "paused-pair-2-5d.png"),
+    fullPage: false,
+  });
   await page.waitForTimeout(10_000);
   const memoryAfterIdle = await page.evaluate(() => performance.memory?.usedJSHeapSize ?? null);
   await switchTo3d();
+  await page.screenshot({
+    path: resolve(evidenceRoot, "paused-pair-world3d.png"),
+    fullPage: false,
+  });
   await page.waitForTimeout(1000);
   if ((await page.evaluate(() => window.__landlordUiTest.tick())) !== stableTick)
     throw new Error("El reloj cambió al activar World3D mientras la partida estaba pausada");
@@ -438,6 +446,11 @@ try {
     pausedTick,
     stableTick,
     pausedProjectionStableAcrossViews: true,
+    pausedPair: {
+      tick: stableTick,
+      projectionSha256: createHash("sha256").update(pausedProjection).digest("hex"),
+      images: ["paused-pair-2-5d.png", "paused-pair-world3d.png"],
+    },
     world3dMetrics,
     webglRenderer,
     browserMode: headful ? "headed" : "headless",

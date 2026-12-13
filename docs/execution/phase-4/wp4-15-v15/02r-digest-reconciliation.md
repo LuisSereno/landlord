@@ -2,9 +2,9 @@
 
 Fecha: 2026-12-13  
 Rama: `wip/organization-headquarters`  
-HEAD inicial: `1acf0ebba19ad7ac34c75e9cba70d08eca01399c`
-
-HEAD final: commit local de corrección R2
+HEAD inicial R0: `1acf0ebba19ad7ac34c75e9cba70d08eca01399c`
+HEAD de corrección R2: `1cc65bb`
+Commit local de rebaseline: se registra en CURRENT-STATE después de crearlo.
 
 Estado: **BLOCKED — revisión del rebaseline pendiente**
 
@@ -141,10 +141,40 @@ canónicos observados en el árbol de trabajo son:
 | city:200-parcels:fire-cascade | `c572ca0de8b80ff1` | `d9992185e6d91849` |
 | city:800-parcels:fire-cascade | `7ce9c1743ce980c0` | `ee0325b4f3f2aab4` |
 
-El foco económico de city 50 ya no incluye el gasto improductivo de 4.300 u.; los diez digests aún
-difieren por las superficies canónicas previamente atribuidas y por la corrección del controlador.
-Esta ejecución no vuelve a comparar estructuralmente los diez snapshots tras el fix, por lo que no
-constituye una autorización de rebaseline.
+### Conciliación canónica/económica post-R2
+
+Se regeneraron los diez snapshots completos desde el árbol corregido, incluyendo los estados iniciales,
+y se compararon con `historical-f7f628e`, `controls/v6-5a4fb40` y los snapshots R0 de `current`.
+Dos capturas independientes del árbol corregido son byte a byte idénticas. Los cambios estructurales
+comunes proceden del generador v6: los recuentos iniciales pasan de 719/703/713 a 851/839/834
+parcelas en las tres seeds; y de 668/818/1418 a 776/926/1526 en las ciudades sintéticas. Cambian
+`world`, `phase2.parcels` y sus superficies derivadas. En los dos cierres mensuales, el control
+`b0ccba5`→`54c1b0e` aísla además 14 campos `agents[].state` de retorno a sede; saldos, transacciones,
+inventarios y obras no cambian por D-110.
+
+| Caso | Hash D-112 → post-R2 | Campos/diferencia restante y conciliación |
+| --- | --- | --- |
+| scenario:seed-1:1200 | `d36b41b78635b0cf` → `0ebd6eddf7fd45bf` | V6: geometría/superficie canónica. Sin transacciones ni diferencias de balances, inventario, deuda u obras en el corte. |
+| scenario:seed-7:1200 | `8f008b6f49e1c36a` → `da57d49380f0aa6c` | Igual: V6 cambia `world`/parcelas; economía y obras sin diferencias. |
+| scenario:seed-42:1200 | `ead95b5f7e996b66` → `d911f5c05c3ebcc1` | Igual: V6 cambia `world`/parcelas; economía y obras sin diferencias. |
+| scenario:seed-1:36000 | `1c2a97dc74e021b2` → `bb8e695a00d967e3` | V6 modifica precios de las tres compras rivales: 760+763+766 → 764+774+774 u. (+23 u. total). Caja rival 2875→2852; tres parcelas, seis obras concluidas, inventario final y deuda iguales; compras y débitos pasan por comandos/ledger normales. |
+| city:50-parcels:1300-ticks | `982f1fd288642161` → `27438f376e7fc1a5` | V6 más decisión rival: se elimina una mejora de 2600 u. sin cuadrilla; la acción final compra una parcela por 763 y paga 12 de impuesto. Balance rival 4.997.200→4.999.025; materiales de mejora quedan disponibles; la parcela y ambos asientos fiscales/de compra concilian. Sin deuda. |
+| city:50-parcels:month-boundary | `bfaf344eaeafbf60` → `37576db65b2b5c4e` | V6 más bloqueo de la mejora sin cuadrilla: desaparece el débito de 2600 u. y se conservan 1 cemento, 2 ladrillos y 1 acero que antes reservaba. El balance rival sube exactamente 2600; inventario/obras concilian; no cambia la deuda. D-110 sólo añade los estados de agente ya aislados. |
+| city:200-parcels:month-boundary | `a61bc555f8cb26db` → `441c68494b833a74` | V6 y D-110 cambian superficie/estado de agentes; balances, deuda, inventario, transacciones y resultados productivos finales concilian sin delta económico. Las obras sin asignar ya estaban en la fixture inicial y no aumentan. |
+| city:50-parcels:fire-cascade | `9921bd1ae8a93e5e` → `ac1a44103ab77417` | La pareja de mejoras improductivas de 2600+1700 u. no se inicia. En su lugar el rival compra parcela (763+12 de impuesto) e inicia una construcción (3000) con cuadrilla `crew_00000003`, progreso 4/obra activa al corte. Balance: 5.000.000→4.996.225; reserva de materiales: 4 cemento, 8 ladrillos y 2 acero, exactamente los consumidos por la obra; sin préstamo. Propiedad, transacciones, site y asignación concilian. |
+| city:200-parcels:fire-cascade | `c572ca0de8b80ff1` → `d9992185e6d91849` | V6 y selección rival: compra de parcela 763+12 de impuesto (balance 5.000.000→4.999.225). El intento de obra rechazado con `CREW_UNAVAILABLE` no crea site ni debita coste; las tres obras rivales sin cuadrilla del corte estaban presentes en la fixture inicial. Cuatro préstamos existentes conservan principal; sin materiales artificiales. |
+| city:800-parcels:fire-cascade | `7ce9c1743ce980c0` → `ee0325b4f3f2aab4` | V6 cambia el resultado del incendio: 12→14 edificios operativos y 617→615 ruinas. La acción rival añade compra de parcela 763+12 de impuesto; caja pasa de 4.999.355 a 4.998.580 contando 645 u. de operaciones productivas previas. 21 préstamos conservan principal, inventario no cambia y las 19 obras rivales sin cuadrilla ya estaban en la fixture inicial. |
+
+La tabla de R2 no contiene cambios sin asiento: las variaciones de efectivo se reconstruyen con las
+transacciones indicadas, balances de apertura/cierre y los costes de producción; deuda/principal y
+reservas de liquidez se preservan. En los casos de fuego no se atribuye al controlador una obra creada
+por fixture ni se presenta una orden rechazada como inversión aceptada. El fallo de asignación real
+tras aceptar una orden se conserva como site sin cuadrilla y queda explícito en `lastFailureCode` y
+`lastReason`; el test focal lo fuerza con una ruta imposible y verifica coste/materiales/site.
+
+Las diez expectativas se cambiaron exclusivamente en `tick-conservation.test.ts`, sin tocar las
+definiciones de escenarios ni sus aserciones. Los valores nuevos pasaron dos ejecuciones focales
+independientes; la suite completa y los gates R3 quedan registrados abajo.
 
 La suite integral post-fix termina con **1 archivo fallido, 80 aprobados y 12 omitidos; 1 prueba
 fallida, 692 aprobadas y 21 omitidas**. El único fallo es la aserción de los diez digests. El nuevo
@@ -154,21 +184,29 @@ en la ejecución aislada y en la suite integral. `pnpm --filter @landlord/simula
 Logs: `artifacts/qa-playtest/wp4-15-v15/02r/post-r2-fix/simulation-full-final.log` y
 `artifacts/qa-playtest/wp4-15-v15/02r/post-r2-fix/rival-upgrade-staffing.log`.
 
-## R2 — propuesta y bloqueo
+## R2/R3 — decisión y validación del rebaseline
 
-No hay una corrección de regresión que revierta la regla D-110 sin romper el retorno físico decidido.
-La brecha del rival quedó corregida y cubierta por pruebas focales; esto no resuelve la revisión de los
-diez estados canónicos. No se recomienda aprobar el rebaseline con sólo el test de digestos: falta una
-nueva comparación estructural/económica de los diez escenarios tras el fix y la revisión explícita del
-responsable sobre los resultados v6/D-110/corrección rival. No se modificó ningún golden en esta
-intervención.
+La comparación por escenario no dejó diferencias funcionales o económicas sin explicación. Se
+conserva D-110; la IA no inicia mejora sin cuadrilla local disponible. El despacho posterior comprueba
+su resultado: si una orden ya aceptada no puede asignarse, deja el site abierto sin cuadrilla y sus
+reservas intactas, registra el código en `lastFailureCode` y el motivo en `lastReason`; no presenta
+la inversión como completada. Un test fuerza el fallo de ruta (`INVALID_AGENT_ACTION`) y confirma site,
+coste y materiales reservados. Las órdenes rechazadas por `CREW_UNAVAILABLE` no crean site ni generan
+débito.
 
-## R3/R4 — bloqueadas por el rebaseline pendiente
+Con la autorización condicional del responsable, se actualizaron únicamente los diez literales
+`expected` de `tick-conservation.test.ts`. No cambiaron escenarios, duración, helpers ni aserciones.
+Los diez valores se reprodujeron byte a byte en dos capturas independientes y el test focal pasó en
+dos ejecuciones independientes.
 
-R3 ejecutó la suite integral y comprobaciones de lint, typecheck y arquitectura después de la corrección,
-pero no puede ser PASS mientras la aserción de los diez digests siga fallando. No se regeneraron ni
-aprobaron snapshots/goldens; el commit local sólo contiene la corrección R2, sus pruebas y documentación.
-V15.5 y V15.6 permanecen bloqueadas y sin ejecutar;
-la aceptación humana de V.d también permanece pendiente. El árbol de trabajo contiene la corrección
-focal de asignación rival y sus pruebas, además de estas actualizaciones documentales; HEAD final queda
-en el commit local R2, sin push.
+R3 final: `pnpm --filter @landlord/simulation test` **PASS** (740,15 s; 81 archivos aprobados, 12 omitidos;
+694 pruebas aprobadas, 21 omitidas). `pnpm --filter @landlord/shared test` PASS (14 archivos, 81
+pruebas); snapshots/integridad/estado canónico PASS (4 archivos, 35 pruebas); casos de staffing R2
+PASS (3); `pnpm lint`, `pnpm typecheck`, `pnpm test:architecture` y `git diff --check` PASS.
+El chequeo global `pnpm format:check` informa 60 archivos preexistentes sin formato Prettier; la
+comprobación focal de los archivos cambiados sólo marca en `systems.ts` dos rangos preexistentes, no
+tocados por este cambio. No se aplicó formateo masivo.
+
+**V15.2 PASS**, sujeto a la aceptación humana V.d que sigue pendiente. Commit local de rebaseline y
+acta: se registra en el estado del proyecto después de crear el commit. No se hizo push ni merge.
+V15.5 y V15.6 pasan a ser los siguientes gates; V.d no se declara aprobado.

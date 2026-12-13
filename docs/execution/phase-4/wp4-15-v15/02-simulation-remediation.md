@@ -50,3 +50,14 @@ focal vuelve a fallar en los diez digests (expectativas intactas), con nuevos va
 registrados en 02R. No se actualizaron los valores esperados; falta revisión explícita del rebaseline.
 R0 suite completa: 1 archivo/1 prueba fallida por los diez digests. V15.2 sigue
 **BLOCKED**; V15.5/V15.6 no se ejecutaron. Detalle y evidencia: [02R reconciliación](02r-digest-reconciliation.md).
+
+## Cierre R2/R3 — 2026-12-13
+
+La revisión condicional autorizó el rebaseline después de conciliar por escenario los diez estados,
+las causas V6/D-110/decisiones rivales y sus efectos contables. El acta [02R](02r-digest-reconciliation.md)
+registra cada hash anterior/nuevo. La prueba de fallo de asignación confirma que una obra aceptada
+permanece abierta y contabilizada, con código y motivo visibles. Se actualizaron exclusivamente los
+diez valores esperados. La suite de simulación pasa 694 pruebas (21 omitidas), la suite shared 81,
+snapshots/canonicalización 35, lint, arquitectura y typecheck pasan. V15.2 queda **PASS**; V15.5 es el
+siguiente gate. V15.6, aceptación humana V.d y restricciones de distribución por licencia se mantienen
+como gates separados.

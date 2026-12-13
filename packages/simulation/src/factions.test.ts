@@ -541,6 +541,39 @@ describe("WP4.10 campañas headless", () => {
     expect(upgradeSites.every((site) => site.assignedCrewIds.length > 0)).toBe(true);
   });
 
+  it("registra el fallo de asignación y conserva la obra, el coste y los materiales", () => {
+    const rivalDistrictId = createInitialState(7).organizationBases.get(RIVAL)!.districtId;
+    const city = createScaledCity(7, {
+      parcelCount: 50,
+      incidentCount: 0,
+      districtId: rivalDistrictId,
+    });
+    for (const crew of city.phase2.crews.values()) {
+      if (crew.organizationId !== RIVAL) continue;
+      for (const agentId of [crew.supervisorAgentId, ...crew.workerAgentIds]) {
+        const agent = city.agents.get(agentId);
+        if (agent) agent.cell = { x: -99, y: -99 };
+      }
+    }
+    city.clock = { ...city.clock, tick: parseTick(GAME_DAY_TICKS) };
+    advanceProductSystems(city);
+
+    const pending = [...city.phase2.constructionSites.values()].find(
+      (site) => site.ownerOrganizationId === RIVAL && site.upgradeBuildingId !== null,
+    );
+    expect(pending).toBeDefined();
+    expect(pending!.assignedCrewIds).toEqual([]);
+    expect(pending!.resourcesReserved).toEqual({ cement: 1, brick: 2, steel: 1 });
+    expect(city.phase2.rivalAi.lastFailureCode).toBe("INVALID_AGENT_ACTION");
+    expect(city.phase2.rivalAi.lastReason).toContain("La obra quedó pendiente");
+    expect(
+      city.phase2.transactions.some(
+        (transaction) =>
+          transaction.organizationId === RIVAL && transaction.cause === "building_upgrade",
+      ),
+    ).toBe(true);
+  });
+
   it("no inicia mejoras donde el rival no tiene cuadrilla local", () => {
     const city = createScaledCity(7, { parcelCount: 50, incidentCount: 12 });
     const rivalCrewDistricts = new Set(

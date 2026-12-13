@@ -425,13 +425,22 @@ Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJ
   (D-110, primer commit `54c1b0e`) y el cambio posterior de los diez a la generación v6 (`5a4fb40`);
   además se localizan resultados rivales económicos en `ed9e3d7`. R2 halló que los 4.300 u. cabían
   en caja y reserva, pero no había cuadrilla rival en el distrito: las obras no podían avanzar. El
-  controlador ahora sólo inicia mejoras con cuadrilla local libre y la asigna al site; 2 pruebas
-  focales y typecheck pasan. Los diez digests aún difieren; rebaseline no aprobado.
-  No se cambian goldens sin revisión.
-  V15.2 sigue **BLOCKED**; véase el acta [02R](../docs/execution/phase-4/wp4-15-v15/02r-digest-reconciliation.md).
-- Los cuatro PNG sobre presupuesto, benchmark en GPU física, playtest y aceptación humana continúan
-  pendientes. No se habilita la línea de doble renderizador hasta cerrar sus precondiciones.
-  Evidencia: [acta V15.2](../docs/execution/phase-4/wp4-15-v15/02-simulation-remediation.md).
+  controlador sólo inicia mejoras con cuadrilla local libre; registra el fallo si el despacho
+  posterior no puede asignar la obra, conservando el site y sus reservas. La comparación completa
+  concilia los diez estados y todos los efectos económicos: compras, impuestos, construcciones,
+  materiales, deuda y resultados de fuego. Tras autorización condicional se actualizaron únicamente
+  los diez `expected`; escenarios y aserciones se preservaron. Dos capturas y dos pruebas de digest
+  independientes reproducen los nuevos valores.
+- V15.2 **PASS**: simulation 694 PASS/21 omitidas, shared 81 PASS, snapshots/canonicalización 35
+  PASS, lint, typecheck, arquitectura y `git diff --check` pasan. `pnpm format:check` global señala
+  60 archivos (incluye archivos no modificados y dos hunks preexistentes de `systems.ts`); no se
+  aplicó formateo masivo. Acta: [02R](../docs/execution/phase-4/wp4-15-v15/02r-digest-reconciliation.md).
+- Siguiente: V15.5 — playtest integral; después V15.6 — alternancia dinámica 2.5D ↔ World3D en un
+  barrio piloto. V.d sigue pendiente de revisión humana real; recursos con licencia `not_stated`
+  continúan fuera de distribución sin autorización suficiente.
+- Evidencia previa: las excepciones D-081 de los cuatro PNG y la medición headed de GPU quedaron
+  cerradas en V15.3/V15.4. World3D sigue experimental y no se promociona al modo principal.
+  Evidencia V15.2: [acta](../docs/execution/phase-4/wp4-15-v15/02-simulation-remediation.md).
 
 ## WP4.15-V15 — V15.3/V15.4 (2026-12-12)
 

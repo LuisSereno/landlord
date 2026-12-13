@@ -1921,6 +1921,7 @@ function rivalAction(state: GameState): void {
     return;
   }
   const result = dispatchProductCommand(state, selected.command);
+  let staffingFailure: string | null = null;
   if (result.accepted && selected.command.type === "RequestLoan") {
     const offeredLoan = [...state.phase2.loans.values()]
       .filter(
@@ -1951,24 +1952,32 @@ function rivalAction(state: GameState): void {
           : entry.upgradeBuildingId === constructionCommand.payload.buildingId),
     );
     const crew = site ? availableCrewForDistrict(site.districtId) : undefined;
-    if (site && crew)
-      dispatchProductCommand(state, {
+    if (!site) {
+      staffingFailure = "CONSTRUCTION_SITE_NOT_FOUND";
+    } else if (crew) {
+      const assignment = dispatchProductCommand(state, {
         ...base,
         commandId: parseCommandId(`ai-rival-${state.clock.tick}-crew`),
         type: "AssignCrewToWorkOrder",
         payload: { crewId: crew.id, workOrderId: site.id },
       });
+      if (!assignment.accepted) staffingFailure = assignment.code;
+    } else {
+      staffingFailure = "NO_LOCAL_CREW";
+    }
   }
   rememberFactionAction(state, RIVAL_ORGANIZATION_ID, {
     action: selected.action,
     target: rivalActionTarget(selected.command),
-    accepted: result.accepted,
-    rejectionCode: result.accepted ? null : result.code,
+    accepted: result.accepted && staffingFailure === null,
+    rejectionCode: !result.accepted ? result.code : staffingFailure,
   });
   state.phase2.rivalAi.lastAction = selected.action;
-  state.phase2.rivalAi.lastReason = `${selected.reason} ${vacancyDiagnostics}${result.accepted ? "" : " El comando fue rechazado."}`;
-  state.phase2.rivalAi.lastFailureCode = result.accepted ? null : result.code;
-  if (!result.accepted) {
+  state.phase2.rivalAi.lastReason = staffingFailure
+    ? `${selected.reason} ${vacancyDiagnostics} ${staffingFailure === "CONSTRUCTION_SITE_NOT_FOUND" ? "La orden se aceptó sin encontrar el site de obra correspondiente." : `La obra quedó pendiente: falló la asignación de cuadrilla (${staffingFailure}) y el site conserva visibles coste y materiales reservados.`}`
+    : `${selected.reason} ${vacancyDiagnostics}${result.accepted ? "" : " El comando fue rechazado."}`;
+  state.phase2.rivalAi.lastFailureCode = staffingFailure ?? (result.accepted ? null : result.code);
+  if (!result.accepted || staffingFailure !== null) {
     state.phase2.rivalAi.memory.lossCount += 1;
     state.phase2.rivalAi.memory.lastLossAmount = parseMoney(0);
   }

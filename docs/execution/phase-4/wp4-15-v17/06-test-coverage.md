@@ -1,6 +1,6 @@
 # WP4.15-V17.6 — auditoría de omisiones
 
-**Fecha:** 2026-12-14. **Estado:** CONDITIONAL; gameplay y cuatro casos web opt-in PASS, pruebas de carga pendientes.
+**Fecha:** 2026-12-14. **Estado:** CONDITIONAL; gameplay, cuatro casos web opt-in y benchmark limitado PASS, carga amplia pendiente.
 
 ## Resultado actual
 
@@ -19,4 +19,6 @@ No se encontró un `skip` incondicional sin flag entre los 26 controles. La suit
 
 `VC9_FULLWORLD=1 VH10_PERF=1 pnpm exec vitest run --config vitest.config.ts apps/web/src/isometric/full-world-integration.test.ts --reporter=verbose` ejecutó las cuatro omisiones web y terminó **4 PASS**: generación de nueve distritos sin referencias rotas, determinismo, diferenciación cívico/industrial y snapshot de generación. El snapshot actualizado registra 3.304 objetos presentacionales y 362 ms de generación en Node; no es FPS de GPU. Evidencia: `docs/art/world-visual-foundation/performance.json` y log local `artifacts/qa-playtest/wp4-15-v17/full-world-integration.log`.
 
-**Pendiente:** pruebas de carga adicionales y repetición de suites tras el cambio del test. La suite V17.0 es la referencia de regresión.
+La repetición final de la suite rápida dio shared 81 PASS, web 511 PASS/4 skip y simulación 703 PASS/22 skip. La selección focal de snapshot/canonical dio 24 PASS. `BENCHMARK_SEEDS=1 BENCHMARK_REPETITIONS=1 pnpm benchmark` dio 6 PASS, incluidos 20.000 ticks medidos (p95 0,695 ms, p99 2,505 ms). Es una sola seed y repetición, sin certificación de rendimiento general.
+
+**Pendiente:** pruebas de carga amplias adicionales. Las omisiones opt-in están clasificadas; no se han eliminado sin justificación.

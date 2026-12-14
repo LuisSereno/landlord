@@ -1,6 +1,6 @@
 # WP4.15-V17.6 — auditoría de omisiones
 
-**Fecha:** 2026-12-14. **Estado:** CONDITIONAL; gameplay opt-in PASS tras reparar el arnés, otros opt-in pendientes.
+**Fecha:** 2026-12-14. **Estado:** CONDITIONAL; gameplay y cuatro casos web opt-in PASS, pruebas de carga pendientes.
 
 ## Resultado actual
 
@@ -17,4 +17,6 @@ No se encontró un `skip` incondicional sin flag entre los 26 controles. La suit
 
 `pnpm gameplay:acceptance` expuso primero defectos del arnés: el selector geométrico podía elegir una acería sin huella legal; la cuadrilla se trasladaba antes de quedar libre; faltaba la variante obligatoria de sede; la política manual no garantizaba ocupación; y las aserciones contaban 9/15 tipos cuando el catálogo actual tiene 10 privados/17 totales. El test ahora consulta los candidatos de colocación del motor antes de comprar, espera el estado idle, pasa variante de sede, activa `fill_vacancies` y usa el catálogo vigente. La corrida final **PASS**: 10 obras privadas, 16 compras, 6 traslados, 17 tipos presentes, 2 contratos por automatización, renta cobrada, reparación, limpieza y snapshot determinista. Las 5 asignaciones manuales intentadas fueron rechazadas; el PASS acredita ocupación automática, no contratación manual. Evidencia: `docs/execution/phase-4/gameplay-acceptance.json` y log local `artifacts/qa-playtest/wp4-15-v17/gameplay-acceptance-final.log`.
 
-**Pendiente:** opt-in de ciudad completa y rendimiento, y repetición de suites tras el cambio del test. La suite V17.0 es la referencia de regresión.
+`VC9_FULLWORLD=1 VH10_PERF=1 pnpm exec vitest run --config vitest.config.ts apps/web/src/isometric/full-world-integration.test.ts --reporter=verbose` ejecutó las cuatro omisiones web y terminó **4 PASS**: generación de nueve distritos sin referencias rotas, determinismo, diferenciación cívico/industrial y snapshot de generación. El snapshot actualizado registra 3.304 objetos presentacionales y 362 ms de generación en Node; no es FPS de GPU. Evidencia: `docs/art/world-visual-foundation/performance.json` y log local `artifacts/qa-playtest/wp4-15-v17/full-world-integration.log`.
+
+**Pendiente:** pruebas de carga adicionales y repetición de suites tras el cambio del test. La suite V17.0 es la referencia de regresión.

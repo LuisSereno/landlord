@@ -222,9 +222,8 @@ try {
   await transferSelect.waitFor();
   await transferSelect.selectOption(destinationId);
   await transferSelect.locator("xpath=ancestor::li[1]").getByRole("button", { name: "Trasladar" }).click();
-  await page
-    .getByText(/Esperando confirmación del motor|Traslado aceptado/)
-    .waitFor({ timeout: 15000 });
+  // The pending/accepted labels may disappear between Playwright polls when the Worker is fast.
+  // The projected travel record below is the stable authoritative outcome of this action.
   await page.waitForFunction(
     (target) => {
       const projection = JSON.parse(window.__landlordUiTest.projectionJson());

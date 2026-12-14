@@ -1,11 +1,12 @@
 # Huecos y decisiones pendientes
 
-## WP4.15-V17 — pendientes verificados (2026-12-13)
+## WP4.15-V17 — pendientes verificados (2026-12-14)
 
 - Balance: el 3/36 mezcla 18 campañas `passive` sin contratación manual (0 rentas) y 18 delegadas (3 por encima). Falta telemetría de mes 3, desglose patrimonial y evaluación de una estrategia manual operativa antes de decidir dificultad. No se demostró defecto de reglas. Ver `docs/execution/phase-4/wp4-15-v17/01-competitive-balance.md`.
-- Memoria/pausas: ensayo headed por proceso en ejecución; hasta analizarlo, no atribuir PSS a fuga, World3D o VRAM. Falta traza causal de tareas >1,5 s.
+- Memoria/pausas: alternancia aislada de 5,21 min sube PSS 1.177→1.694 MiB y tres tareas >1,5 s ocurren ~0,43 s después de volver a 2.5D. El renderer concentra el aumento; World3D continuo 30 min baja 901→806 MiB entre minutos 1 y 29. Falta perfil de asignaciones/ejecución para identificar recurso y función, estabilización de memoria y traza representativa de distritos/persistencia. Ver `docs/execution/phase-4/wp4-15-v17/02-memory-and-frame-stalls.md`.
 - Distribución: el guard ampliado falla por derechos ausentes para los dos WebP públicos y 61 recursos del kit ilustrado. El build copia también evidencia/QA desde `public/`, cuyo alcance de distribución y procedencia debe decidirse. Gate C BLOCKED; ver `docs/execution/phase-4/wp4-15-v17/03-license-provenance.md`.
-- Visual: 21 escenas inventariadas con faltantes y parciales; juicio humano V.d PENDING. World3D no se promociona. Ver `docs/execution/phase-4/wp4-15-v17/05-visual-acceptance.md`.
+- World3D: dos repeticiones headed de 50 ciclos PASS sin pérdida de selección; el timeout histórico no tiene causa raíz. Retención y pausas de alternancia siguen abiertas. Ver `docs/execution/phase-4/wp4-15-v17/04-world3d-selection-stability.md`.
+- Visual: 21 escenas inventariadas, un par pausado comparable capturado, con faltantes y parciales; juicio humano V.d PENDING. World3D no se promociona. Ver `docs/execution/phase-4/wp4-15-v17/05-visual-acceptance.md`.
 
 ## WP4.15-V16 — avance (2026-12-13)
 

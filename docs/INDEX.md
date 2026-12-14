@@ -118,6 +118,8 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V17.5 aceptación visual](execution/phase-4/wp4-15-v17/05-visual-acceptance.md) — inventario de 21 escenas y revisión humana pendiente.
 - [WP4.15-V17.6 cobertura](execution/phase-4/wp4-15-v17/06-test-coverage.md) — omisiones clasificadas y opt-in ejecutados.
 - [WP4.15-V17.7 gate](execution/phase-4/wp4-15-v17/07-final-gate.md) — decisión técnica y bloqueos para release.
+- [WP4.15-V18 alcance](execution/phase-4/wp4-15-v18/00-scope.md) — paquetes, límites y estado vigente de estabilidad, licencias y aceptación (2026-12-14).
+- [WP4.15-V18.1 diagnóstico causal](execution/phase-4/wp4-15-v18/01-causal-diagnosis.md) — lifecycle, PSS, CanvasPool y causa medida de las pausas al volver a 2.5D (2026-12-14).
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

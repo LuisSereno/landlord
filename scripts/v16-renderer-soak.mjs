@@ -1,4 +1,4 @@
-/* global document, PerformanceObserver, performance, requestAnimationFrame, window, navigator */
+/* global document, HTMLCanvasElement, PerformanceObserver, performance, requestAnimationFrame, window, navigator */
 import { mkdirSync, writeFileSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { spawn, execFileSync } from "node:child_process";
@@ -14,6 +14,8 @@ const alternatingDurationMs = Number(process.env.V16_RENDER_ALTERNATING_MS ?? 3_
 const world3dDurationMs = Number(process.env.V17_RENDER_WORLD3D_MS ?? 0);
 const toggleIntervalMs = Number(process.env.V16_RENDER_TOGGLE_INTERVAL_MS ?? 30_000);
 const sampleIntervalMs = Number(process.env.V16_RENDER_SAMPLE_INTERVAL_MS ?? 60_000);
+const lifecycleDiagnostics = process.env.V18_LIFECYCLE_DIAGNOSTICS === "1";
+const cpuProfiling = process.env.V18_CPU_PROFILE === "1";
 const startedAt = new Date().toISOString();
 mkdirSync(evidenceRoot, { recursive: true });
 
@@ -228,6 +230,79 @@ async function switchView(page, target) {
   return Date.now() - started;
 }
 
+async function lifecycleSnapshot(page, collectGarbage = false) {
+  if (collectGarbage) await page.evaluate(() => window.gc?.());
+  await page.waitForTimeout(300);
+  return page.evaluate(() => ({
+    lifecycle: window.__landlordRendererLifecycleTest?.sample() ?? null,
+    webgl: window.__v18WebGLDiagnostics?.sample() ?? null,
+    groundPaint: window.__landlordGroundPaintDiagnostics?.slice(-4) ?? [],
+    heapUsedBytes: performance.memory?.usedJSHeapSize ?? null,
+    heapTotalBytes: performance.memory?.totalJSHeapSize ?? null,
+    canvasCount: document.querySelectorAll("canvas").length,
+    canvases: [...document.querySelectorAll("canvas")].map((canvas) => ({
+      connected: canvas.isConnected,
+      width: canvas.width,
+      height: canvas.height,
+    })),
+  }));
+}
+
+function summarizeCpuProfile(profile) {
+  const nodes = new Map(profile.nodes.map((node) => [node.id, node]));
+  const parents = new Map();
+  for (const node of profile.nodes)
+    for (const childId of node.children ?? []) parents.set(childId, node.id);
+  const functionTotals = new Map();
+  const nodeTotals = new Map();
+  for (let index = 0; index < (profile.samples?.length ?? 0); index += 1) {
+    const node = nodes.get(profile.samples[index]);
+    if (!node) continue;
+    const frame = node.callFrame;
+    const key = `${frame.url}:${frame.lineNumber}:${frame.columnNumber}:${frame.functionName}`;
+    const total = functionTotals.get(key) ?? {
+      functionName: frame.functionName,
+      url: frame.url,
+      line: frame.lineNumber + 1,
+      column: frame.columnNumber + 1,
+      selfSamples: 0,
+      selfTimeUs: 0,
+    };
+    total.selfSamples += 1;
+    total.selfTimeUs += profile.timeDeltas?.[index] ?? 1000;
+    functionTotals.set(key, total);
+    const nodeTotal = nodeTotals.get(node.id) ?? { selfSamples: 0, selfTimeUs: 0 };
+    nodeTotal.selfSamples += 1;
+    nodeTotal.selfTimeUs += profile.timeDeltas?.[index] ?? 1000;
+    nodeTotals.set(node.id, nodeTotal);
+  }
+  const topNodes = [...nodeTotals.entries()]
+    .sort((left, right) => right[1].selfTimeUs - left[1].selfTimeUs)
+    .slice(0, 20)
+    .map(([nodeId, total]) => {
+      const stack = [];
+      let cursor = nodeId;
+      while (cursor !== undefined) {
+        const frame = nodes.get(cursor)?.callFrame;
+        if (frame)
+          stack.unshift({
+            functionName: frame.functionName,
+            url: frame.url,
+            line: frame.lineNumber + 1,
+          });
+        cursor = parents.get(cursor);
+      }
+      return { ...total, stack };
+    });
+  return {
+    durationUs: profile.endTime - profile.startTime,
+    topNodes,
+    topSelfTime: [...functionTotals.values()]
+      .sort((left, right) => right.selfTimeUs - left.selfTimeUs)
+      .slice(0, 30),
+  };
+}
+
 async function changeDistrictAndReturn(page) {
   const minimapToggle = page.locator(".city-minimap-toggle");
   if ((await minimapToggle.getAttribute("aria-expanded")) !== "true") await minimapToggle.click();
@@ -287,10 +362,57 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
   const failedRequests = [];
   const switchTimesMs = [];
   const intervals = [];
+  const lifecycleTransitions = [];
   const memory = [{ atMs: 0, process: browserTreeMemoryKb(browserPid) }];
   const districtChanges = [];
+  let profilerSession = null;
   let saveLoad = null;
   try {
+    if (cpuProfiling) {
+      profilerSession = await page.context().newCDPSession(page);
+      await profilerSession.send("Profiler.enable");
+      await profilerSession.send("Profiler.setSamplingInterval", { interval: 1000 });
+    }
+    if (lifecycleDiagnostics) {
+      await page.addInitScript(() => {
+        const records = [];
+        const original = HTMLCanvasElement.prototype.getContext;
+        HTMLCanvasElement.prototype.getContext = function (type, ...args) {
+          const context = Reflect.apply(original, this, [type, ...args]);
+          if (context && typeof type === "string" && /webgl/i.test(type))
+            records.push({
+              type,
+              context: new WeakRef(context),
+              canvas: new WeakRef(this),
+            });
+          return context;
+        };
+        window.__v18WebGLDiagnostics = {
+          sample: () => {
+            const contexts = records.map((record) => {
+              const context = record.context.deref();
+              const canvas = record.canvas.deref();
+              const contextLost = context ? context.isContextLost() : null;
+              return {
+                type: record.type,
+                contextAlive: context !== undefined,
+                canvasAlive: canvas !== undefined,
+                canvasConnected: canvas?.isConnected ?? false,
+                contextLost,
+              };
+            });
+            return {
+              createdCount: records.length,
+              liveContextCount: contexts.filter((entry) => entry.contextAlive).length,
+              liveNonLostContextCount: contexts.filter(
+                (entry) => entry.contextAlive && entry.contextLost === false,
+              ).length,
+              contexts,
+            };
+          },
+        };
+      });
+    }
     await startGame(page);
     page.on("pageerror", (error) => pageErrors.push(error.message));
     page.on("requestfailed", (request) => failedRequests.push(request.url()));
@@ -330,6 +452,7 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
       alternating && !isolateAlternation ? Math.floor(durationMs / 2) : Number.POSITIVE_INFINITY;
     let currentView = continuousWorld3d ? "world3d" : "2.5d";
     let currentSpeed = 1;
+    const speedsObserved = new Set([currentSpeed]);
     while (Date.now() - started < durationMs) {
       const elapsed = Date.now() - started;
       if (elapsed >= saveAt && saveLoad === null) {
@@ -341,6 +464,7 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
       if (elapsed >= nextSpeedChange) {
         currentSpeed = 4;
         await setSpeed(page, currentSpeed);
+        speedsObserved.add(currentSpeed);
         nextSpeedChange = Number.POSITIVE_INFINITY;
       }
       if (elapsed >= nextDistrictChange) {
@@ -352,7 +476,27 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
       }
       if (elapsed >= nextSwitch) {
         currentView = currentView === "2.5d" ? "world3d" : "2.5d";
-        switchTimesMs.push(await switchView(page, currentView));
+        if (cpuProfiling && currentView === "2.5d") await profilerSession.send("Profiler.start");
+        const switchDurationMs = await switchView(page, currentView);
+        let cpuProfile = null;
+        if (cpuProfiling && currentView === "2.5d") {
+          const result = await profilerSession.send("Profiler.stop");
+          cpuProfile = summarizeCpuProfile(result.profile);
+        }
+        switchTimesMs.push(switchDurationMs);
+        if (lifecycleDiagnostics) {
+          const afterSwitch = await lifecycleSnapshot(page);
+          const afterGc = currentView === "2.5d" ? await lifecycleSnapshot(page, true) : null;
+          lifecycleTransitions.push({
+            elapsedMs: elapsed,
+            target: currentView,
+            switchDurationMs,
+            cpuProfile,
+            afterSwitch,
+            afterGc,
+            process: browserTreeMemoryKb(browserPid),
+          });
+        }
         if (currentView === "world3d" && webgl === null) {
           webgl = await page.evaluate(() => {
             const canvas = document.querySelector("[data-testid='world3d-district-canvas'] canvas");
@@ -426,11 +570,12 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
       switches: switchTimesMs.length,
       switchTimesMs,
       districtChanges,
-      speedsObserved: alternating ? [1, 4] : [1],
+      speedsObserved: [...speedsObserved],
       saveLoad,
       intervals,
       finalSample,
       memory,
+      ...(lifecycleDiagnostics ? { lifecycleTransitions } : {}),
       pageErrors,
       failedRequests,
     };
@@ -452,6 +597,7 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
       );
     return report;
   } finally {
+    await profilerSession?.detach();
     await browser.close();
     await browserServer.close();
   }

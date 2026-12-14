@@ -1,8 +1,16 @@
 # Estado vigente para agentes
 
-Actualizado: 2026-12-13. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
+Actualizado: 2026-12-14. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
-## WP4.15-V17 — estabilización en curso
+## WP4.15-V18 — diagnóstico de estabilidad y distribución en curso
+
+- V18.1 alternó 2.5D/World3D 60 veces durante 30,67 min, sin errores ni peticiones fallidas. Tras GC explícita, los `Phaser.Game`, texturas y wrappers GL destruidos no permanecen vivos; Phaser sí conserva/reutiliza canvases libres de su pool global. La PSS renderer alcanza una meseta alta de 1.267–1.378 MiB tras el calentamiento. No es una certificación general ni mide VRAM.
+- Los retornos a 2.5D tienen mediana de 1,87 s. El perfil localiza 1,17–1,35 s en `dress()` del terreno para 3.856 celdas no asfaltadas. V18.2 aún no cambia el renderer; exige determinismo, paridad visual y mejora medida. Acta: [V18.1](../docs/execution/phase-4/wp4-15-v18/01-causal-diagnosis.md).
+- Se corrigió el metadato `speedsObserved` del arnés de soak: las muestras originales de la corrida larga muestran sólo 1× aunque el campo codificado informaba `[1,4]`. La captura original se conserva y la discrepancia está documentada.
+- Gate C continúa BLOCKED con seis errores de licencia/redistribución en tres conjuntos públicos. La confirmación previa del responsable no aporta términos trazables por recurso. V.d humana permanece PENDING y la señal competitiva de V17.1 sigue en 3/36, condicionada por el guion. No hay GO de release; 2.5D sigue por defecto y World3D experimental.
+- Alcance y siguiente paso: [V18](../docs/execution/phase-4/wp4-15-v18/00-scope.md). Rama inicial `wip/organization-headquarters`, HEAD `d5a166d`; sin push ni merge.
+
+## WP4.15-V17 — cierre histórico y evidencia vigente
 
 - V17.0 fija HEAD inicial `f8c19fc` y conserva tres archivos ajenos. Lint, typecheck, arquitectura, build, shared 81, web 511/4 skip y simulation 703/22 skip pasan; presupuesto binario 2.081 y referencias runtime 1.902/1.902 pasan. Acta: [V17.0](../docs/execution/phase-4/wp4-15-v17/00-baseline.md).
 - V17.1 explica la mayor parte del 3/36: `passive` configura ocupación manual, pero el guion no contrata inquilinos y termina sin rentas en 18/18. `delegated_balanced` reduce la brecha media y gana 3/18; ambas organizaciones usan la misma función de patrimonio. Sin defecto económico demostrado, no se cambian reglas. Balance CONDITIONAL; datos de 36 filas y límites en [V17.1](../docs/execution/phase-4/wp4-15-v17/01-competitive-balance.md).

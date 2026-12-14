@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Phaser from "phaser";
 import type { ViewProjectionV3 } from "@landlord/shared";
 import { projectWorld3DPilot } from "./district-pilot-adapter";
+import { trackRendererLifecycle } from "../isometric/render-lifecycle-diagnostics";
 import {
   World3DDistrictScene,
   type PilotEntityPick,
@@ -111,6 +112,7 @@ export function World3DDistrictPilot({
       handlersRef.current.onUnavailable();
       return undefined;
     }
+    const lifecycle = trackRendererLifecycle("world3d", game);
 
     const canvas = game.canvas;
     const onContextLost = (event: Event) => {
@@ -131,7 +133,9 @@ export function World3DDistrictPilot({
       window.clearInterval(refresh);
       canvas.removeEventListener("webglcontextlost", onContextLost);
       controlsRef.current = null;
+      lifecycle.beforeDestroy();
       game.destroy(true);
+      lifecycle.afterDestroy();
     };
   }, []);
 

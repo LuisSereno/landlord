@@ -1,8 +1,16 @@
 # Estado actual
 
-Fecha de consolidación: 2026-12-13.
+Fecha de consolidación: 2026-12-14.
 
-## WP4.15-V17 — estabilización de producto (en curso)
+## WP4.15-V18 — diagnóstico de estabilidad y distribución (2026-12-14)
+
+V18.1 amplió la instrumentación opt-in y ejecutó 30,67 min/60 cambios 2.5D ↔ World3D en Chromium headed. En 30 retornos a 2.5D seguidos de GC explícita, las referencias observadas a `Phaser.Game`, objetos Texture y wrappers GL destruidos llegaron a cero; los canvases del `CanvasPool` global de Phaser permanecen como referencias reutilizables, reducidos a 1×1 cuando están libres. La PSS de renderer calentó de 93 MiB pre-game a ~1,3 GiB y osciló alrededor de una meseta alta, sin crecimiento monotónico en el tramo largo; la corrida aislada no certifica otros dispositivos ni VRAM.
+
+La pausa de retorno está atribuida al pintado Canvas del terreno: `dress()` tarda 1,17–1,35 s para 3.856 celdas; el pintado total, 1,20–1,39 s; el cambio de vista tiene mediana 1,87 s. No se cambió el renderer. V18.2 queda pendiente de una optimización determinista con paridad visual medida. También se corrigió el arnés para reportar velocidades realmente observadas; el JSON largo original se conserva con una anotación de que su campo codificado `[1,4]` contradice las muestras 1×.
+
+Gate C sigue bloqueado por seis errores de licencia/redistribución en tres conjuntos públicos. V.d humana sigue pendiente y la señal competitiva de 3/36 no se reejecutó ni se declara resuelta. Se mantiene CONDITIONAL GO sólo para desarrollo, NO GO para release, 2.5D por defecto y World3D experimental. Evidencia y próximos pasos: `docs/execution/phase-4/wp4-15-v18/00-scope.md` y `01-causal-diagnosis.md`. No se hizo push ni merge.
+
+## WP4.15-V17 — cierre histórico de estabilización de producto
 
 V17.0 repitió la baseline técnica sobre `f8c19fc`: lint/typecheck/arquitectura/build PASS; shared 81, web 511/4 skip y simulation 703/22 skip. La auditoría V17.1 de las 36 campañas atribuye la brecha extrema de `passive` a ocupación manual sin comandos de contratación en el guion; `delegated_balanced` reduce el déficit, pero no se demostró una regla incorrecta. No se alteró economía. V17.2 aisló una subida de PSS renderer y tres pausas >1,5 s ligadas temporalmente al retorno a 2.5D; la causa concreta sigue abierta. V17.3 amplió el guard de licencias a dos atlas UI y al kit ilustrado público; falla en seis puntos de derechos sin evidencia verificable. V17.4 pasó dos repeticiones headed de 50 ciclos World3D sin pérdida de selección; el timeout histórico no tiene causa demostrada. V17.5 conserva aceptación humana pendiente y capturas incompletas, aunque ya hay un par comparable 2.5D/World3D. V17.6 reparó el arnés opt-in de gameplay, que ahora pasa; también pasan cuatro opt-in web, 24 casos focales snapshot/canonical y benchmark limitado. La regresión final y los E2E económicos/multidistrito pasan; el primer traslado falló por una espera de texto efímero del arnés y pasó al comprobar la proyección. `smoke:vd-ux` pasó 27 pasos. Actas bajo `docs/execution/phase-4/wp4-15-v17/`; Gate C sigue BLOCKED y no hay GO de release.
 

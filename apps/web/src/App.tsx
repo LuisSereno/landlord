@@ -29,6 +29,7 @@ import {
   type MapSelectionTarget,
   type MapOverlay,
 } from "./isometric/mount";
+import { trackRendererLifecycle } from "./isometric/render-lifecycle-diagnostics";
 import type { GridCell } from "./isometric/coordinates";
 import { applyQaRoadOverride, isQaRoadFixture } from "./isometric/road-qa-override";
 import { BenchmarkApp } from "./BenchmarkApp";
@@ -1355,6 +1356,7 @@ const MapViewport = forwardRef<
     const mounted = mountIsometricSpike(container.current, (cell) =>
       handlers.current.onCellPicked(cell),
     );
+    const lifecycle = trackRendererLifecycle("2.5d", mounted);
     game.current = mounted;
     setIsometricEntityPickedListener(mounted, (target) => handlers.current.onEntityPicked(target));
     setIsometricIndicatorListener(mounted, (target) => handlers.current.onIndicator(target));
@@ -1364,8 +1366,10 @@ const MapViewport = forwardRef<
     return () => {
       // Retirar primero la asociación evita que un efecto React ya en cola
       // intente actualizar la escena mientras Phaser libera sus texturas.
+      lifecycle.beforeDestroy();
       unmountIsometricSpike(mounted);
       mounted.destroy(true);
+      lifecycle.afterDestroy();
       game.current = null;
     };
   }, []);

@@ -117,6 +117,20 @@ export const CROSSING_TEXTURE = { width: 176, height: 88 } as const;
 type Context = CanvasRenderingContext2D;
 type Point = { x: number; y: number };
 
+type GroundPaintDiagnostic = {
+  bounds: GroundBounds;
+  mapCells: number;
+  paintedSurfaceCells: number;
+  phases: Array<{ name: string; durationMs: number }>;
+  durationMs: number;
+};
+
+declare global {
+  interface Window {
+    __landlordGroundPaintDiagnostics?: GroundPaintDiagnostic[];
+  }
+}
+
 const CROSSING_ARMS = [
   { bit: 1, alongX: 0, alongY: -1 }, // norte
   { bit: 2, alongX: 1, alongY: 0 }, // este
@@ -234,6 +248,32 @@ export type CurbEdge = "n" | "e" | "s" | "w";
  */
 export function paintGround(input: GroundPaintInput): void {
   const { context, layout, bounds, plan, stage, showGrid } = input;
+  const captureDiagnostics =
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("cameraTest") === "1";
+  const startedAt = captureDiagnostics ? performance.now() : 0;
+  let phaseStartedAt = startedAt;
+  let paintedSurfaceCells = 0;
+  const phases: GroundPaintDiagnostic["phases"] = [];
+  const markPhase = (name: string) => {
+    if (!captureDiagnostics) return;
+    const now = performance.now();
+    phases.push({ name, durationMs: now - phaseStartedAt });
+    phaseStartedAt = now;
+  };
+  const finishDiagnostics = () => {
+    if (!captureDiagnostics) return;
+    const diagnostics = window.__landlordGroundPaintDiagnostics ?? [];
+    diagnostics.push({
+      bounds: { ...bounds },
+      mapCells: layout.mapWidth * layout.mapHeight,
+      paintedSurfaceCells,
+      phases,
+      durationMs: performance.now() - startedAt,
+    });
+    if (diagnostics.length > 12) diagnostics.splice(0, diagnostics.length - 12);
+    window.__landlordGroundPaintDiagnostics = diagnostics;
+  };
   const mood = readVisualMood();
   const direction = input.visualDirection ?? readVisualDirection();
   const hw = layout.tileWidth / 2;
@@ -252,6 +292,8 @@ export function paintGround(input: GroundPaintInput): void {
     context.fillStyle = "#1f2a39";
     context.fillRect(0, 0, bounds.width, bounds.height);
     if (showGrid) strokeGrid(input, 0.03);
+    markPhase("base");
+    finishDiagnostics();
     return;
   }
 
@@ -292,6 +334,7 @@ export function paintGround(input: GroundPaintInput): void {
     context.globalAlpha = 1;
   }
   context.restore();
+  markPhase("base");
 
   if (stage === "base" || !plan) {
     fadeBorder(
@@ -299,6 +342,8 @@ export function paintGround(input: GroundPaintInput): void {
       local(plan ? plan.zoneCenter : { x: layout.mapWidth / 2, y: layout.mapHeight / 2 }),
     );
     if (showGrid) strokeGrid(input, 0.03);
+    markPhase("fade-border");
+    finishDiagnostics();
     return;
   }
 
@@ -307,6 +352,7 @@ export function paintGround(input: GroundPaintInput): void {
     for (let x = 0; x < layout.mapWidth; x += 1) {
       const surface = surfaceAt({ x, y });
       if (surface === "urban") continue;
+      paintedSurfaceCells += 1;
       const center = local({ x, y });
       const pattern = patternFor(surface);
       if (pattern) {
@@ -322,30 +368,42 @@ export function paintGround(input: GroundPaintInput): void {
       }
     }
   }
+  markPhase("parcel-surfaces");
   /**
    * Variación de valor a escala grande, sin recortar a la celda. El tablero de damas que produce un
    * tono distinto por loseta es justo lo que hace que el suelo parezca un editor de tiles.
    */
   valueNoise(input);
+  markPhase("value-noise");
 
   /** 3 · Bordes: mezcla de transición, juntas de losa y bordillo. */
   blendEdges(input, surfaceAt, local);
+  markPhase("blend-edges");
   strokeSidewalks(input, surfaceAt, local);
+  markPhase("sidewalks");
   strokeRoadGuides(input, surfaceAt, local);
+  markPhase("road-guides");
   strokeCurbs(input, surfaceAt, local, input.curbMode ?? "pavement");
+  markPhase("curbs");
   const border = local(plan.zoneCenter);
   /** `parcels` se detiene aquí: la evidencia muestra el suelo sin dressing por encima. */
   if (stage === "parcels") {
     fadeBorder(input, border);
     if (showGrid) strokeGrid(input, 0.022);
+    markPhase("fade-border");
+    finishDiagnostics();
     return;
   }
 
   /** 4 · Dressing y decalcos. */
   parkPaths(plan, local, context);
+  markPhase("park-paths");
   dress(input, plan, surfaceAt, local);
+  markPhase("dressing");
   fadeBorder(input, border);
   if (showGrid) strokeGrid(input, 0.022);
+  markPhase("fade-border");
+  finishDiagnostics();
 }
 
 /**

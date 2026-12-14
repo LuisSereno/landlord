@@ -1,6 +1,16 @@
 # Huecos y decisiones pendientes
 
-## WP4.15-V17 — pendientes verificados (2026-12-14)
+## WP4.15-V18 — pendientes verificados (2026-12-14)
+
+- Pausas del render: el perfil sitúa 1,17–1,35 s del retorno a 2.5D en `dress()` al pintar 3.856 celdas. Aún no se ha aplicado una corrección ni probado paridad visual después de optimizar. La corrida larga registra una meseta PSS alta (1.267–1.378 MiB renderer), pero sin una pendiente monotónica después del calentamiento; no se ha medido VRAM ni certificado otro equipo. Acta: `docs/execution/phase-4/wp4-15-v18/01-causal-diagnosis.md`.
+- Licencias públicas: seis errores de licencia/redistribución en `landlord-characters`, `landlord-sections` y `landlord-illustrated/v1`. La revisión previamente declarada no aporta aún atribución y términos comerciales/redistributivos por recurso; Gate C sigue BLOCKED. Ver `docs/execution/phase-4/wp4-15-v17/03-license-provenance.md`.
+- Balance: persiste el resultado V17 de 3/36 campañas; `passive` acaba sin rentas en 18/18 por falta de comandos de contratación en el arnés, y `delegated_balanced` supera al rival en 3/18. No se midió una estrategia manual operativa ni se reejecutó matriz; no hay defecto de regla demostrado. Ver `docs/execution/phase-4/wp4-15-v17/01-competitive-balance.md`.
+- Aceptación visual: revisión humana V.d PENDING; el inventario de 21 escenas y los faltantes están en `docs/execution/phase-4/wp4-15-v17/05-visual-acceptance.md`.
+- Gate: CONDITIONAL GO sólo para desarrollo, NO GO para release. World3D permanece experimental; 2.5D es el predeterminado. V18.5 no iniciado. Ver `docs/execution/phase-4/wp4-15-v18/00-scope.md`.
+
+## WP4.15-V17 — pendientes históricos (2026-12-14)
+
+La causa de memoria desconocida en V17.2 quedó actualizada por el diagnóstico V18.1. Las demás condiciones siguen abiertas según el estado V18 anterior.
 
 - Balance: el 3/36 mezcla 18 campañas `passive` sin contratación manual (0 rentas) y 18 delegadas (3 por encima). Falta telemetría de mes 3, desglose patrimonial y evaluación de una estrategia manual operativa antes de decidir dificultad. No se demostró defecto de reglas. Ver `docs/execution/phase-4/wp4-15-v17/01-competitive-balance.md`.
 - Memoria/pausas: alternancia aislada de 5,21 min sube PSS 1.177→1.694 MiB y tres tareas >1,5 s ocurren ~0,43 s después de volver a 2.5D. El renderer concentra el aumento; World3D continuo 30 min baja 901→806 MiB entre minutos 1 y 29. Falta perfil de asignaciones/ejecución para identificar recurso y función, estabilización de memoria y traza representativa de distritos/persistencia. Ver `docs/execution/phase-4/wp4-15-v17/02-memory-and-frame-stalls.md`.

@@ -1,45 +1,50 @@
 {
-  "measuredAt": "2026-11-12T19:37:07.812Z",
+  "measuredAt": "2026-12-14T07:21:18.806Z",
   "seed": 7,
   "privateTypesBuilt": [
     "apartment_block",
     "brickworks",
     "cement_plant",
     "courtyard_home",
+    "headquarters",
     "mixed_tenement",
     "row_house",
     "steelworks",
     "warehouse",
     "workshop"
   ],
-  "cityTypeCount": 15,
+  "cityTypeCount": 17,
   "tenantsAssigned": 0,
   "rentCollected": true,
-  "automationContractedDelta": 0,
-  "automationRoutineTasks": 6,
+  "automationContractedDelta": 2,
+  "automationRoutineTasks": 0,
   "commandAudit": {
+    "SetAutomationPolicy": {
+      "accepted": 2,
+      "rejected": 0
+    },
     "BuyParcel": {
-      "accepted": 14,
+      "accepted": 16,
       "rejected": 0
     },
     "RequestPermit": {
-      "accepted": 9,
+      "accepted": 10,
       "rejected": 0
     },
     "StartConstruction": {
-      "accepted": 9,
-      "rejected": 0
-    },
-    "AllocateCrew": {
-      "accepted": 9,
+      "accepted": 10,
       "rejected": 0
     },
     "TransferCrew": {
-      "accepted": 4,
+      "accepted": 6,
+      "rejected": 0
+    },
+    "AllocateCrew": {
+      "accepted": 10,
       "rejected": 0
     },
     "AssignCrewToWorkOrder": {
-      "accepted": 9,
+      "accepted": 10,
       "rejected": 0
     },
     "AssignTenant": {
@@ -51,10 +56,6 @@
       "rejected": 0
     },
     "ClearRuin": {
-      "accepted": 1,
-      "rejected": 0
-    },
-    "SetAutomationPolicy": {
       "accepted": 1,
       "rejected": 0
     }

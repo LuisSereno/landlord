@@ -1,6 +1,6 @@
 # WP4.15-V17.6 — auditoría de omisiones
 
-**Fecha:** 2026-12-13. **Estado:** CONDITIONAL hasta ejecutar los opt-in críticos y reconciliar la cobertura exacta por caso.
+**Fecha:** 2026-12-14. **Estado:** CONDITIONAL; gameplay opt-in PASS tras reparar el arnés, otros opt-in pendientes.
 
 ## Resultado actual
 
@@ -15,4 +15,6 @@
 
 No se encontró un `skip` incondicional sin flag entre los 26 controles. La suite habitual no oculta un FAIL actual. Eso no sustituye ejecutar las pruebas opt-in de gameplay, ciudad completa y rendimiento antes del gate final. No se han eliminado omisiones ni elevado timeouts. Las cuatro web y el caso `V16_CAMPAIGN_MATRIX` se dejan deliberadamente fuera del test rápido.
 
-**Pendiente:** ejecutar `pnpm gameplay:acceptance` y los opt-in relevantes con recursos controlados tras terminar el soak para evitar contención de CPU; documentar resultado real, fallos y cualquier reactivación justificada. La suite V17.0, ya ejecutada, es la referencia de regresión.
+`pnpm gameplay:acceptance` expuso primero defectos del arnés: el selector geométrico podía elegir una acería sin huella legal; la cuadrilla se trasladaba antes de quedar libre; faltaba la variante obligatoria de sede; la política manual no garantizaba ocupación; y las aserciones contaban 9/15 tipos cuando el catálogo actual tiene 10 privados/17 totales. El test ahora consulta los candidatos de colocación del motor antes de comprar, espera el estado idle, pasa variante de sede, activa `fill_vacancies` y usa el catálogo vigente. La corrida final **PASS**: 10 obras privadas, 16 compras, 6 traslados, 17 tipos presentes, 2 contratos por automatización, renta cobrada, reparación, limpieza y snapshot determinista. Las 5 asignaciones manuales intentadas fueron rechazadas; el PASS acredita ocupación automática, no contratación manual. Evidencia: `docs/execution/phase-4/gameplay-acceptance.json` y log local `artifacts/qa-playtest/wp4-15-v17/gameplay-acceptance-final.log`.
+
+**Pendiente:** opt-in de ciudad completa y rendimiento, y repetición de suites tras el cambio del test. La suite V17.0 es la referencia de regresión.

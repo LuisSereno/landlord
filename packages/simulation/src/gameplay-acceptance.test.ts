@@ -12,6 +12,7 @@ import {
 
 import { dispatchProductCommand } from "./commands";
 import { enumeratePurchasableDevelopmentSites } from "./development-site";
+import { enumerateDevelopmentPlacementCandidates } from "./development-placement";
 import {
   BUILDING_DEFINITIONS,
   GAME_DAY_TICKS,
@@ -27,7 +28,7 @@ import { advanceProductSystems } from "./systems";
 
 /**
  * Gate E · gameplay automático con comandos reales y estado autoritativo. Compra suelo, construye
- * los nueve tipos privados (los seis municipales los genera el municipio), incluido un complejo
+ * todos los tipos privados (los municipales los genera el municipio), incluido un complejo
  * multi-parcela de acería; coloca cuadrillas, compra materiales, alquila, repara, incendia y limpia
  * ruina, guarda/carga y delega. Registra evidencia y verifica determinismo byte a byte.
  *
@@ -56,7 +57,7 @@ const PRIVATE_TYPES = Object.values(BUILDING_DEFINITIONS)
   .map((definition) => definition.type);
 
 describe.skipIf(!ENABLED)("Gate E · gameplay automático con comandos reales", () => {
-  it("compra, construye los 9 tipos privados + acería multi-parcela, alquila, repara, quema, limpia, guarda y delega", () => {
+  it("compra, construye todos los tipos privados + acería multi-parcela, alquila, repara, quema, limpia, guarda y delega", () => {
     const state = richState(7);
     const audit: Record<string, { accepted: number; rejected: number }> = {};
     let serial = 0;
@@ -76,13 +77,30 @@ describe.skipIf(!ENABLED)("Gate E · gameplay automático con comandos reales", 
     };
 
     const builtTypes = new Set<BuildingType>();
+    expect(emit("SetAutomationPolicy", { property: "fill_vacancies" }).accepted).toBe(true);
 
     // Construir cada tipo privado en un sitio comprable legal y completarlo antes del siguiente
     // (la capacidad de cuadrilla es 2: no se pueden tener más obras activas que cuadrillas).
     for (const type of PRIVATE_TYPES) {
       const definition = BUILDING_DEFINITIONS[type];
       const sites = enumeratePurchasableDevelopmentSites({ state, definition });
-      const site = sites[0];
+      // The geometric selector does not check the buildable envelope. Preview each site with the
+      // same placement contract as StartConstruction, then restore ownership before real commands.
+      const site = sites.find((parcelIds) => {
+        const parcels = parcelIds.map((id) => state.phase2.parcels.get(id)!);
+        for (const parcel of parcels) parcel.ownerOrganizationId = PLAYER_ORGANIZATION_ID;
+        try {
+          return (
+            enumerateDevelopmentPlacementCandidates(state, {
+              parcelIds,
+              buildingType: type,
+              organizationId: PLAYER_ORGANIZATION_ID,
+            }).candidates.length > 0
+          );
+        } finally {
+          for (const parcel of parcels) parcel.ownerOrganizationId = null;
+        }
+      });
       expect(site, `sitio comprable para ${type}`).toBeDefined();
       const parcelIds = site!;
       for (const parcelId of parcelIds) {
@@ -92,15 +110,15 @@ describe.skipIf(!ENABLED)("Gate E · gameplay automático con comandos reales", 
         emit("RequestPermit", { parcelIds, buildingType: type }).accepted,
         `permiso ${type}`,
       ).toBe(true);
-      const start = emit("StartConstruction", { parcelIds, buildingType: type });
+      const start = emit("StartConstruction", {
+        parcelIds,
+        buildingType: type,
+        ...(type === "headquarters" ? { headquartersVariantId: "cupola" } : {}),
+      });
       expect(start.accepted, `obra ${type}: ${(start as { code?: string }).code ?? ""}`).toBe(true);
       const siteId = [...state.phase2.constructionSites.values()].find(
         (s) => s.parcelIds.join(",") === [...parcelIds].sort().join(","),
       )!.id;
-      expect(
-        emit("AllocateCrew", { constructionSiteId: siteId, crewCapacity: 2 }).accepted,
-        `cuadrilla ${type}`,
-      ).toBe(true);
       const busy = new Set(
         [...state.phase2.constructionSites.values()].flatMap((s) => s.assignedCrewIds),
       );
@@ -108,12 +126,25 @@ describe.skipIf(!ENABLED)("Gate E · gameplay automático con comandos reales", 
         .filter((c) => c.organizationId === PLAYER_ORGANIZATION_ID && !busy.has(c.id))
         .sort((a, b) => a.id.localeCompare(b.id))[0];
       expect(crew, `cuadrilla libre para ${type}`).toBeDefined();
+      const crewMembers = [crew!.supervisorAgentId, ...crew!.workerAgentIds];
+      let settlingDays = 0;
+      while (
+        crewMembers.some((id) => {
+          const member = state.agents.get(id)!;
+          return member.state !== "idle" || member.task !== null || member.returningToBase;
+        }) &&
+        settlingDays < 200
+      ) {
+        advance(state, GAME_DAY_TICKS);
+        settlingDays += 1;
+      }
       const siteDistrict = state.phase2.parcels.get(parcelIds[0]!)!.districtId;
       const crewDistrict = () => state.agents.get(crew!.supervisorAgentId)!.districtId;
       if (crewDistrict() !== siteDistrict) {
+        const transfer = emit("TransferCrew", { crewId: crew!.id, toDistrictId: siteDistrict });
         expect(
-          emit("TransferCrew", { crewId: crew!.id, toDistrictId: siteDistrict }).accepted,
-          `trasladar cuadrilla ${type}`,
+          transfer.accepted,
+          `trasladar cuadrilla ${type}: ${(transfer as { code?: string }).code ?? ""}`,
         ).toBe(true);
         let travel = 0;
         while (crewDistrict() !== siteDistrict && travel < 200) {
@@ -121,6 +152,10 @@ describe.skipIf(!ENABLED)("Gate E · gameplay automático con comandos reales", 
           travel += 1;
         }
       }
+      expect(
+        emit("AllocateCrew", { constructionSiteId: siteId, crewCapacity: 2 }).accepted,
+        `cuadrilla ${type}`,
+      ).toBe(true);
       expect(
         emit("AssignCrewToWorkOrder", { crewId: crew!.id, workOrderId: siteId }).accepted,
         `asignar cuadrilla ${type}`,
@@ -135,7 +170,7 @@ describe.skipIf(!ENABLED)("Gate E · gameplay automático con comandos reales", 
     }
     expect([...builtTypes].sort()).toEqual([...PRIVATE_TYPES].sort());
 
-    // Los 15 tipos de dominio existen en la ciudad (9 privados + 6 municipales generados).
+    // Todos los tipos de dominio existen en la ciudad.
     const cityTypes = new Set([...state.phase2.buildings.values()].map((b) => b.type));
     for (const definition of Object.values(BUILDING_DEFINITIONS)) {
       expect(cityTypes.has(definition.type), `tipo presente ${definition.type}`).toBe(true);
@@ -264,7 +299,7 @@ describe.skipIf(!ENABLED)("Gate E · gameplay automático con comandos reales", 
       `${JSON.stringify(evidence, null, 2)}\n`,
       "utf8",
     );
-    expect(evidence.privateTypesBuilt).toHaveLength(9);
-    expect(evidence.cityTypeCount).toBe(15);
+    expect(evidence.privateTypesBuilt).toHaveLength(PRIVATE_TYPES.length);
+    expect(evidence.cityTypeCount).toBe(Object.keys(BUILDING_DEFINITIONS).length);
   }, 1_200_000);
 });

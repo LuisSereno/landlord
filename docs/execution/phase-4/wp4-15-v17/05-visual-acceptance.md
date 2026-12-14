@@ -1,6 +1,6 @@
 # WP4.15-V17.5 — paquete de aceptación visual V.d
 
-**Fecha:** 2026-12-13. **Estado:** PARTIAL; valoración humana PENDING.
+**Fecha:** 2026-12-14. **Estado:** PARTIAL; valoración humana PENDING.
 
 ## Inventario real disponible
 
@@ -17,7 +17,7 @@ Se revisaron las capturas del runtime bajo `artifacts/qa-playtest/wp4-15-v16/05-
 | 7 Equipamientos municipales | Ninguna vista contextual | FALTA |
 | 8 Suelo público | Ninguna | FALTA |
 | 9 Parcelas comprables | `pilot-2-5d.png` es vista inicial; no acredita oferta clara | PARCIAL |
-| 10 Parcela seleccionada | Capturas de obra/planta con inspector | PARCIAL |
+| 10 Parcela seleccionada | Par pausado V17 con inspector de la misma parcela en ambos modos | DISPONIBLE, juicio humano pendiente |
 | 11 Compra de solar | Reporte E2E confirma comando, sin pareja antes/después | PARCIAL |
 | 12 Construcción multiparcela | Planta real de dos solares | DISPONIBLE |
 | 13 Cuadrilla en traslado | `crew-in-transit-ui.jpg` con ETA | DISPONIBLE |
@@ -28,11 +28,11 @@ Se revisaron las capturas del runtime bajo `artifacts/qa-playtest/wp4-15-v16/05-
 | 18 HUD de gestión | Capturas del piloto y Cartera | DISPONIBLE, juicio humano pendiente |
 | 19 Pantalla de fin de campaña | Ninguna captura UI | FALTA |
 | 20 Barrio piloto 2.5D | `pilot-2-5d.png` | DISPONIBLE |
-| 21 Mismo barrio World3D | `pilot-world3d.png`, aproximadamente 12 h después en la partida | PARCIAL; recapturar en mismo tick y condiciones |
+| 21 Mismo barrio World3D | `artifacts/qa-playtest/wp4-15-v17/04-world3d/paused-pair-{2-5d,world3d}.png`: seed 1, tick 2846, mismo distrito e ID seleccionado | DISPONIBLE para comparación, juicio humano pendiente |
 
 ## Observación técnica
 
-La captura 2.5D del piloto muestra terreno inicial muy poco poblado; sirve para comprobar que la vista arranca, pero no para juzgar densidad urbana, parques o edificios cívicos. La captura World3D muestra geometría proxy y el encabezado avisa de ello; tampoco demuestra una calidad artística equiparable a 2.5D. El HUD y el selector de vista son legibles a 1280×900 en esas dos imágenes. No se diagnostica clipping, sprite ausente ni overlay incorrecto con estas capturas; no hay causa objetiva para cambiar el estilo o el renderer.
+La captura 2.5D del piloto muestra terreno inicial muy poco poblado; sirve para comprobar que la vista arranca, pero no para juzgar densidad urbana, parques o edificios cívicos. La captura World3D muestra geometría proxy y el encabezado avisa de ello; tampoco demuestra una calidad artística equiparable a 2.5D. El par V17 conserva seed, tick, proyección y ficha de parcela; las cámaras de ambos renderers no son geométricamente idénticas. El HUD y el selector de vista son legibles a 1280×900 en esas imágenes. No se diagnostica clipping, sprite ausente ni overlay incorrecto con estas capturas; no hay causa objetiva para cambiar el estilo o el renderer.
 
 ## Checklist para revisión humana
 

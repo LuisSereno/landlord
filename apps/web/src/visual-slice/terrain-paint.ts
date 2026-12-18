@@ -18,6 +18,56 @@ export type TerrainStage = (typeof TERRAIN_STAGES)[number];
 
 export type GroundBounds = { x: number; y: number; width: number; height: number };
 
+/** One reusable district surface. The key contains every input read by the ground painter. */
+let cachedGameplayGround: { key: string; pixels: ImageData } | null = null;
+
+export function paintGameplayGroundCached(input: GroundPaintInput): "hit" | "miss" {
+  const { plan, context, bounds } = input;
+  if (!plan || input.stage !== "full" || input.curbMode !== "all_non_asphalt") {
+    paintGround(input);
+    return "miss";
+  }
+  // The QA switch runs the original painter in the same build for pixel and timing comparisons.
+  if (
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("cameraTest") === "1" &&
+    new URLSearchParams(window.location.search).get("groundCache") === "0"
+  ) {
+    paintGround(input);
+    return "miss";
+  }
+  const key = JSON.stringify({
+    layout: input.layout,
+    bounds,
+    stage: input.stage,
+    showGrid: input.showGrid,
+    curbMode: input.curbMode,
+    mood: readVisualMood(),
+    direction: input.visualDirection ?? readVisualDirection(),
+    surfaces: [...plan.surfaces],
+    crossings: plan.crossings,
+    roadMarkings: plan.roadMarkings,
+    parks: plan.parks,
+    treeCells: plan.treeCells,
+    binCells: plan.binCells,
+    benchCells: plan.benchCells,
+    zoneCenter: plan.zoneCenter,
+    worksLot: plan.worksLot,
+    access: plan.access,
+    zone: plan.zone,
+  });
+  if (cachedGameplayGround?.key === key) {
+    context.putImageData(cachedGameplayGround.pixels, 0, 0);
+    return "hit";
+  }
+  paintGround(input);
+  cachedGameplayGround = {
+    key,
+    pixels: context.getImageData(0, 0, bounds.width, bounds.height),
+  };
+  return "miss";
+}
+
 /** Semilla del dressing: cambiarla cambia el barrio y deja de reproducir las capturas. */
 export const GROUND_DRESSING_SEED = 0x4c5544;
 

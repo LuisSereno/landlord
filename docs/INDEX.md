@@ -120,6 +120,8 @@ obra en proceso visible con cuadrillas y recinto derivados.
 - [WP4.15-V17.7 gate](execution/phase-4/wp4-15-v17/07-final-gate.md) — decisión técnica y bloqueos para release.
 - [WP4.15-V18 alcance](execution/phase-4/wp4-15-v18/00-scope.md) — paquetes, límites y estado vigente de estabilidad, licencias y aceptación (2026-12-14).
 - [WP4.15-V18.1 diagnóstico causal](execution/phase-4/wp4-15-v18/01-causal-diagnosis.md) — lifecycle, PSS, CanvasPool y causa medida de las pausas al volver a 2.5D (2026-12-14).
+- [WP4.15-V18.2 retorno 2.5D](execution/phase-4/wp4-15-v18/02-ground-cache-and-speed.md) — caché acotada de suelo, hashes y alternancia 1×/4× (2026-12-14).
+- [WP4.15-V18.5 gate final](execution/phase-4/wp4-15-v18/03-final-gate.md) — ciclo V14–V18 cerrado con límites; release público bloqueado (2026-12-14).
 - execution/phase-4/wp-gameplay-stability/00-baseline.md — baseline técnico previo del Worker/UI y suite.
 - execution/phase-4/wp-gameplay-stability/01-baseline-failures.md — corrección de la expectativa de retorno a sede tras D-110.
 - execution/phase-4/wp-gameplay-stability/02-browser-observability.md — script y mediciones cortas del juego real en navegador a 1×/4×/8×.

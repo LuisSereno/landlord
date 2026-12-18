@@ -61,7 +61,7 @@ async function freePort() {
 
 const PORT = await freePort();
 const BASE_URL = process.env.WP08_BASE_URL ?? `http://127.0.0.1:${PORT}`;
-const OUTPUT_DIR = "docs/art/graphics-capabilities/evidence/v2/urban";
+const OUTPUT_DIR = process.env.WP08_OUTPUT_DIR ?? "docs/art/graphics-capabilities/evidence/v2/urban";
 const VIEWPORT = { width: 1440, height: 900 };
 /** Los dos zooms que nombra WP08. 0,5 es el que tiene que seguir conservando silueta y huecos (§5.1). */
 const ZOOMS = [
@@ -194,10 +194,19 @@ async function startFreshCity() {
       }),
   );
   await page.goto(`${BASE_URL}?cameraTest=1`, { waitUntil: "domcontentloaded" });
+  const nineDistrictOption = page.locator(".start-option").filter({ hasText: "9 barrios" });
+  await nineDistrictOption.waitFor({ state: "visible", timeout: 30_000 });
+  await nineDistrictOption.click();
+  await page.waitForFunction(
+    () => document.querySelector(".start-option[aria-pressed='true']")?.textContent?.includes("9 barrios"),
+    null,
+    { timeout: 10_000 },
+  );
+  await page.getByRole("button", { name: "Iniciar partida", exact: true }).click();
   await page.waitForFunction(() => window.__landlordCameraTest !== undefined, null, {
     timeout: 60_000,
   });
-  await page.getByText("Worker conectado · simulación ejecutándose").waitFor({ timeout: 60_000 });
+  await page.locator(".game-shell .map-canvas canvas").waitFor({ timeout: 60_000 });
   await page.waitForFunction(
     () => Boolean(window.__landlordCameraTest?.getProjection?.()),
     null,
@@ -787,6 +796,7 @@ async function census(anchor) {
 }
 
 const shots = [];
+const acceptanceExtras = [];
 const bundle = { archivo: null, sha256: null, bytes: 0 };
 /** Filas que tienen los siete contadores en el mismo fotograma: las que valen como «calle poblada». */
 let pobladas = [];
@@ -818,7 +828,9 @@ try {
       (pausa.congelado ? "" : " · NO CONGELÓ: censo y PNG serían fotogramas distintos"),
   );
 
-  for (const target of TARGETS) {
+  for (const target of TARGETS.filter(
+    (entry) => !process.env.WP08_TARGET_FAMILY || entry.family === process.env.WP08_TARGET_FAMILY,
+  )) {
     const known = districts.find((d) => d.name === target.district);
     if (!known) throw new Error(`el distrito ${target.district} no está en la HUD`);
     await selectDistrict(target.district);
@@ -895,6 +907,24 @@ try {
         ...row,
       };
       writeFileSync(`${OUTPUT_DIR}/${name}.json`, `${JSON.stringify(provenance, null, 1)}\n`, "utf8");
+      if (process.env.WP08_ACCEPTANCE_EXTRAS === "1" && target.family === "civic" && zoom.value === 0.5) {
+        await page.getByRole("button", { name: "Noche", exact: true }).click();
+        await page.waitForTimeout(500);
+        const nightPath = `${OUTPUT_DIR}/urban_civic_05x_night.png`;
+        await page.screenshot({ path: nightPath, type: "png" });
+        acceptanceExtras.push({
+          case: "civic_day_night_pair",
+          dayPath: path,
+          nightPath,
+          district: known.name,
+          tick: row.tick,
+          zoom: zoom.value,
+          daySha256: provenance.imagen.sha256,
+          nightSha256: sha256(nightPath),
+        });
+        await page.getByRole("button", { name: "Día", exact: true }).click();
+        await page.waitForTimeout(500);
+      }
       /** Contadores de dressing: los que el renderizador tiene dibujados en este fotograma. */
       const capa = (n) => row.capas[n]?.pintados ?? 0;
       shots.push({
@@ -959,6 +989,7 @@ try {
     pilots: PILOTS,
     /** Censo por fila: los contadores que el renderizador tenía pintados dentro del `worldView`. */
     shots,
+    acceptanceExtras,
     pobladas: pobladas.map((shot) => shot.caso),
     pageErrors,
     runError,

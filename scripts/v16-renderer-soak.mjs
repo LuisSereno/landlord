@@ -16,6 +16,7 @@ const toggleIntervalMs = Number(process.env.V16_RENDER_TOGGLE_INTERVAL_MS ?? 30_
 const sampleIntervalMs = Number(process.env.V16_RENDER_SAMPLE_INTERVAL_MS ?? 60_000);
 const lifecycleDiagnostics = process.env.V18_LIFECYCLE_DIAGNOSTICS === "1";
 const cpuProfiling = process.env.V18_CPU_PROFILE === "1";
+const targetSpeed = process.env.V18_RENDER_TARGET_SPEED === "4" ? 4 : 1;
 const startedAt = new Date().toISOString();
 mkdirSync(evidenceRoot, { recursive: true });
 
@@ -77,7 +78,8 @@ function browserTreeMemoryKb(pid) {
 async function waitForServer(page) {
   for (let attempt = 0; attempt < 120; attempt += 1) {
     try {
-      await page.goto(`${baseUrl}/?cameraTest=1`, {
+      const cacheParam = process.env.V18_GROUND_CACHE === "0" ? "&groundCache=0" : "";
+      await page.goto(`${baseUrl}/?cameraTest=1${cacheParam}`, {
         waitUntil: "domcontentloaded",
         timeout: 1_000,
       });
@@ -237,6 +239,7 @@ async function lifecycleSnapshot(page, collectGarbage = false) {
     lifecycle: window.__landlordRendererLifecycleTest?.sample() ?? null,
     webgl: window.__v18WebGLDiagnostics?.sample() ?? null,
     groundPaint: window.__landlordGroundPaintDiagnostics?.slice(-4) ?? [],
+    groundVisual: window.__gameplayVisualStats?.() ?? null,
     heapUsedBytes: performance.memory?.usedJSHeapSize ?? null,
     heapTotalBytes: performance.memory?.totalJSHeapSize ?? null,
     canvasCount: document.querySelectorAll("canvas").length,
@@ -417,7 +420,7 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
     page.on("pageerror", (error) => pageErrors.push(error.message));
     page.on("requestfailed", (request) => failedRequests.push(request.url()));
     await page.getByRole("button", { name: "Pausar simulación" }).waitFor({ timeout: 10_000 });
-    await setSpeed(page, 1);
+    await setSpeed(page, targetSpeed);
     await page.evaluate(() => window.__v16RenderSoak?.setView("2.5d"));
     if (continuousWorld3d) await switchView(page, "world3d");
     await page.screenshot({
@@ -425,6 +428,9 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
     });
     const cityScale = await page.locator(".city-minimap-count").innerText();
     const pilotDistrictName = await page.locator(".city-minimap-current span").innerText();
+    const initialGroundSha256 = continuousWorld3d
+      ? null
+      : await page.evaluate(() => window.__landlordCameraTest.groundPixelSha256());
     let webgl = continuousWorld3d
       ? await page.evaluate(() => {
           const canvas = document.querySelector("[data-testid='world3d-district-canvas'] canvas");
@@ -449,9 +455,11 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
         ? Number.POSITIVE_INFINITY
         : Math.floor(durationMs / 2);
     let nextSpeedChange =
-      alternating && !isolateAlternation ? Math.floor(durationMs / 2) : Number.POSITIVE_INFINITY;
+      alternating && !isolateAlternation && targetSpeed === 1
+        ? Math.floor(durationMs / 2)
+        : Number.POSITIVE_INFINITY;
     let currentView = continuousWorld3d ? "world3d" : "2.5d";
-    let currentSpeed = 1;
+    let currentSpeed = targetSpeed;
     const speedsObserved = new Set([currentSpeed]);
     while (Date.now() - started < durationMs) {
       const elapsed = Date.now() - started;
@@ -478,6 +486,10 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
         currentView = currentView === "2.5d" ? "world3d" : "2.5d";
         if (cpuProfiling && currentView === "2.5d") await profilerSession.send("Profiler.start");
         const switchDurationMs = await switchView(page, currentView);
+        const groundSha256 =
+          currentView === "2.5d"
+            ? await page.evaluate(() => window.__landlordCameraTest.groundPixelSha256())
+            : null;
         let cpuProfile = null;
         if (cpuProfiling && currentView === "2.5d") {
           const result = await profilerSession.send("Profiler.stop");
@@ -491,6 +503,7 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
             elapsedMs: elapsed,
             target: currentView,
             switchDurationMs,
+            groundSha256,
             cpuProfile,
             afterSwitch,
             afterGc,
@@ -518,6 +531,7 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
         const sample = await page.evaluate((atMs) => window.__v16RenderSoak?.take(atMs), elapsed);
         if (sample) {
           sample.currentSpeed = currentSpeed;
+          sample.speedButtonLabel = await page.locator(".speed-button").getAttribute("aria-label");
           intervals.push(sample);
         }
         memory.push({ atMs: elapsed, process: browserTreeMemoryKb(browserPid) });
@@ -546,10 +560,14 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
     );
     if (finalSample) {
       finalSample.currentSpeed = currentSpeed;
+      finalSample.speedButtonLabel = await page.locator(".speed-button").getAttribute("aria-label");
       intervals.push(finalSample);
     }
     memory.push({ atMs: Date.now() - started, process: browserTreeMemoryKb(browserPid) });
     await page.screenshot({ path: resolve(evidenceRoot, `${name}-end-2-5d.png`) });
+    const finalGroundSha256 = await page.evaluate(() =>
+      window.__landlordCameraTest.groundPixelSha256(),
+    );
     const report = {
       schema: "landlord.v16.renderer-soak.v1",
       session: name,
@@ -571,6 +589,8 @@ async function runSession({ name, durationMs, alternating, continuousWorld3d = f
       switchTimesMs,
       districtChanges,
       speedsObserved: [...speedsObserved],
+      initialGroundSha256,
+      finalGroundSha256,
       saveLoad,
       intervals,
       finalSample,

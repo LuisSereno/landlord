@@ -57,7 +57,9 @@ import {
   CROSSING_TEXTURE,
   paintCrossing,
   paintGround,
+  paintGameplayGroundCached,
   type GroundBounds,
+  type GroundPaintInput,
   type TerrainStage,
 } from "../visual-slice/terrain-paint";
 import type { SliceLot, VisualSliceLayout } from "../visual-slice/layout";
@@ -412,6 +414,7 @@ type CandidateQaProbe = {
 };
 
 type CameraTestApi = {
+  groundPixelSha256(): Promise<string>;
   configure(camera: { zoom: number; scrollX: number; scrollY: number }): void;
   getCamera(): { zoom: number; scrollX: number; scrollY: number };
   getCellScreenPoint(cell: GridCell): ScreenPoint;
@@ -591,6 +594,7 @@ declare global {
       groundRebakes: number;
       groundBakeLastMs: number;
       groundBakeMaxMs: number;
+      groundCacheHits: number;
     };
     __landlordQaVariantReady?: (type: string, mood: BuildingVisualMood) => boolean;
     __landlordQaVariantStatus?: (
@@ -719,6 +723,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
   private groundRebakeCount = 0;
   private groundBakeLastMs = 0;
   private groundBakeMaxMs = 0;
+  private groundCacheHits = 0;
   private buildingArchetypes = new Map<string, string>();
   private decorSprites: Phaser.GameObjects.Image[] = [];
   /** Decalcos de cruces derivados de la proyección; se reconstruyen sólo con la geometría vial. */
@@ -877,6 +882,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
       groundRebakes: this.groundRebakeCount,
       groundBakeLastMs: this.groundBakeLastMs,
       groundBakeMaxMs: this.groundBakeMaxMs,
+      groundCacheHits: this.groundCacheHits,
     });
     window.__districtAssetStats = () => this.variantCache.metrics();
     window.__characterAssetStats = () =>
@@ -1202,7 +1208,7 @@ export class IsometricSpikeScene extends Phaser.Scene {
 
   private paintGroundInto(context: CanvasRenderingContext2D): void {
     const startedAt = performance.now();
-    paintGround({
+    const input: GroundPaintInput = {
       context,
       document: this.game.canvas.ownerDocument,
       layout: this.layout,
@@ -1213,7 +1219,11 @@ export class IsometricSpikeScene extends Phaser.Scene {
       // El Visual Slice conserva sus aceras fixture; gameplay marca todo frente asphalt/no-asphalt.
       curbMode: this.sliceLayout ? "pavement" : "all_non_asphalt",
       visualDirection: this.visualDirection,
-    });
+    };
+    // Reuse only on a fresh gameplay scene. In-scene mood/geometry repaints retain their
+    // existing Canvas behavior and cannot replace the reusable snapshot for a fresh mount.
+    if (this.sliceLayout || !this.groundPlan || this.groundRebakeCount > 0) paintGround(input);
+    else if (paintGameplayGroundCached(input) === "hit") this.groundCacheHits += 1;
     this.groundBakeLastMs = performance.now() - startedAt;
     this.groundBakeMaxMs = Math.max(this.groundBakeMaxMs, this.groundBakeLastMs);
   }
@@ -3962,6 +3972,13 @@ export class IsometricSpikeScene extends Phaser.Scene {
       clearCandidateQa: () => this.clearCandidateQaItems(),
       refreshCandidateQa: () => this.refreshCandidateQaItems(),
       setVisualMood: (mood) => this.setVisualMood(mood),
+      groundPixelSha256: async () => {
+        const texture = this.textures.get(TILE_TEXTURE_KEY) as Phaser.Textures.CanvasTexture;
+        const canvas = texture.getSourceImage() as HTMLCanvasElement;
+        const pixels = canvas.getContext("2d")!.getImageData(0, 0, canvas.width, canvas.height);
+        const digest = await crypto.subtle.digest("SHA-256", pixels.data);
+        return [...new Uint8Array(digest)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+      },
       listScenery: () => {
         camera.preRender();
         const view = camera.worldView;

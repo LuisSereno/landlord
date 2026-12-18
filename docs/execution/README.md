@@ -76,6 +76,8 @@ La cadena de valor que debe mantenerse visible es:
 | Acta | [phase-4/wp4-15-v17/07-final-gate.md](phase-4/wp4-15-v17/07-final-gate.md) | WP4.15-V17.7: decisión final de producto y release (2026-12-14) |
 | Acta | [phase-4/wp4-15-v18/00-scope.md](phase-4/wp4-15-v18/00-scope.md) | WP4.15-V18: alcance, bloqueos y estado de los paquetes (2026-12-14) |
 | Acta | [phase-4/wp4-15-v18/01-causal-diagnosis.md](phase-4/wp4-15-v18/01-causal-diagnosis.md) | WP4.15-V18.1: diagnóstico de lifecycle y atribución de pausas a `dress()` (2026-12-14) |
+| Acta | [phase-4/wp4-15-v18/02-ground-cache-and-speed.md](phase-4/wp4-15-v18/02-ground-cache-and-speed.md) | WP4.15-V18.2: caché de suelo, paridad visual y velocidad real 1×/4× (2026-12-14) |
+| Acta | [phase-4/wp4-15-v18/03-final-gate.md](phase-4/wp4-15-v18/03-final-gate.md) | WP4.15-V18.5: cierre técnico V14–V18 y condiciones de distribución (2026-12-14) |
 | Runbook | [../art/WP2-14-CODEX-RUNBOOK.md](../art/WP2-14-CODEX-RUNBOOK.md) | Secuencia operativa de WP2.14 con checkpoints High/Extra High |
 | Evidencia | [phase-3/wp3-2-implementation-2026-10-23.md](phase-3/wp3-2-implementation-2026-10-23.md) | Producción física localizada y aptitud del terreno |
 | Evidencia | [phase-3/wp3-3-financial-projection-2026-10-23.md](phase-3/wp3-3-financial-projection-2026-10-23.md) | Baseline de posición financiera y previsión de caja |

@@ -2,11 +2,11 @@
 
 ## WP4.15-V18 — pendientes verificados (2026-12-14)
 
-- Pausas del render: el perfil sitúa 1,17–1,35 s del retorno a 2.5D en `dress()` al pintar 3.856 celdas. Aún no se ha aplicado una corrección ni probado paridad visual después de optimizar. La corrida larga registra una meseta PSS alta (1.267–1.378 MiB renderer), pero sin una pendiente monotónica después del calentamiento; no se ha medido VRAM ni certificado otro equipo. Acta: `docs/execution/phase-4/wp4-15-v18/01-causal-diagnosis.md`.
+- Render y memoria: V18.2 redujo la mediana de retorno 1× de 3.033 a 1.221 ms (−59,7 %) con hash RGBA exacto en 7/7 retornos finales a 1×/4×. Sigue quedando ~1,2 s perceptible de montaje/subida de textura. La corrida larga V18.1 registra una meseta PSS alta (1.267–1.378 MiB renderer) sin crecimiento monotónico tras calentamiento; la caché añade una imagen de 32 MiB y la corrida 4× de cinco minutos no demuestra meseta ni VRAM. No se ha certificado otro equipo. Actas: `docs/execution/phase-4/wp4-15-v18/02-ground-cache-and-speed.md` y `03-final-gate.md`.
 - Licencias públicas: seis errores de licencia/redistribución en `landlord-characters`, `landlord-sections` y `landlord-illustrated/v1`. La revisión previamente declarada no aporta aún atribución y términos comerciales/redistributivos por recurso; Gate C sigue BLOCKED. Ver `docs/execution/phase-4/wp4-15-v17/03-license-provenance.md`.
 - Balance: persiste el resultado V17 de 3/36 campañas; `passive` acaba sin rentas en 18/18 por falta de comandos de contratación en el arnés, y `delegated_balanced` supera al rival en 3/18. No se midió una estrategia manual operativa ni se reejecutó matriz; no hay defecto de regla demostrado. Ver `docs/execution/phase-4/wp4-15-v17/01-competitive-balance.md`.
-- Aceptación visual: revisión humana V.d PENDING; el inventario de 21 escenas y los faltantes están en `docs/execution/phase-4/wp4-15-v17/05-visual-acceptance.md`.
-- Gate: CONDITIONAL GO sólo para desarrollo, NO GO para release. World3D permanece experimental; 2.5D es el predeterminado. V18.5 no iniciado. Ver `docs/execution/phase-4/wp4-15-v18/00-scope.md`.
+- Aceptación visual: revisión humana V.d PENDING. Hay ocho nuevas vistas contextuales y un par día/noche; faltan panorámica de nueve barrios, parque/plaza dedicados y fin de campaña. La segunda corrida cívica tiene censo espacial contradictorio con los PNG. Inventario: `docs/execution/phase-4/wp4-15-v17/05-visual-acceptance.md`.
+- Gate: ciclo técnico V14–V18 cerrado con CONDITIONAL GO sólo para desarrollo, NO GO para release por licencias y aceptación. World3D permanece experimental; 2.5D es el predeterminado. Ver `docs/execution/phase-4/wp4-15-v18/03-final-gate.md`.
 
 ## WP4.15-V17 — pendientes históricos (2026-12-14)
 

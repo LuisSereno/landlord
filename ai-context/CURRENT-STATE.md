@@ -2,13 +2,13 @@
 
 Actualizado: 2026-12-14. Leer este archivo antes de la historia extensa de `PROJECT-STATE.md`.
 
-## WP4.15-V18 — diagnóstico de estabilidad y distribución en curso
+## WP4.15-V18 — ciclo técnico V14–V18 cerrado con límites
 
 - V18.1 alternó 2.5D/World3D 60 veces durante 30,67 min, sin errores ni peticiones fallidas. Tras GC explícita, los `Phaser.Game`, texturas y wrappers GL destruidos no permanecen vivos; Phaser sí conserva/reutiliza canvases libres de su pool global. La PSS renderer alcanza una meseta alta de 1.267–1.378 MiB tras el calentamiento. No es una certificación general ni mide VRAM.
-- Los retornos a 2.5D tienen mediana de 1,87 s. El perfil localiza 1,17–1,35 s en `dress()` del terreno para 3.856 celdas no asfaltadas. V18.2 aún no cambia el renderer; exige determinismo, paridad visual y mejora medida. Acta: [V18.1](../docs/execution/phase-4/wp4-15-v18/01-causal-diagnosis.md).
-- Se corrigió el metadato `speedsObserved` del arnés de soak: las muestras originales de la corrida larga muestran sólo 1× aunque el campo codificado informaba `[1,4]`. La captura original se conserva y la discrepancia está documentada.
-- Gate C continúa BLOCKED con seis errores de licencia/redistribución en tres conjuntos públicos. La confirmación previa del responsable no aporta términos trazables por recurso. V.d humana permanece PENDING y la señal competitiva de V17.1 sigue en 3/36, condicionada por el guion. No hay GO de release; 2.5D sigue por defecto y World3D experimental.
-- Alcance y siguiente paso: [V18](../docs/execution/phase-4/wp4-15-v18/00-scope.md). Rama inicial `wip/organization-headquarters`, HEAD `d5a166d`; sin push ni merge.
+- V18.2 reutiliza una sola imagen del suelo de gameplay en montajes frescos (32 MiB). La referencia 1× tuvo 3.033 ms de mediana de retorno; el código final, 1.221 ms (−59,7 %) a 1× y 1.254 ms a 4×. Los 7 retornos finales tuvieron hash RGBA idéntico al pintado sin caché; 1×/4× reales y cero errores. Acta: [V18.2](../docs/execution/phase-4/wp4-15-v18/02-ground-cache-and-speed.md). La PSS alta y VRAM sin medir siguen como límites; no se afirma ausencia general de fugas.
+- La captura original V18.1 conserva su metadato erróneo `[1,4]` pese a muestras sólo 1×. El arnés corregido registró velocidad 1× o 4× y la etiqueta del control en cada muestra. El core loop real pasó 15 pasos sin errores; ocho vistas contextuales y un par día/noche amplían V.d, pero la aceptación humana sigue pendiente.
+- [Gate final V18.5](../docs/execution/phase-4/wp4-15-v18/03-final-gate.md): ciclo de estabilización cerrado con CONDITIONAL GO sólo para desarrollo, NO GO para distribución. Gate C conserva seis errores de derechos; balance 3/36 condicionado. 2.5D sigue por defecto y World3D experimental. No se abre otra fase general de hardening.
+- V18.2 comenzó en `wip/organization-headquarters` sobre `492ea14`, limpio y ya sincronizado con origin por el commit externo `se sube todo`; los cambios de V18.2 están locales, sin push ni merge de este cierre.
 
 ## WP4.15-V17 — cierre histórico y evidencia vigente
 

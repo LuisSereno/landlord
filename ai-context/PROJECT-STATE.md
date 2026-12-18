@@ -2,13 +2,13 @@
 
 Fecha de consolidación: 2026-12-14.
 
-## WP4.15-V18 — diagnóstico de estabilidad y distribución (2026-12-14)
+## WP4.15-V18 — cierre técnico de estabilización V14–V18 (2026-12-14)
 
 V18.1 amplió la instrumentación opt-in y ejecutó 30,67 min/60 cambios 2.5D ↔ World3D en Chromium headed. En 30 retornos a 2.5D seguidos de GC explícita, las referencias observadas a `Phaser.Game`, objetos Texture y wrappers GL destruidos llegaron a cero; los canvases del `CanvasPool` global de Phaser permanecen como referencias reutilizables, reducidos a 1×1 cuando están libres. La PSS de renderer calentó de 93 MiB pre-game a ~1,3 GiB y osciló alrededor de una meseta alta, sin crecimiento monotónico en el tramo largo; la corrida aislada no certifica otros dispositivos ni VRAM.
 
-La pausa de retorno está atribuida al pintado Canvas del terreno: `dress()` tarda 1,17–1,35 s para 3.856 celdas; el pintado total, 1,20–1,39 s; el cambio de vista tiene mediana 1,87 s. No se cambió el renderer. V18.2 queda pendiente de una optimización determinista con paridad visual medida. También se corrigió el arnés para reportar velocidades realmente observadas; el JSON largo original se conserva con una anotación de que su campo codificado `[1,4]` contradice las muestras 1×.
+La pausa de retorno quedó atribuida a `dress()` (1,17–1,35 s para 3.856 celdas). V18.2 conserva una sola imagen del suelo de gameplay entre montajes frescos, con clave que invalida cambios de plan, mood, dirección y dimensiones. En el ensayo comparable, la mediana de retorno 1× bajó de 3.033 a 1.221 ms (−59,7 %) en el código final, con hash exacto del suelo en 7/7 retornos finales a 1×/4× y cero errores. El arnés verificó las etiquetas de velocidad reales; el JSON largo V18.1 conserva su campo histórico codificado `[1,4]` aunque sus muestras fueron sólo 1×. La imagen retenida ocupa 32 MiB; PSS corta variable y VRAM sin medir limitan la inferencia de memoria.
 
-Gate C sigue bloqueado por seis errores de licencia/redistribución en tres conjuntos públicos. V.d humana sigue pendiente y la señal competitiva de 3/36 no se reejecutó ni se declara resuelta. Se mantiene CONDITIONAL GO sólo para desarrollo, NO GO para release, 2.5D por defecto y World3D experimental. Evidencia y próximos pasos: `docs/execution/phase-4/wp4-15-v18/00-scope.md` y `01-causal-diagnosis.md`. No se hizo push ni merge.
+El core loop real pasó 15 pasos sin errores; ocho capturas de cuatro familias y un par día/noche amplían la evidencia visual, sin sustituir el juicio humano. Gate C sigue bloqueado por seis errores de licencia/redistribución en tres conjuntos públicos. V.d humana sigue pendiente y la señal competitiva de 3/36 no se reejecutó ni se declara resuelta. El ciclo técnico V14–V18 queda cerrado con CONDITIONAL GO sólo para desarrollo y NO GO para release, 2.5D por defecto y World3D experimental. Evidencia y decisión: `docs/execution/phase-4/wp4-15-v18/00-scope.md`, `02-ground-cache-and-speed.md` y `03-final-gate.md`. V18.2 inició sobre `492ea14`, ya sincronizado con origin por un commit externo; este cierre no hizo push ni merge.
 
 ## WP4.15-V17 — cierre histórico de estabilización de producto
 

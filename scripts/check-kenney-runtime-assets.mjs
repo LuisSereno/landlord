@@ -18,19 +18,30 @@ if (
   !Number.isInteger(expected) ||
   filenames.length !== expected ||
   new Set(filenames).size !== expected ||
-  filenames.some((file) => typeof file !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.png$/.test(file))
+  filenames.some(
+    (file) =>
+      typeof file !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.png$/.test(file),
+  )
 ) {
-  console.error("ERROR: runtime-character-promotions.json declares an invalid or duplicate PNG list.");
+  console.error(
+    "ERROR: runtime-character-promotions.json declares an invalid or duplicate PNG list.",
+  );
   process.exit(1);
 }
 const directory = join(root, promotion.outputDirectory);
 const missing = filenames.filter((file) => !existsSync(join(directory, file)));
 if (missing.length > 0) {
-  console.error(`ERROR: ${missing.length}/${expected} promoted Kenney PNGs are missing from the checkout.`);
-  for (const file of missing.slice(0, 12)) console.error(`  - ${file}`);
+  console.error(
+    `ERROR: ${missing.length}/${expected} promoted Kenney PNGs are missing from the checkout.`,
+  );
+  for (const file of missing.slice(0, 12)) {
+    console.error(`  - ${file}`);
+  }
   if (missing.length > 12) console.error(`  ... and ${missing.length - 12} more`);
-  console.error("The runtime manifest references generated binaries that must be supplied reproducibly.");
-  console.error("Restore the exact approved frames; do not skip hashes, rewrite the manifest or invent placeholders.");
+  console.error(
+    "The runtime manifest references generated binaries that must be supplied reproducibly.",
+  );
+  console.error("Restore only approved PNGs; do not skip hashes or invent replacement files.");
   process.exitCode = 1;
 } else {
   console.log(`OK: ${expected} promoted Kenney PNGs are present; integrity checks must still run.`);

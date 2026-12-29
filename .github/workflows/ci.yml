@@ -44,29 +44,21 @@ jobs:
 
       - name: Check formatting
         id: formatting
-        continue-on-error: true
         run: pnpm format:check
 
       # Temporary diagnostic probes: each result is visible through Actions job steps.
       # Stop on the original project-wide formatting failure; never grant a bypass.
       - name: Probe Prettier workflow
-        if: steps.formatting.outcome == 'failure'
-        continue-on-error: true
+        if: always()
         run: pnpm exec prettier --check .github/workflows/ci.yml
 
       - name: Probe Prettier context checker
-        if: steps.formatting.outcome == 'failure'
-        continue-on-error: true
+        if: always()
         run: pnpm exec prettier --check scripts/check-ai-context.mjs
 
       - name: Probe Prettier Kenney preflight
-        if: steps.formatting.outcome == 'failure'
-        continue-on-error: true
+        if: always()
         run: pnpm exec prettier --check scripts/check-kenney-runtime-assets.mjs
-
-      - name: Stop if project formatting failed
-        if: steps.formatting.outcome == 'failure'
-        run: exit 1
 
       - name: Kenney runtime files preflight (fail-fast)
         run: node scripts/check-kenney-runtime-assets.mjs

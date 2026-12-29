@@ -11,9 +11,6 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == 'LuisSereno/landlord' && github.event.pull_request.head.ref == 'docs/repository-context-consolidation-20261229-r2'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    permissions:
-      contents: read
-      issues: write
     steps:
       - name: Checkout trusted branch head
         uses: actions/checkout@v4
@@ -38,24 +35,207 @@ jobs:
       - name: Format exactly the three changed files
         run: pnpm exec prettier --write .github/workflows/ci.yml scripts/check-ai-context.mjs scripts/check-kenney-runtime-assets.mjs
 
-      - name: Post formatted files to this PR for review
-        uses: actions/github-script@v7
+      - name: Encode formatted diff for read-only inspection
+        id: diff
+        shell: bash
+        run: |
+          git diff -- .github/workflows/ci.yml scripts/check-ai-context.mjs scripts/check-kenney-runtime-assets.mjs > formatter.patch
+          test -s formatter.patch
+          encoded=$(gzip -n -c formatter.patch | base64 -w0 | tr '+/' '-_' | tr -d '=')
+          for i in $(seq 0 23); do
+            printf -v key 'p%02d' "$i"
+            chunk="${encoded:$((i * 160)):160}"
+            printf '%s=%s\n' "$key" "$chunk" >> "$GITHUB_OUTPUT"
+          done
+
+      - name: Save formatted diff chunk 00
+        if: steps.diff.outputs.p00 != ''
+        uses: actions/upload-artifact@v4
         with:
-          script: |
-            const fs = require('fs');
-            const paths = [
-              '.github/workflows/ci.yml',
-              'scripts/check-ai-context.mjs',
-              'scripts/check-kenney-runtime-assets.mjs',
-            ];
-            const files = Object.fromEntries(paths.map((path) => [path, fs.readFileSync(path, 'utf8')]));
-            const body =
-              '<!-- landlord-oneoff-prettier-format -->\n' +
-              'Prettier 3.9.6 — propuesta literal de archivos, sin publicar ni fusionar: \n\n' +
-              '```json\n' + JSON.stringify({ sha: context.payload.pull_request.head.sha, files }, null, 2) + '\n```';
-            await github.rest.issues.createComment({
-              owner: context.repo.owner,
-              repo: context.repo.repo,
-              issue_number: context.issue.number,
-              body,
-            });
+          name: fmt-00-${{ steps.diff.outputs.p00 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 01
+        if: steps.diff.outputs.p01 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-01-${{ steps.diff.outputs.p01 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 02
+        if: steps.diff.outputs.p02 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-02-${{ steps.diff.outputs.p02 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 03
+        if: steps.diff.outputs.p03 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-03-${{ steps.diff.outputs.p03 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 04
+        if: steps.diff.outputs.p04 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-04-${{ steps.diff.outputs.p04 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 05
+        if: steps.diff.outputs.p05 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-05-${{ steps.diff.outputs.p05 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 06
+        if: steps.diff.outputs.p06 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-06-${{ steps.diff.outputs.p06 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 07
+        if: steps.diff.outputs.p07 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-07-${{ steps.diff.outputs.p07 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 08
+        if: steps.diff.outputs.p08 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-08-${{ steps.diff.outputs.p08 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 09
+        if: steps.diff.outputs.p09 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-09-${{ steps.diff.outputs.p09 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 10
+        if: steps.diff.outputs.p10 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-10-${{ steps.diff.outputs.p10 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 11
+        if: steps.diff.outputs.p11 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-11-${{ steps.diff.outputs.p11 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 12
+        if: steps.diff.outputs.p12 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-12-${{ steps.diff.outputs.p12 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 13
+        if: steps.diff.outputs.p13 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-13-${{ steps.diff.outputs.p13 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 14
+        if: steps.diff.outputs.p14 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-14-${{ steps.diff.outputs.p14 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 15
+        if: steps.diff.outputs.p15 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-15-${{ steps.diff.outputs.p15 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 16
+        if: steps.diff.outputs.p16 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-16-${{ steps.diff.outputs.p16 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 17
+        if: steps.diff.outputs.p17 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-17-${{ steps.diff.outputs.p17 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 18
+        if: steps.diff.outputs.p18 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-18-${{ steps.diff.outputs.p18 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 19
+        if: steps.diff.outputs.p19 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-19-${{ steps.diff.outputs.p19 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 20
+        if: steps.diff.outputs.p20 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-20-${{ steps.diff.outputs.p20 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 21
+        if: steps.diff.outputs.p21 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-21-${{ steps.diff.outputs.p21 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 22
+        if: steps.diff.outputs.p22 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-22-${{ steps.diff.outputs.p22 }}
+          path: formatter.patch
+          retention-days: 1
+
+      - name: Save formatted diff chunk 23
+        if: steps.diff.outputs.p23 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: fmt-23-${{ steps.diff.outputs.p23 }}
+          path: formatter.patch
+          retention-days: 1

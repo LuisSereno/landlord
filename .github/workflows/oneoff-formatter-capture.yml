@@ -1,0 +1,61 @@
+name: One-off formatter capture
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  capture:
+    if: github.event.pull_request.head.repo.full_name == 'LuisSereno/landlord' && github.event.pull_request.head.ref == 'docs/repository-context-consolidation-20261229-r2'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Checkout trusted branch head
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.11.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24.19.0
+          cache: pnpm
+
+      - name: Install dependencies (no lifecycle scripts)
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Format exactly the three changed files
+        run: pnpm exec prettier --write .github/workflows/ci.yml scripts/check-ai-context.mjs scripts/check-kenney-runtime-assets.mjs
+
+      - name: Post formatted files to this PR for review
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const fs = require('fs');
+            const paths = [
+              '.github/workflows/ci.yml',
+              'scripts/check-ai-context.mjs',
+              'scripts/check-kenney-runtime-assets.mjs',
+            ];
+            const files = Object.fromEntries(paths.map((path) => [path, fs.readFileSync(path, 'utf8')]));
+            const body =
+              '<!-- landlord-oneoff-prettier-format -->\n' +
+              'Prettier 3.9.6 — propuesta literal de archivos, sin publicar ni fusionar: \n\n' +
+              '```json\n' + JSON.stringify({ sha: context.payload.pull_request.head.sha, files }, null, 2) + '\n```';
+            await github.rest.issues.createComment({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              issue_number: context.issue.number,
+              body,
+            });

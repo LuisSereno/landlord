@@ -20,7 +20,7 @@
 
 - **Implementado:** V.d y estabilización V14–V18, incluidos core loop, renderer dual experimental y optimización del retorno a 2.5D.
 - **Integrado:** sí, en `develop`.
-- **Validado técnicamente:** evidencia local y expedientes V17/V18; no se ha repetido una CI completa sobre el HEAD integrado desde este conector.
+- **Validado técnicamente:** evidencia local V17/V18. La CI completa del HEAD integrado aún no está acreditada; los PR documentales #8/#9 registran fallo de assets de checkout.
 - **Aceptado visualmente:** no; revisión humana V.d pendiente.
 - **Release-ready:** no.
 - **Fusionado en `main`:** no.
@@ -48,6 +48,7 @@
 - El workflow ahora escucha pushes a `main` y `develop`, además de pull requests, y dispone de ejecución manual.
 - Las operaciones del conector que crearon y sincronizaron el PR #7 no emitieron un run de GitHub Actions.
 - GitGuardian omitió el PR de integración por superar su límite de tamaño; resultado neutral, no escaneo aprobado.
+- **CI PR #9 (run 52604709161):** contexto, lint y typecheck PASS; `pnpm test` FAIL al buscar `characters-kenney/construction_worker_a-d0-idle-00.png`, entre 504 PNG promocionados excluidos de Git. Build, smokes, presupuesto y licencias no se ejecutaron después. La nueva guarda falla antes, sin ocultar el defecto. Ver `docs/execution/phase-4/repository-ci-recovery-2026-12-29.md`.
 - No afirmar CI verde ni ausencia de secretos para el delta completo hasta ejecutar el workflow desde GitHub o un checkout válido.
 
 ## Ramas
@@ -58,6 +59,6 @@
 
 ## Siguiente paquete único
 
-1. Ejecutar CI completa sobre `develop` y registrar el primer fallo real, sin ocultar el gate de licencias.
-2. Revisar y, si procede, portar los dos commits exclusivos de `wip/nightly-playtest-audit`.
-3. Después abordar aceptación humana y derechos de distribución antes de preparar cualquier PR hacia `main`.
+1. Publicar/restaurar de forma reproducible los 504 PNG Kenney aprobados, verificando hashes, procedencia y presupuesto; no omitir pruebas ni generar reemplazos ficticios.
+2. Reejecutar `pnpm test`, build, smokes y gates. Resolver por separado los seis errores de derechos sin degradar el guard D-083.
+3. La rama nocturna ya tiene su corrección NL-002 y pruebas en `develop`; los dos commits exclusivos se conservan como historia, sin reaplicación funcional.

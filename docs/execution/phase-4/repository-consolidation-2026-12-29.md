@@ -101,3 +101,9 @@ La rama `docs/repository-context-consolidation-20261229` reorganiza `ai-context`
 ## Siguiente paquete
 
 Ejecutar la CI completa sobre `develop`, atribuir el primer fallo real y actualizar `CURRENT-STATE.md`. Después revisar los dos commits exclusivos de `wip/nightly-playtest-audit`.
+
+## Adenda posterior: primer fallo atribuido (2026-12-29)
+
+GitHub Actions sí ejecutó posteriormente los PR documentales #8 y #9. Run [52604709161](https://github.com/LuisSereno/landlord/actions/runs/52604709161): checker de contexto, lint y typecheck PASS; `pnpm test` FAIL por PNG Kenney ausente del checkout; posteriores build, smokes y guard de licencias SKIPPED. El manifiesto promocionado declara 504 archivos y el directorio en Git no los contiene (sólo `.gitignore`). La consolidación documental no creó ese desajuste. Se documenta el bloqueo en `repository-ci-recovery-2026-12-29.md` y se añade preflight fail-fast sin rebajar gates.
+
+El código NL-002 y sus pruebas están presentes en `develop`: no corresponde portar a ciegas el parche de `wip/nightly-playtest-audit`. Se conservan sus informes originales como L2 histórico. La limpieza física de 14 ramas absorbidas sigue pendiente porque el conector no ofrece eliminación de refs; la divergente permanece intacta. El PR #8 se considera reemplazado funcionalmente por #9, pero continúa abierto mientras no exista una acción de cierre disponible.

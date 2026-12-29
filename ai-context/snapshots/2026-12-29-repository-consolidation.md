@@ -113,3 +113,11 @@ Después del paquete:
 ## Siguiente paquete único
 
 Ejecutar la CI completa sobre `develop`, atribuir el primer fallo real y registrar el resultado. Sólo después revisar los dos commits exclusivos de `wip/nightly-playtest-audit`.
+
+## Adenda: investigación de CI (2026-12-29)
+
+Los PR #8 y #9 sí generaron runs posteriores a la integración. En el PR #9, run [52604709161](https://github.com/LuisSereno/landlord/actions/runs/52604709161), el checker de contexto, lint y typecheck pasaron; `pnpm test` terminó con un único error de archivo ausente: `apps/web/public/assets/runtime/characters-kenney/construction_worker_a-d0-idle-00.png`. El directorio remoto sólo contiene un `.gitignore` que excluye los PNG, mientras el manifiesto declara 504 sprites Kenney promocionados. El build y los restantes gates quedaron sin ejecutar en ese run.
+
+La variante funcional del parche NL-002 de `wip/nightly-playtest-audit` ya está en `develop`, incluidos los dos casos de regresión de selección municipal. Sus informes originales se preservan como archivo histórico de 2026-10-31, sin convertir sus otros hallazgos en bugs vigentes sin reproducción. `wip/nightly-playtest-audit` sigue teniendo dos commits exclusivos por topología Git: copiar su evidencia no altera esa propiedad. La revisión de ramas del 29-12-2026 confirma 14 absorbidas, una divergente y dos PR documentales abiertos. El PR #9 sustituye la intención del #8.
+
+Se propone una guarda de presencia de PNG al inicio de la CI y un resumen de fallos sin permisos GitHub de escritura. **El preflight deliberadamente seguirá fallando hasta recuperar los binarios; no se considera corrección del runtime.** El expediente detallado es `docs/execution/phase-4/repository-ci-recovery-2026-12-29.md`. `main`, el gate D-083 y la política NO GO permanecen intactos.

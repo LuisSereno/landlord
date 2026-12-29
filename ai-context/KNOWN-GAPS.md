@@ -1,5 +1,11 @@
 # Huecos y decisiones pendientes
 
+## CI del repositorio — bloqueo reproducible (2026-12-29)
+
+- El manifiesto de promoción Kenney declara 504 PNG publicados en `apps/web/public/assets/runtime/characters-kenney/`, pero en el checkout remoto sólo existe `.gitignore`. La CI del PR #9 (run 52604709161) falla en `apps/web/src/blender-assets.test.ts` por `ENOENT`; es una incoherencia preexistente a la reorganización de contexto, no una prueba verde. Se incorpora un preflight que falla explícitamente antes de las suites; no sustituye la verificación posterior de hashes.
+- Remediación: obtener los binarios exactos de la promoción humana aprobada, acreditar cadena reproducible y restaurarlos al checkout/paquete vía mecanismo de distribución versionado/verificable; contrastar hashes y tamaños del manifiesto. No borrar referencias, rebajar tests ni inventar PNG. Expediente: `docs/execution/phase-4/repository-ci-recovery-2026-12-29.md`.
+- Los seis fallos del guard D-083 de licencias de UI siguen separados y **bloqueantes para distribución**. Una CI verde no se declarará hasta que los gates aplicables pasen; un PR documental no concede aprobación legal ni visual.
+
 ## WP4.15-V18 — pendientes verificados (2026-12-14)
 
 - Render y memoria: V18.2 redujo la mediana de retorno 1× de 3.033 a 1.221 ms (−59,7 %) con hash RGBA exacto en 7/7 retornos finales a 1×/4×. Sigue quedando ~1,2 s perceptible de montaje/subida de textura. La corrida larga V18.1 registra una meseta PSS alta (1.267–1.378 MiB renderer) sin crecimiento monotónico tras calentamiento; la caché añade una imagen de 32 MiB y la corrida 4× de cinco minutos no demuestra meseta ni VRAM. No se ha certificado otro equipo. Actas: `docs/execution/phase-4/wp4-15-v18/02-ground-cache-and-speed.md` y `03-final-gate.md`.

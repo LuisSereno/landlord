@@ -4,6 +4,7 @@
 
 - El manifiesto de promoción Kenney declara 504 PNG publicados en `apps/web/public/assets/runtime/characters-kenney/`, pero en el checkout remoto sólo existe `.gitignore`. La CI del PR #9 (run 52604709161) falla en `apps/web/src/blender-assets.test.ts` por `ENOENT`; es una incoherencia preexistente a la reorganización de contexto, no una prueba verde. Se incorpora un preflight que falla explícitamente antes de las suites; no sustituye la verificación posterior de hashes.
 - Remediación: obtener los binarios exactos de la promoción humana aprobada, acreditar cadena reproducible y restaurarlos al checkout/paquete vía mecanismo de distribución versionado/verificable; contrastar hashes y tamaños del manifiesto. No borrar referencias, rebajar tests ni inventar PNG. Expediente: `docs/execution/phase-4/repository-ci-recovery-2026-12-29.md`.
+- `pnpm format:check` falla en 66 archivos no modificados por el PR #9 (sin solape con el diff vs `develop`), aunque los tres archivos nuevos del PR sujetos a Prettier son conformes. No mover 66 formateos mecánicos a un PR de contexto: expediente reproducible `docs/execution/phase-4/repository-formatting-debt-2026-12-29.md`.
 - Los seis fallos del guard D-083 de licencias de UI siguen separados y **bloqueantes para distribución**. Una CI verde no se declarará hasta que los gates aplicables pasen; un PR documental no concede aprobación legal ni visual.
 
 ## WP4.15-V18 — pendientes verificados (2026-12-14)

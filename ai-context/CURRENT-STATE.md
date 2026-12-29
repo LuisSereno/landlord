@@ -49,6 +49,7 @@
 - Las operaciones del conector que crearon y sincronizaron el PR #7 no emitieron un run de GitHub Actions.
 - GitGuardian omitió el PR de integración por superar su límite de tamaño; resultado neutral, no escaneo aprobado.
 - **CI PR #9 (run 52604709161):** contexto, lint y typecheck PASS; `pnpm test` FAIL al buscar `characters-kenney/construction_worker_a-d0-idle-00.png`, entre 504 PNG promocionados excluidos de Git. Build, smokes, presupuesto y licencias no se ejecutaron después. La nueva guarda falla antes, sin ocultar el defecto. Ver `docs/execution/phase-4/repository-ci-recovery-2026-12-29.md`.
+- **Formato global:** CI [#52614979715](https://github.com/LuisSereno/landlord/actions/runs/52614979715) PASS en contexto/lint/typecheck, FAIL en `pnpm format:check`. Inventario [#52615305909](https://github.com/LuisSereno/landlord/actions/runs/52615305909): 66 archivos no conformes, todos ya presentes y no modificados en `develop` (0 intersección con el diff de PR #9). Los tres archivos nuevos sujetos a Prettier están conformes. Ver `docs/execution/phase-4/repository-formatting-debt-2026-12-29.md`.
 - No afirmar CI verde ni ausencia de secretos para el delta completo hasta ejecutar el workflow desde GitHub o un checkout válido.
 
 ## Ramas
@@ -58,6 +59,8 @@
 - El conector disponible no expone eliminación de refs; ninguna rama divergente fue borrada o reescrita.
 
 ## Siguiente paquete único
+
+0. Resolver en PR separado la deuda de formato preexistente de 66 archivos, con revisión y pruebas; no relajar `pnpm format:check`.
 
 1. Publicar/restaurar de forma reproducible los 504 PNG Kenney aprobados, verificando hashes, procedencia y presupuesto; no omitir pruebas ni generar reemplazos ficticios.
 2. Reejecutar `pnpm test`, build, smokes y gates. Resolver por separado los seis errores de derechos sin degradar el guard D-083.

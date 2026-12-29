@@ -19,6 +19,12 @@ Se incorpora `scripts/check-kenney-runtime-assets.mjs`, invocado antes de `pnpm 
 
 Resultado previsto con el checkout remoto actual: **FAIL explícito hasta restaurar los archivos**. La guarda es diagnóstico y prevención, no una resolución de los assets faltantes.
 
+## Bloqueo independiente de formato (inventario 2026-12-29)
+
+En [CI 52614979715](https://github.com/LuisSereno/landlord/actions/runs/52614979715) pasan contexto, lint y typecheck; `pnpm format:check` falla. La revisión con Prettier 3.9.6 de los tres archivos sujetos a formato de esta consolidación fue correcta tras aplicar su resultado exacto. Un inventario `pnpm exec prettier --list-different .` desde [run 52615305909](https://github.com/LuisSereno/landlord/actions/runs/52615305909) devuelve **66 rutas**, con intersección **cero** respecto de los archivos cambiados en PR #9; son deuda ya presente en `develop`. Expediente y rutas: `docs/execution/phase-4/repository-formatting-debt-2026-12-29.md`.
+
+No se hace un reformateo transversal en este PR; se exige un trabajo autónomo con revisión de diffs, lint, typecheck y pruebas. Este bloqueo no sustituye el de 504 PNG Kenney ni los seis bloqueos de derechos, y no autoriza fusionar con CI roja.
+
 ## Recuperación obligatoria antes de CI verde
 
 1. Identificar el paquete realmente aprobado en `blender_artist/manifests/runtime-character-promotions.json` y la evidencia `docs/art/characters/candidates/wp-char-04/batch/2026-11-25-batch-03/`. Verificar archivos de origen, aprobación humana, procedencia y permisos de redistribución, sin cambiar `approvalStatus` por suposición.

@@ -82,4 +82,3 @@ jobs:
       # redistributivos acreditados no autoriza una release pública.
       - name: Third-party licence guard (D-083)
         run: pnpm art:licenses:check
-

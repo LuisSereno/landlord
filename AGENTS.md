@@ -1,88 +1,120 @@
 # AGENTS.md
 
-Este repositorio está diseñado para ser trabajado también por agentes de IA.
+Este repositorio está preparado para trabajo humano y asistido por agentes. Todo cambio debe preservar la IP original, el determinismo de la simulación y la separación entre dominio, proyección y presentación.
 
-## Lectura obligatoria antes de modificar código o diseño
+## Autoridad y prioridad de fuentes
 
-1. ai-context/README.md
-2. ai-context/PROJECT-STATE.md
-3. ai-context/DECISIONS.md
-4. ai-context/ARCHITECTURE.md
-5. ai-context/PLAYER-MODEL.md
-6. ai-context/GAME-DOMAIN.md
-7. docs/INDEX.md
-8. La documentación específica del área que vaya a modificarse.
+Cuando exista una contradicción, aplicar este orden:
 
-## Fuente de verdad
+1. Código, tests, schemas, manifests y el commit exacto que se revisa.
+2. Configuración y recursos realmente cargados por la aplicación.
+3. `ai-context/CURRENT-STATE.md`, como snapshot operativo del presente.
+4. La decisión vigente en `ai-context/DECISIONS.md` y la documentación de dominio correspondiente.
+5. Documentación extensa bajo `docs/` y expedientes de ejecución.
+6. Snapshots históricos, conversaciones, informes externos y memoria del agente.
 
-- docs/ contiene la documentación canónica y extensa.
-- ai-context/ contiene una wiki condensada y operativa para agentes.
-- Si ambos difieren, prevalece la decisión más reciente registrada en ai-context/DECISIONS.md y debe corregirse después la documentación extensa.
-- El código, cuando exista, prevalece sobre ejemplos antiguos de documentación respecto al comportamiento realmente implementado, pero una discrepancia debe registrarse como deuda documental.
+El código describe el comportamiento existente, pero una discrepancia documental debe registrarse y corregirse; no se utiliza como excusa para borrar decisiones o riesgos vigentes.
 
-## Reglas de producto
+## Carga progresiva de contexto
+
+### L0 — inicio normal de sesión
+
+Leer únicamente:
+
+1. este archivo;
+2. `ai-context/CURRENT-STATE.md`.
+
+L0 debe indicar la base verificada, el gate vigente, los bloqueos y el siguiente paquete único.
+
+### L1 — según el trabajo
+
+Consultar `ai-context/INDEX.md` y cargar sólo lo necesario:
+
+- arquitectura: `ARCHITECTURE.md` y la decisión/ADR aplicable;
+- producto y dominio: `GAME-DOMAIN.md`, `PLAYER-MODEL.md` y documento de producto;
+- arte y presentación: `ART.md`, manifests, ADR y evidencia visual correspondiente;
+- huecos y riesgos: `KNOWN-GAPS.md`;
+- navegación extensa: `docs/INDEX.md` y el documento canónico del área;
+- proceso: `AGENT-WORKFLOW.md` y `CONTEXT-LIFECYCLE.md`.
+
+### L2 — auditoría e historia
+
+Cargar sólo para reconstruir decisiones o verificar evidencia:
+
+- `ai-context/PROJECT-STATE.md`;
+- `ai-context/snapshots/`;
+- `docs/execution/`;
+- actas, capturas, benchmarks y artefactos históricos.
+
+No precargar toda la historia en una tarea ordinaria.
+
+## Reglas de producto e IP
 
 Landlord es una IP original. No es un remake de Constructor, Street Wars ni Mob Rule.
 
-No reutilizar:
-- nombres protegidos de la franquicia de referencia;
-- personajes;
-- sprites;
-- mapas;
-- música;
-- diálogos;
-- textos;
-- interfaz;
-- cadenas de contenido copiadas literalmente.
-
-Sí pueden estudiarse principios abstractos de diseño: promoción inmobiliaria, construcción, tenants, recursos, competencia, territorio, crimen, policía, política, etc., siempre expresados con identidad, datos y reglas propias.
+No reutilizar nombres protegidos, personajes, sprites, mapas, música, diálogos, textos, interfaz ni contenido copiado literalmente. Sí pueden estudiarse principios abstractos de promoción inmobiliaria, construcción, inquilinos, recursos, competencia, territorio, crimen, policía y política, siempre expresados mediante identidad, arte, datos y reglas propias.
 
 ## Reglas de arquitectura
 
 - La simulación no depende de Phaser, React ni del DOM.
 - El render no decide reglas de negocio.
-- El estado autoritativo de una partida pertenece al motor de simulación.
+- El estado autoritativo pertenece al motor de simulación.
 - El MVP es single-player.
-- La simulación debe ser determinista cuando recibe la misma seed y los mismos comandos.
-- Evitar Math.random en la lógica de dominio; usar PRNG controlado.
-- El tiempo de render y el tiempo de simulación son conceptos diferentes.
-- Preferir datos configurables a condicionales codificados para edificios, políticas y eventos.
-- No introducir Redis, Kubernetes, microservicios o multijugador antes de que exista una necesidad demostrada.
-- La IA generativa nunca modifica directamente el estado de juego: propone contenido estructurado que debe validar el motor.
-- No asumir player == company.
-- Separar PlayerIdentity, Person, Organization, ownership y ControlContext.
-- Evitar flags globales playerIsMayor/playerIsCriminal; las acciones futuras deben resolverse mediante roles/capabilities.
-- Preservar compatibilidad multiperspectiva sin implementar prematuramente un life simulator.
+- Misma seed y mismos comandos deben producir el mismo resultado.
+- No usar `Math.random` en dominio; emplear PRNG controlado.
+- Tiempo de render y tiempo de simulación son distintos.
+- Preferir datos configurables a condicionales específicos.
+- No introducir Redis, Kubernetes, microservicios o multijugador sin necesidad demostrada.
+- La IA generativa nunca modifica directamente el estado: sólo propone datos estructurados que valida el motor.
+- No asumir `player == company`.
+- Separar `PlayerIdentity`, `Person`, `Organization`, ownership y `ControlContext`.
+- Las perspectivas futuras se resuelven mediante roles/capabilities, no mediante flags globales.
 
 ## Antes de añadir una funcionalidad
 
-Responder:
+Responder brevemente:
+
 1. ¿Qué problema de jugador resuelve?
-2. ¿Pertenece al Gate actual?
-3. ¿Añade una decisión significativa o sólo más micromanagement?
-4. ¿Puede expresarse como sistema reutilizable en vez de contenido puntual?
+2. ¿Pertenece al gate actual?
+3. ¿Añade una decisión significativa o micromanagement?
+4. ¿Puede ser un sistema reutilizable?
 5. ¿Cómo se prueba de forma determinista?
-6. ¿Qué datos deben persistirse?
-7. ¿Afecta a partidas guardadas?
-8. ¿Tiene implicaciones de propiedad intelectual?
-9. ¿Acopla innecesariamente al jugador a una sola organización o perspectiva?
-10. ¿Necesita una capability, un rol o un ControlContext explícito?
+6. ¿Qué datos persisten?
+7. ¿Afecta a partidas guardadas o protocolo?
+8. ¿Tiene implicaciones de IP o redistribución?
+9. ¿Acopla al jugador a una sola organización o perspectiva?
+10. ¿Necesita capability, rol o `ControlContext` explícito?
 
-## Objetivo actual
+## Objetivo vigente
 
-No construir todavía "el juego infinito" ni las perspectivas política/ciudadana/criminal jugables.
+El ciclo técnico V14–V18 está integrado en `develop` con límites. No se abre otro hardening general ni se promociona World3D. El siguiente trabajo debe atacar gates concretos: derechos de redistribución, aceptación visual y jugable humana, medición representativa de memoria/VRAM, estrategia competitiva jugada y preparación de release. `main` sigue siendo la rama protegida de release y no se actualiza por inferencia.
 
-Construir y validar el núcleo:
-comprar terreno -> producir -> construir -> ocupar -> generar caja -> competir -> asumir riesgos -> reaccionar a una decisión política.
+## Flujo Git y seguridad
 
-La arquitectura debe dejar abierta la futura evolución de una misma Person entre distintos roles sin que eso amplíe el scope del Gate actual.
+- Un paquete, una rama y un objetivo.
+- Antes de editar, verificar `git status`, rama, HEAD y ancestro de la base declarada.
+- No usar `reset --hard`, `clean -fd`, rebase destructivo ni force-push sobre trabajo ajeno sin autorización explícita.
+- No borrar una rama porque su nombre parezca antiguo: demostrar primero que no conserva commits exclusivos.
+- Las metodologías de seguridad o `reverse-skill` sólo se usan por orden explícita, con alcance definido y sin atacar producción ni terceros.
+- Nunca versionar secretos, credenciales, dumps privados ni datos personales.
 
+## Mantenimiento del contexto
 
-## Directrices de Contexto
-- **Conocimiento del Proyecto:** Utiliza la wiki ubicada en la carpeta `./ai-context/` para cualquier regla de desarrollo, estilos y decisiones de arquitectura.
-- **Habilidades de Seguridad:** Tienes acceso global a las metodologías de `reverse-skill`. Utilízalas cuando se te ordene analizar binarios, APKs o realizar auditorías de código.
+- Mantener `CURRENT-STATE.md` compacto y en presente; límite normal: 80 líneas.
+- No convertir `PROJECT-STATE.md` en requisito L0: es historia y evidencia.
+- Conservar decisiones anteriores; una decisión nueva las sustituye de forma explícita, no las borra.
+- Añadir snapshots fechados para auditorías, integraciones y cambios de gate.
+- Actualizar la entrada existente de `KNOWN-GAPS.md` cuando un hueco cambie; evitar duplicados.
+- Ejecutar `node scripts/check-ai-context.mjs` tras modificar contexto y antes del handoff.
 
-## Continuidad entre sesiones
-- Usa `ai-context/INDEX.md` y `ai-context/CURRENT-STATE.md` para localizar el contexto vigente; respeta además la lectura obligatoria anterior antes de modificar código o diseño.
-- Antes de cambiar arquitectura, busca la decisión vigente en `ai-context/DECISIONS.md` y el documento canónico pertinente en `docs/`.
-- Tras resolver una causa raíz o cambiar el estado del proyecto, actualiza la entrada existente con evidencia y próximos pasos; evita duplicados y secretos.
+## Cierre de sesión
+
+Reportar:
+
+- base y HEAD;
+- archivos cambiados;
+- validaciones ejecutadas y resultados reales;
+- acciones no realizadas;
+- gates que cambian o permanecen;
+- riesgos residuales;
+- siguiente paquete único.

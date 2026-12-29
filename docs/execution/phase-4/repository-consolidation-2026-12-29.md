@@ -1,21 +1,25 @@
 # Consolidación de ramas e integración — 2026-12-29
 
-## Alcance
+## Resultado
 
-Auditoría de referencias remotas, selección de la línea de desarrollo vigente e integración hacia `develop`. Este expediente no autoriza release, promoción a `main` ni distribución pública.
+- Repositorio: `LuisSereno/landlord`.
+- Base inicial de integración: `develop@9f891c15711a74877587d628cd98d2133e6d9ace`.
+- Candidata inicial: `wip/organization-headquarters@4f37f4478120882b59fce9e76833b8d18a7bdd56`.
+- HEAD integrado: `develop@87cb26592b46e747bb68d8b83edf793d8fb2297d`.
+- PR #7: fusionado mediante fast-forward.
+- Estado: integración completada; limpieza física de refs pendiente; CI completa no ejecutada por la conexión.
 
-## Base y candidato
+## Decisión de rama
 
-- `main`: `95804eec2f460812144ae13f86cc4324cc9980a6`.
-- `develop`: `9f891c15711a74877587d628cd98d2133e6d9ace`, 421 commits por delante de `main` y 0 por detrás.
-- candidato: `wip/organization-headquarters@4f37f4478120882b59fce9e76833b8d18a7bdd56`, 250 commits por delante de `develop` y 0 por detrás.
-- PR de integración: `#7`, base `develop`.
+`main@95804eec2f460812144ae13f86cc4324cc9980a6` era ancestro de `develop`, que ya estaba 421 commits por delante. La candidata era descendiente lineal de `develop`, 250 commits por delante y 0 por detrás.
 
-La integración correcta es candidato -> `develop`. El salto acumulado de 671 commits hacia la rama protegida `main` corresponde a una decisión de release separada.
+La integración correcta fue candidata -> `develop`. Tras añadir este expediente y la mejora del trigger de CI, se avanzó `develop` 252 commits. El resultado quedó 673 commits por delante de `main` y 0 por detrás.
 
-## Referencias completamente absorbidas por el candidato
+No se actualizó `main`: promover 673 commits a la rama protegida es una operación de release separada, incompatible con el `NO GO` vigente para distribución.
 
-Las siguientes ramas tienen `ahead_by=0` respecto de `wip/organization-headquarters` y no conservan commits exclusivos:
+## Auditoría de ramas
+
+### Absorbidas y eliminables
 
 - `docs/d062-physical-production`
 - `docs/vd7c-interactive-development-placement`
@@ -30,21 +34,70 @@ Las siguientes ramas tienen `ahead_by=0` respecto de `wip/organization-headquart
 - `wip/ve-integrated-correction`
 - `wip/vf-building-composer-spike`
 - `wip/vg-final-building-catalog`
+- `wip/organization-headquarters`
 
-Tras integrar el candidato, también `wip/organization-headquarters` será una referencia administrativa eliminable.
+Todas tienen `ahead_by=0` frente a la línea integrada. El conector disponible no expone `delete-ref`, por lo que las referencias no se borraron físicamente.
 
-## Rama divergente preservada
+### Divergente preservada
 
-`wip/nightly-playtest-audit` está divergida: conserva dos commits exclusivos y modifica la selección de suelo público, sus pruebas y el expediente de auditoría nocturna. No se elimina ni se mezcla automáticamente; requiere una revisión separada contra el código actual.
+`wip/nightly-playtest-audit` conserva dos commits exclusivos. El parche antiguo afecta a la selección de suelo público, tests de UX y su expediente. Se mantiene para revisión focal; no se fusiona ni se elimina automáticamente.
 
-## Límites vigentes
+## Cambios añadidos durante la integración
 
-- Estado técnico: `CONDITIONAL GO` para desarrollo interno.
-- Distribución/release: `NO GO`.
-- 2.5D sigue predeterminado; World3D continúa experimental.
-- Permanecen abiertos: derechos/licencias de seis recursos, aceptación visual humana, medición de VRAM y balance competitivo condicionado.
-- No se ejecutan despliegue, publicación, modificación de datos ni promoción a `main`.
+1. Este expediente de auditoría.
+2. CI ampliada para escuchar pushes a `develop` además de `main`.
 
-## Validación requerida
+La política de gates no se rebajó: el guard de licencias continúa bloqueante.
 
-El PR debe ejecutar el job `checks`: instalación reproducible, lint, typecheck, pruebas, build, smokes Phase 2/Alpha/Art Lab, validación de jobs de assets, integridad Blender, presupuesto binario, guard de licencias y formato.
+## Evidencia técnica previa
+
+El gate V18.5 registra:
+
+- smoke de core loop: 15 pasos PASS;
+- 64 pruebas focales PASS;
+- typecheck, lint focal, build y arquitectura PASS;
+- referencias runtime y presupuesto binario PASS;
+- retorno 2.5D optimizado con hash visual idéntico.
+
+V17.6 registra suites completas shared 81 PASS, web 511 PASS/4 skip y simulation 703 PASS/22 skip. Son resultados de los commits documentados en esos expedientes, no una nueva ejecución de `87cb2659`.
+
+## Incidencia de CI
+
+- Crear y sincronizar el PR #7 mediante la conexión no emitió el workflow `CI`.
+- GitGuardian devolvió `neutral`: el PR era demasiado grande para su límite de escaneo.
+- Mover `develop` mediante la conexión tampoco emitió un evento Actions.
+- No existe, por tanto, un check verde del delta completo asociado a la integración.
+
+La CI se prepara para ejecución futura en `develop` y manual. El estado correcto es `INTEGRATED_WITH_VALIDATION_RESIDUE`, no `CI_GREEN`.
+
+## Gates preservados
+
+- Desarrollo interno: `CONDITIONAL GO`.
+- Release/distribución: `NO GO`.
+- Seis errores de licencia/procedencia siguen abiertos.
+- Aceptación visual/jugable humana pendiente.
+- World3D experimental, sin VRAM representativa.
+- Balance competitivo condicionado.
+
+## Reordenación documental posterior
+
+La rama `docs/repository-context-consolidation-20261229` reorganiza `ai-context` sin alterar dominio, assets o runtime:
+
+- L0: `AGENTS.md` + `CURRENT-STATE.md`;
+- L1: contexto específico por área;
+- L2: cronología, snapshots y expedientes;
+- checker automático de coherencia;
+- snapshot de esta consolidación.
+
+## Acciones no realizadas
+
+- Sin merge a `main`.
+- Sin release, tag o distribución.
+- Sin activación de World3D.
+- Sin cambios de economía, saves o balance.
+- Sin borrado físico de ramas.
+- Sin ocultar ni convertir a warning el gate de licencias.
+
+## Siguiente paquete
+
+Ejecutar la CI completa sobre `develop`, atribuir el primer fallo real y actualizar `CURRENT-STATE.md`. Después revisar los dos commits exclusivos de `wip/nightly-playtest-audit`.

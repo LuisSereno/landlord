@@ -1,96 +1,70 @@
 # AI Context Wiki
 
-Esta carpeta es el punto de entrada obligatorio para cualquier agente de IA que trabaje en Landlord.
+`ai-context/` es la memoria operativa versionada de Landlord. No sustituye a `docs/`: reduce el coste de entrada, señala el estado vigente y dirige al documento canónico adecuado.
 
-## Para qué existe
+## Jerarquía de autoridad
 
-Permite que un agente entienda rápidamente:
-- qué es el proyecto;
-- qué está decidido;
-- qué sólo está propuesto;
-- cómo debe funcionar la arquitectura;
-- qué dominios existen;
-- cómo se representa al jugador;
-- en qué fase está;
-- qué no debe implementar aún;
-- qué riesgos y restricciones existen;
-- dónde está la documentación canónica.
+1. Código, tests, schemas y manifests del commit revisado.
+2. Configuración y recursos realmente cargados.
+3. `CURRENT-STATE.md` para el presente coordinado.
+4. `DECISIONS.md` y los ADR aplicables.
+5. Documentación extensa y expedientes versionados.
+6. Snapshots históricos, chats y resúmenes externos.
 
-## Orden de lectura
+Una descripción no demuestra implementación. Un commit integrado no demuestra release. Una prueba técnica no equivale a aprobación visual, balance jugable o derecho de distribución.
 
-1. CURRENT-STATE.md
-2. PROJECT-STATE.md
-2. DECISIONS.md
-3. ARCHITECTURE.md
-4. PLAYER-MODEL.md
-5. GAME-DOMAIN.md
-6. ART.md
-7. ROADMAP.md
-8. CONVENTIONS.md
-9. GLOSSARY.md
-10. KNOWN-GAPS.md
-11. SOURCE-MAP.md
-12. AGENT-WORKFLOW.md
+## Inicio normal — L0
 
-Después leer docs/ del área afectada.
+Leer:
 
-## Resumen en 30 segundos
+1. `/AGENTS.md`;
+2. `CURRENT-STATE.md`.
 
-Landlord es inicialmente un juego web 2.5D isométrico de estrategia económica, inmobiliaria, urbana, criminal y política.
+Es suficiente para conocer base, gate, límites y siguiente paquete. No se debe cargar automáticamente `PROJECT-STATE.md` ni toda la carpeta `docs/execution/`.
 
-No es un remake.
+## Contexto bajo demanda — L1
 
-Stack inicial:
-- TypeScript;
-- Vite;
-- Phaser;
-- React para UI;
-- Web Worker para simulación;
-- IndexedDB para saves locales.
+Usar `INDEX.md` como mapa y abrir sólo lo necesario:
 
-Reglas arquitectónicas principales:
-- la simulación es independiente del render;
-- player no equivale a company;
-- identidad, persona, organizaciones, ownership y control son conceptos separados;
-- los roles futuros deben resolverse mediante capabilities;
-- la compatibilidad multiperspectiva no amplía el scope del MVP.
+- arquitectura: `ARCHITECTURE.md`;
+- decisiones: `DECISIONS.md` y ADR enlazado;
+- dominio: `GAME-DOMAIN.md` y `PLAYER-MODEL.md`;
+- arte: `ART.md` y documentos bajo `docs/art/`;
+- trabajo pendiente: `KNOWN-GAPS.md`;
+- convenciones: `CONVENTIONS.md` y `GLOSSARY.md`;
+- proceso: `AGENT-WORKFLOW.md` y `CONTEXT-LIFECYCLE.md`;
+- documentación extensa: `docs/INDEX.md`.
 
-Estado actual:
-Gate 1 aprobado y baseline económico jugable de Gate 2 integrado. Gate 2 tiene `GO` para
-producción representativa desde el 2026-10-23: WP2.15, la prueba manual del núcleo y el Visual
-Direction Spike están cerrados; `graphic_civic` es la baseline de WP3.13.
+## Historia y evidencia — L2
 
-Siguiente objetivo:
-continuar con WP3.13 (arte, audio y rendimiento representativos) y después emitir la decisión
-final de WP3.15.
+Abrir sólo para auditoría, reconstrucción o comparación:
 
-## Visión futura
+- `PROJECT-STATE.md`;
+- `snapshots/`;
+- `docs/execution/`;
+- informes, capturas, benchmarks y artefactos históricos.
 
-Una misma Person podría evolucionar entre capas:
-- ciudadano;
-- trabajador;
-- empresario;
-- propietario;
-- político;
-- criminal;
-- inversor;
-- otros roles.
+La historia explica cómo se llegó al presente, pero no puede sustituir una verificación del HEAD y del runtime actual.
 
-No se implementa ahora. Sólo se preserva la posibilidad arquitectónica.
+## Estado resumido
 
-## Fuente de verdad
+Landlord es un juego web de estrategia económica y urbana con simulación TypeScript determinista, Worker, React y Phaser. La ciudad multidistrito 3×3, el tejido urbano, el core loop, los mercados distritales y el renderer 2.5D están integrados en `develop`. World3D continúa experimental.
 
-- docs/: documentación extensa.
-- ai-context/: resumen operativo.
-- código + tests: comportamiento implementado real, cuando existan.
-- DECISIONS.md: decisiones vigentes.
+El ciclo técnico V14–V18 está cerrado con `CONDITIONAL GO` para desarrollo interno y `NO GO` para distribución. Los bloqueos principales son derechos de redistribución, aceptación humana de arte y juego, medición representativa de memoria/VRAM y evidencia competitiva jugada.
 
-## Regla crítica
+## Responsabilidad de cada documento
 
-No inventar que algo está implementado por estar descrito.
+- `CURRENT-STATE.md`: presente compacto y siguiente paquete.
+- `INDEX.md`: navegación, no narrativa histórica.
+- `DECISIONS.md`: registro de decisiones; no se reescribe para aparentar actualidad.
+- `KNOWN-GAPS.md`: huecos vigentes, no fases ya cerradas.
+- `PROJECT-STATE.md`: cronología y evidencia acumulada.
+- `snapshots/`: cortes fechados de auditorías o cambios de gate.
+- `docs/`: especificaciones, ADR, actas y evidencia extensa.
 
-Distinguir siempre:
-- decidido;
-- propuesto;
-- futuro;
-- no resuelto.
+## Mantenimiento
+
+- Reescribir el presente en `CURRENT-STATE.md`; conservar el pasado en historia y snapshots.
+- Distinguir siempre: propuesto, implementado, integrado, validado técnicamente, aceptado por humano, release y distribuido.
+- No duplicar entradas para el mismo gate o defecto.
+- Ejecutar `node scripts/check-ai-context.mjs` después de cambios en esta carpeta.

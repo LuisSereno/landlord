@@ -42,6 +42,9 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Check formatting
+        run: pnpm format:check
+
       - name: Kenney runtime files preflight (fail-fast)
         run: node scripts/check-kenney-runtime-assets.mjs
 
@@ -105,5 +108,3 @@ jobs:
       - name: Third-party licence guard (D-083)
         run: pnpm art:licenses:check
 
-      - name: Check formatting
-        run: pnpm format:check

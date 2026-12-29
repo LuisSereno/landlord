@@ -43,53 +43,13 @@ jobs:
         run: pnpm typecheck
 
       - name: Check formatting
-        id: formatting
         run: pnpm format:check
-
-      # Temporary diagnostic probes: each result is visible through Actions job steps.
-      # Stop on the original project-wide formatting failure; never grant a bypass.
-      - name: Probe Prettier workflow
-        if: always()
-        run: pnpm exec prettier --check .github/workflows/ci.yml
-
-      - name: Probe Prettier context checker
-        if: always()
-        run: pnpm exec prettier --check scripts/check-ai-context.mjs
-
-      - name: Probe Prettier Kenney preflight
-        if: always()
-        run: pnpm exec prettier --check scripts/check-kenney-runtime-assets.mjs
 
       - name: Kenney runtime files preflight (fail-fast)
         run: node scripts/check-kenney-runtime-assets.mjs
 
       - name: Test
-        id: tests
-        continue-on-error: true
-        shell: bash
-        run: |
-          set -o pipefail
-          pnpm test 2>&1 | tee /tmp/landlord-pnpm-test.log
-
-      # Failure details stay in the job summary. No write permission is granted
-      # to code under test or to PR-triggered workflows.
-      - name: Summarize bounded test failure
-        if: steps.tests.outcome == 'failure'
-        shell: bash
-        run: |
-          {
-            echo '## pnpm test: FAIL'
-            echo
-            echo 'Últimos 12.000 bytes del log (el log completo sigue en el job):'
-            echo
-            printf '%s\n' '```text'
-            tail -c 12000 /tmp/landlord-pnpm-test.log
-            echo
-            printf '%s\n' '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-      - name: Stop after failed tests
-        if: steps.tests.outcome == 'failure'
-        run: exit 1
+        run: pnpm test
 
       - name: Build
         run: pnpm build

@@ -4,10 +4,7 @@ import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import process from "node:process";
 
-const MAX_CURRENT_STATE_LINES = Number.parseInt(
-  process.env.AI_CONTEXT_MAX_LINES ?? "80",
-  10,
-);
+const MAX_CURRENT_STATE_LINES = Number.parseInt(process.env.AI_CONTEXT_MAX_LINES ?? "80", 10);
 
 function fail(message) {
   console.error(`ERROR: ${message}`);
@@ -55,9 +52,7 @@ if (existsSync(currentPath)) {
   const lineCount = current.split(/\r?\n/u).length;
 
   if (lineCount > MAX_CURRENT_STATE_LINES) {
-    fail(
-      `${currentPath} tiene ${lineCount} líneas; límite L0: ${MAX_CURRENT_STATE_LINES}`,
-    );
+    fail(`${currentPath} tiene ${lineCount} líneas; límite L0: ${MAX_CURRENT_STATE_LINES}`);
   }
 
   const baseMatch = current.match(
@@ -65,9 +60,7 @@ if (existsSync(currentPath)) {
   );
 
   if (!baseMatch) {
-    fail(
-      `${currentPath} debe contener "**Base verificada:** \`<rama> @ <commit>\`"`,
-    );
+    fail(`${currentPath} debe contener "**Base verificada:** \`<rama> @ <commit>\`"`);
   } else {
     const [, baseBranch, baseSha] = baseMatch;
 
@@ -89,9 +82,7 @@ if (existsSync(currentPath)) {
   }
 }
 
-const agents = existsSync("AGENTS.md")
-  ? readFileSync("AGENTS.md", "utf8")
-  : "";
+const agents = existsSync("AGENTS.md") ? readFileSync("AGENTS.md", "utf8") : "";
 const readme = existsSync("ai-context/README.md")
   ? readFileSync("ai-context/README.md", "utf8")
   : "";
@@ -116,6 +107,4 @@ if (process.exitCode) {
   process.exit(process.exitCode);
 }
 
-console.log(
-  `OK: contexto L0 coherente; HEAD ${runGit(["rev-parse", "--short", "HEAD"])}.`,
-);
+console.log(`OK: contexto L0 coherente; HEAD ${runGit(["rev-parse", "--short", "HEAD"])}.`);

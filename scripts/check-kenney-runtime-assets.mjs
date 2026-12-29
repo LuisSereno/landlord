@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 /**
- * Fail-fast for the promoted Kenney sprites. Manifest validation is not enough:
- * GitHub Actions must receive the actual PNGs that the runtime advertises.
- * The SHA-256, dimensions and byte budgets remain checked by later gates.
+ * Verify that all promoted runtime Kenney PNGs were delivered to this checkout.
+ * Presence does not replace the strict SHA-256, size and budget checks in later gates.
  */
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -13,36 +12,35 @@ const manifestPath = join(root, "blender_artist/manifests/runtime-character-prom
 const promotion = JSON.parse(readFileSync(manifestPath, "utf8"));
 const filenames = promotion.files;
 const expected = promotion.frameCount;
+
+function validFilename(filename) {
+  return typeof filename === "string" && /^[a-zA-Z0-9][a-zA-Z0-9._-]*\.png$/.test(filename);
+}
+
 if (
   !Array.isArray(filenames) ||
   !Number.isInteger(expected) ||
   filenames.length !== expected ||
   new Set(filenames).size !== expected ||
-  filenames.some(
-    (file) =>
-      typeof file !== "string" || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*\.png$/.test(file),
-  )
+  filenames.some((filename) => !validFilename(filename))
 ) {
-  console.error(
-    "ERROR: runtime-character-promotions.json declares an invalid or duplicate PNG list.",
-  );
+  console.error("ERROR: invalid, missing or duplicated Kenney PNG manifest entries.");
   process.exit(1);
 }
+
 const directory = join(root, promotion.outputDirectory);
-const missing = filenames.filter((file) => !existsSync(join(directory, file)));
+const missing = filenames.filter((filename) => !existsSync(join(directory, filename)));
+
 if (missing.length > 0) {
-  console.error(
-    `ERROR: ${missing.length}/${expected} promoted Kenney PNGs are missing from the checkout.`,
-  );
-  for (const file of missing.slice(0, 12)) {
-    console.error(`  - ${file}`);
+  console.error(`ERROR: missing ${missing.length}/${expected} approved Kenney runtime PNG files.`);
+  for (const filename of missing.slice(0, 12)) {
+    console.error(`  - ${filename}`);
   }
-  if (missing.length > 12) console.error(`  ... and ${missing.length - 12} more`);
-  console.error(
-    "The runtime manifest references generated binaries that must be supplied reproducibly.",
-  );
+  if (missing.length > 12) {
+    console.error(`  ... and ${missing.length - 12} more`);
+  }
   console.error("Restore only approved PNGs; do not skip hashes or invent replacement files.");
   process.exitCode = 1;
 } else {
-  console.log(`OK: ${expected} promoted Kenney PNGs are present; integrity checks must still run.`);
+  console.log(`OK: ${expected} Kenney PNGs exist; SHA-256 and budget checks must still run.`);
 }

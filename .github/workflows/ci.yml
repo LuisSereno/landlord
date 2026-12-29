@@ -4,6 +4,7 @@ on:
   push:
     branches: [main, develop]
   pull_request:
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -11,10 +12,12 @@ permissions:
 jobs:
   checks:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v4
@@ -26,6 +29,9 @@ jobs:
         with:
           node-version: 24.19.0
           cache: pnpm
+
+      - name: AI context consistency
+        run: node scripts/check-ai-context.mjs
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
@@ -66,9 +72,8 @@ jobs:
       - name: Binary budget (D-081)
         run: pnpm art:binaries:check
 
-      # Licencias de terceros sobre los bundles publicados. `art:staging:validate` NO va aquí:
-      # valida archivos físicos de staging que están fuera de Git por D-054, así que sólo puede
-      # correr en la máquina del artista.
+      # Este gate sigue siendo bloqueante. El uso interno de recursos sin términos
+      # redistributivos acreditados no autoriza una release pública.
       - name: Third-party licence guard (D-083)
         run: pnpm art:licenses:check
 

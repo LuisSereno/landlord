@@ -55,9 +55,7 @@ if (existsSync(currentPath)) {
     fail(`${currentPath} tiene ${lineCount} líneas; límite L0: ${MAX_CURRENT_STATE_LINES}`);
   }
 
-  const baseMatch = current.match(
-    /Base verificada:\*\*\s*`([^`]+?)\s*@\s*([0-9a-f]{7,40})`/iu,
-  );
+  const baseMatch = current.match(/Base verificada:\*\*\s*`([^`]+?)\s*@\s*([0-9a-f]{7,40})`/iu);
 
   if (!baseMatch) {
     fail(`${currentPath} debe contener "**Base verificada:** \`<rama> @ <commit>\`"`);
@@ -86,9 +84,7 @@ const agents = existsSync("AGENTS.md") ? readFileSync("AGENTS.md", "utf8") : "";
 const readme = existsSync("ai-context/README.md")
   ? readFileSync("ai-context/README.md", "utf8")
   : "";
-const index = existsSync("ai-context/INDEX.md")
-  ? readFileSync("ai-context/INDEX.md", "utf8")
-  : "";
+const index = existsSync("ai-context/INDEX.md") ? readFileSync("ai-context/INDEX.md", "utf8") : "";
 
 if (!agents.includes("ai-context/CURRENT-STATE.md")) {
   fail("AGENTS.md no remite a ai-context/CURRENT-STATE.md");
